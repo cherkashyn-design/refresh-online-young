@@ -1,0 +1,60 @@
+---
+/**
+ * Home · «Наш журнал» — one large and two small posts; image and text are separate (no overlay),
+ * as the client asked. Images get the water ripples.
+ */
+import Icon from '../../site/Icon.astro';
+import Lu from '../../site/Lu.astro';
+import { useContent } from '../../../data/i18n';
+import articles from '../../../data/generated/articles.json';
+const { journalTeaser: s } = useContent(Astro.currentLocale).home;
+const [big, ...small] = articles;
+---
+<section class="sec jrnl">
+  <div class="sec__head">
+    <div class="sec__titles">
+      <p class="eyebrow" data-reveal><Lu name="book-open" size={16} />{s.eyebrow}</p>
+      <h2 class="h2" data-reveal style="--i:1">{s.title}</h2>
+    </div>
+    <div class="sec__aside" data-reveal style="--i:2"><a class="btn btn--outline btn--small" href={s.allHref}>{s.allLabel} <Icon name="arrow" size={16} /></a></div>
+  </div>
+  <div class="jrnl__grid" data-reveal-group>
+    {[big, ...small].map((a, i) => (
+      <a class:list={['post', { 'post--big': i === 0 }]} href={`/journal/${a.slug}`} data-reveal data-water-area>
+        <span class="water post__img" data-water><img src={a.image} alt="" loading="lazy" /></span>
+        <span class="post__body">
+          <span class="post__meta">{a.tag.charAt(0) + a.tag.slice(1).toLowerCase()} · {Astro.currentLocale === 'en' ? a.readingTime.replace('мин чтения', 'min read') : a.readingTime}</span>
+          <span class="post__title">{s.titles[a.slug] ?? a.title}</span>
+          <span class="arrow-link post__read">{s.readLabel} <Icon name="arrow" size={14} /></span>
+        </span>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .jrnl__grid { display: grid; gap: 32px; padding-inline: var(--gutter); }
+  .post { display: grid; gap: 16px; align-content: start; }
+  .post__img { display: block; aspect-ratio: 4 / 3; border-radius: var(--radius-card); background: var(--bg-tertiary); }
+  .post__img { transition: transform .9s var(--ease-out); }
+  .post__img img { width: 100%; height: 100%; object-fit: cover; }
+  .post:hover .post__img { transform: scale(.985); }
+  .post__title { transition: color .25s ease; }
+  .post:hover .post__title { color: var(--text-accent); }
+  .post__read :global(svg) { transition: transform .35s var(--ease-out); }
+  .post:hover .post__read :global(svg) { transform: translateX(4px); }
+  .post__body { display: grid; gap: 8px; }
+  .post__meta { color: var(--text-secondary); font-size: 16px; }
+  .post__title { font-size: 22px; line-height: 28px; letter-spacing: -0.025em; max-width: 28ch; }
+  .post__read { margin-top: 4px; font-size: 16px; }
+  .post--big .post__title { font-size: 28px; line-height: 34px; }
+  @media (min-width: 1024px) {
+    .jrnl__grid { grid-template-columns: 1.6fr 1fr; grid-template-rows: min-content 1fr; column-gap: 24px; row-gap: 32px; }
+    .post--big { grid-row: span 2; }
+    .post--big .post__img { aspect-ratio: auto; height: 100%; min-height: 520px; }
+    .post--big { grid-template-rows: 1fr auto; }
+    .post:not(.post--big) { grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; align-self: start; }
+    .post:not(.post--big) .post__img { aspect-ratio: 1; }
+    .post--big .post__title { font-size: 34px; line-height: 40px; }
+  }
+</style>

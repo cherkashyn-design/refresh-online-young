@@ -1,0 +1,93 @@
+---
+/**
+ * Home · Catalog (Figma note on 15:96: «каталог товаров, один ряд карточек и уходит в слайдер дальше»).
+ * One row of product cards (grey tile, cut-out product, name, type, doses, price) that continues as a slider.
+ */
+import Icon from '../../site/Icon.astro';
+import products from '../../../data/generated/products.json';
+import Lu from '../../site/Lu.astro';
+import { useContent } from '../../../data/i18n';
+const { catalog: s } = useContent(Astro.currentLocale).home;
+// Pens first (the hero products), then vials, then accessories.
+const rank = (p: (typeof products)[number]) => (p.image.includes('pen') ? 0 : p.image.includes('vial') ? 1 : 2);
+const items = [...products].sort((a, b) => rank(a) - rank(b));
+---
+<section class="sec cat" id={s.id} data-rail>
+  <div class="sec__head">
+    <div class="sec__titles">
+      <p class="eyebrow" data-reveal><Lu name="shopping-bag" size={16} />{s.eyebrow}</p>
+      <h2 class="h2" data-reveal style="--i:1">{s.title}</h2>
+    </div>
+    <div class="sec__aside">
+      <div class="cat__actions">
+        <a class="btn btn--outline btn--small" href={s.allHref}>{s.allLabel} <Icon name="arrow" size={16} /></a>
+        <div class="rail-nav">
+          <button type="button" data-rail-prev aria-label={s.prev}><Icon name="arrow" size={16} class="flip" /></button>
+          <button type="button" data-rail-next aria-label={s.next}><Icon name="arrow" size={16} /></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="rail cat__rail" data-reveal-group>
+    {items.map((p) => (
+      <li data-reveal>
+        <a class="prd" href={s.allHref}>
+          <span class="prd__img"><img src={p.image} alt={p.name} loading="lazy" /></span>
+          <span class="prd__info">
+            <span class="prd__row"><span class="prd__name">{p.name}</span><span class="prd__price">{p.price}</span></span>
+            <span class="prd__meta">{p.image.includes('pen') ? s.types.pen : s.types.vial}{p.doses.length ? ` · ${p.doses.join(' / ').replaceAll('мг', Astro.currentLocale === 'en' ? 'mg' : 'мг')}` : ''}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  // Products lean slightly toward the pointer (each relative to its own tile), eased; off for touch and reduced motion.
+  if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const tiles = [...document.querySelectorAll<HTMLElement>('.prd__img')];
+    const st = tiles.map(() => ({ x: 0, y: 0, tx: 0, ty: 0 }));
+    let raf = 0;
+    const tick = () => {
+      let moving = false;
+      tiles.forEach((t, i) => {
+        const p = st[i]; p.x += (p.tx - p.x) * 0.08; p.y += (p.ty - p.y) * 0.08;
+        if (Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y) > 0.002) moving = true;
+        t.style.setProperty('--mx', p.x.toFixed(3)); t.style.setProperty('--my', p.y.toFixed(3));
+      });
+      raf = moving ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('pointermove', (e) => {
+      tiles.forEach((t, i) => {
+        const r = t.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        st[i].tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
+        st[i].ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
+      });
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+  }
+</script>
+
+<style>
+  .cat__actions { display: flex; align-items: center; gap: 24px; }
+  .cat__rail { grid-auto-columns: 72%; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  .prd { display: grid; gap: 14px; }
+  .prd__img { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: var(--radius-card); background: var(--palette-tile); overflow: hidden; transition: background-color .4s ease; }
+  .prd__img img { position: absolute; inset: 10%; width: 80%; height: 80%; object-fit: contain; transition: transform .9s var(--ease-out);
+    rotate: calc(var(--mx, 0) * 4deg); margin-left: calc(var(--mx, 0) * 10px); margin-top: calc(var(--my, 0) * 6px); }
+  .prd:hover .prd__img { background: var(--bg-tertiary); }
+  /* on reveal the product drops from slightly above into the centre of its tile */
+  .cat__rail [data-reveal] .prd__img img { translate: 0 -14%; transition: translate 1.3s var(--ease-out) calc(var(--i, 0) * 80ms + .15s), transform .9s var(--ease-out); }
+  .cat__rail [data-reveal].is-in .prd__img img { translate: 0 0; }
+  .prd:hover .prd__img img { transform: scale(1.05) translateY(-4px); }
+  .prd__info { display: grid; gap: 4px; }
+  .prd__row { display: flex; justify-content: space-between; gap: 12px; font-size: 18px; line-height: 24px; letter-spacing: -0.02em; }
+  .prd__price { white-space: nowrap; }
+  .prd__meta { color: var(--text-secondary); font-size: 16px; line-height: 20px; }
+  @media (min-width: 768px) { .cat__rail { grid-auto-columns: calc((100% - 2 * var(--gutter) - 24px) / 3); } }
+  @media (min-width: 1024px) { .cat__rail { grid-auto-columns: calc((100% - 2 * var(--gutter) - 36px) / 4); } }
+  @media (max-width: 1023px) { .cat__actions .arrow-link { order: 2; } }
+  @media (prefers-reduced-motion: reduce) { .prd__img img { transition: none; } }
+</style>

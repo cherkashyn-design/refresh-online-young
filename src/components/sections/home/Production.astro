@@ -1,0 +1,80 @@
+---
+/**
+ * Home · Production — «Производство наше — качество контролируем сами» (Figma note).
+ * Mitra checkerboard row: square media cell (poster with ripples → plays the factory video in place)
+ * and a text cell with three facts.
+ */
+import Icon from '../../site/Icon.astro';
+import Lu from '../../site/Lu.astro';
+import { useContent } from '../../../data/i18n';
+const { production: s } = useContent(Astro.currentLocale).home;
+---
+<section class="sec prod" id={s.id}>
+  <div class="prod__row">
+    <div class="prod__media" data-reveal="fade" data-prod>
+      <video class="prod__video" muted loop playsinline preload="none" poster={s.video.poster} aria-label={s.title} data-prod-video>
+        <source src={s.video.webm} type="video/webm" />
+        <source src={s.video.mp4} type="video/mp4" />
+      </video>
+      <button class="prod__play" type="button" data-prod-play>
+        <span class="prod__play-dot" aria-hidden="true"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1.5v13L13 8z" fill="currentColor" /></svg></span>
+        {s.play}
+      </button>
+    </div>
+    <div class="prod__text">
+      <p class="eyebrow" data-reveal><Lu name="badge-check" size={16} />{s.eyebrow}</p>
+      <h2 class="h2" data-reveal style="--i:1">{s.title}</h2>
+      <p class="prod__p" data-reveal style="--i:2">{s.text}</p>
+      <dl class="prod__facts" data-reveal-group>
+        {s.facts.map((f) => (
+          <div class="prod__fact" data-reveal><dt>{f.value}</dt><dd>{f.label}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Plays muted and blurred as soon as the video scrolls into view; «Смотреть видео» unblurs, unmutes, restarts.
+  document.querySelectorAll<HTMLElement>('[data-prod]').forEach((media) => {
+    const video = media.querySelector<HTMLVideoElement>('[data-prod-video]')!;
+    const btn = media.querySelector<HTMLButtonElement>('[data-prod-play]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let started = false;
+    if (!reduce) new IntersectionObserver(([e]) => {
+      if (started) return;
+      if (e.isIntersecting) { video.preload = 'auto'; video.play().catch(() => {}); } else video.pause();
+    }, { rootMargin: '0px 0px -10px 0px' }).observe(media);
+    btn.addEventListener('click', () => {
+      started = true;
+      media.classList.add('is-playing');
+      video.muted = false; video.controls = true; video.loop = false; video.currentTime = 0;
+      video.play().catch(() => {});
+    });
+  });
+</script>
+
+<style>
+  .prod { padding-block: 0; }
+  .prod__row { display: grid; }
+  .prod__media { position: relative; aspect-ratio: 1; background: var(--bg-reverse); overflow: hidden; }
+  .prod__video { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(8px) saturate(1.05); transform: scale(1.06); transition: filter .8s var(--ease-out), transform .8s var(--ease-out); }
+  .prod__media.is-playing .prod__video { filter: none; transform: none; }
+  .prod__video { object-fit: cover; object-position: 0% 50%; background: #000; }
+  .prod__play { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; display: inline-flex; align-items: center; gap: 12px; padding: 8px 20px 8px 8px; border-radius: 12px; background: var(--bg-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-weight: 500; transition: background-color .3s ease; }
+  .prod__play:hover { background: rgba(255,255,255,.9); }
+  .prod__play-dot { transition: transform .35s var(--ease-out); }
+  .prod__play:hover .prod__play-dot { transform: scale(1.08); }
+  .prod__play-dot { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 4px; background: var(--palette-sky); color: var(--palette-burgundy); padding-left: 3px; }
+  .prod__media.is-playing .prod__play { display: none; }
+  .prod__text { display: grid; align-content: center; gap: 20px; padding: 48px var(--gutter); }
+  .prod__p { color: var(--text-secondary); max-width: 44ch; }
+  .prod__facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; border-top: 1px solid var(--line-main); }
+  .prod__fact { padding: 16px 12px 0 0; }
+  .prod__fact dt { font-size: 28px; line-height: 32px; letter-spacing: -0.03em; }
+  .prod__fact dd { margin: 4px 0 0; color: var(--text-secondary); font-size: 16px; line-height: 20px; }
+  @media (min-width: 1024px) {
+    .prod__row { grid-template-columns: 1fr 1fr; }
+    .prod__text { padding: 64px; border-left: 1px solid var(--line-main); }
+  }
+</style>

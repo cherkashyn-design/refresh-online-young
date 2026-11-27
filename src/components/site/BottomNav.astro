@@ -1,0 +1,27 @@
+---
+/** Mobile bottom bar (< 1024px), as on the original: 4 tabs + a floating «Связаться» pill above it. */
+import Icon from './Icon.astro';
+import { useContent } from '../../data/i18n';
+const { bottomNav, contactFab } = useContent(Astro.currentLocale).site;
+const path = Astro.url.pathname;
+---
+<div class="bottom-nav-wrap">
+  <a class="bottom-nav__fab" href={contactFab.href}><Icon name={contactFab.icon} size={16} />{contactFab.label}</a>
+  <nav class="bottom-nav" aria-label={Astro.currentLocale === "en" ? "Mobile navigation" : "Мобильная навигация"}>
+    {bottomNav.map((l) => (
+      <a href={l.href} class:list={{ 'is-active': l.href === path }} aria-current={l.href === path ? 'page' : undefined}>
+        <Icon name={l.icon} size={20} />
+        <span>{l.label}</span>
+      </a>
+    ))}
+  </nav>
+</div>
+
+<style>
+  .bottom-nav-wrap { position: fixed; inset: auto 0 0 0; z-index: 60; padding: 0 var(--space-12) calc(var(--space-8) + env(safe-area-inset-bottom)); pointer-events: none; }
+  .bottom-nav { pointer-events: auto; display: grid; grid-template-columns: repeat(4, 1fr); height: var(--bottom-nav-height); border-radius: 22px; background: color-mix(in srgb, var(--bg-secondary) 92%, transparent); backdrop-filter: blur(16px); box-shadow: var(--shadow-raised); border: 1px solid var(--line-secondary); }
+  .bottom-nav a { display: grid; justify-items: center; align-content: center; gap: 4px; font-size: 16px; line-height: 18px; font-weight: 400; color: var(--text-secondary); }
+  .bottom-nav a.is-active { color: var(--text-accent); }
+  .bottom-nav__fab { pointer-events: auto; position: absolute; right: var(--space-16); bottom: calc(var(--bottom-nav-height) + var(--space-16) + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: var(--radius-control); background: var(--bg-accent); color: var(--text-reverse); font-size: var(--font-body-s-size); font-weight: 500; box-shadow: var(--shadow-raised); }
+  @media (min-width: 1024px) { .bottom-nav-wrap { display: none; } }
+</style>

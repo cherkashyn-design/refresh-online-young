@@ -1,0 +1,76 @@
+---
+/**
+ * Home · «Наши пептиды используют звёзды» — portrait cards in a light pseudo-3D row.
+ * One card is active (fully opaque, raised); the rest are dimmed and turned slightly away.
+ * The name appears next to the active card only. Auto-advances; hover/focus picks a card.
+ */
+import Icon from '../../site/Icon.astro';
+import Lu from '../../site/Lu.astro';
+import { useContent } from '../../../data/i18n';
+const { celebrities: s } = useContent(Astro.currentLocale).home;
+---
+<section class="sec stars">
+  <div class="sec__head sec__head--center">
+    <div class="sec__titles">
+      <p class="eyebrow" data-reveal><Lu name="star" size={16} />{s.eyebrow}</p>
+      <h2 class="h2" data-reveal style="--i:1">{s.title}</h2>
+    </div>
+  </div>
+  <ul class="stars__row" data-stars data-reveal="fade">
+    {s.items.map((c, i) => (
+      <li class:list={['star', { 'is-active': i === 2 }]} style={`--d:${i - 2}`} tabindex="0" data-star>
+        <img src={c.image} alt={c.name} loading="lazy" width="745" height="853" />
+        <span class="star__name">{c.name}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-stars]').forEach((row) => {
+    const cards = [...row.querySelectorAll<HTMLElement>('[data-star]')];
+    let i = cards.findIndex((c) => c.classList.contains('is-active'));
+    const set = (n: number) => {
+      i = (n + cards.length) % cards.length;
+      cards.forEach((c, k) => { c.classList.toggle('is-active', k === i); c.style.setProperty('--d', String(k - i)); });
+    };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = 0;
+    const tick = () => set(i + 1);
+    const start = () => { if (!reduce && !timer) timer = window.setInterval(tick, 2800); };
+    const stop = () => { clearInterval(timer); timer = 0; };
+    // Changes only on the timer or on click/Enter (no hover dependency). A click restarts the timer.
+    const pick = (k: number) => { set(k); stop(); start(); };
+    cards.forEach((c, k) => {
+      c.addEventListener('click', () => pick(k));
+      c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(k); } });
+    });
+    new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(row);
+  });
+</script>
+
+<style>
+  .stars { overflow: hidden; }
+  .stars__row { position: relative; display: flex; justify-content: center; align-items: center; height: 470px; perspective: 1400px; margin-bottom: 24px; }
+  .star { position: absolute; left: 50%; width: 260px; margin-left: -130px; cursor: pointer; outline: none;
+    transform: translateX(calc(var(--d) * 220px)) translateZ(calc(-1 * max(var(--d), -1 * var(--d)) * 120px)) rotateY(calc(var(--d) * -14deg));
+    z-index: calc(10 - max(var(--d), -1 * var(--d)));
+    transition: transform .9s var(--ease-out); }
+  .star img { filter: saturate(.7); }
+  .star.is-active img, .star:hover img { filter: none; }
+  /* frosted glass under each card: translucent photos blur the cards behind them */
+  .star::before { content: ""; position: absolute; inset: 0 0 auto 0; aspect-ratio: 4 / 5; border-radius: var(--radius-card); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1); background: rgba(255,255,255,.28); }
+  .star img { position: relative; opacity: calc(1 - max(var(--d), -1 * var(--d)) * .32); }
+  .star:hover img { opacity: 1; }
+  .star img { transition: transform .5s var(--ease-out), opacity .9s var(--ease-out), filter .9s var(--ease-out); }
+  .star:hover img { transform: translateY(-10px); }
+  .star img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-card); box-shadow: 0 30px 60px rgba(18,17,18,.12); }
+  .star__name { position: absolute; left: 0; right: 0; top: calc(100% + 16px); text-align: center; font-size: 20px; line-height: 24px; letter-spacing: -0.02em; opacity: 0; transform: translateY(8px); transition: opacity .5s var(--ease-out), transform .5s var(--ease-out); }
+  .star.is-active .star__name { opacity: 1; transform: none; transition-delay: .25s; }
+  .star:focus-visible img { outline: 2px solid var(--text-main); outline-offset: 4px; }
+  @media (max-width: 767px) {
+    .stars__row { height: 440px; }
+    .star { width: 210px; margin-left: -105px; transform: translateX(calc(var(--d) * 150px)) translateZ(calc(-1 * max(var(--d), -1 * var(--d)) * 120px)) rotateY(calc(var(--d) * -14deg)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .star, .star__name { transition: none; } }
+</style>

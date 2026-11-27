@@ -1,0 +1,108 @@
+---
+/**
+ * HeroHeader1 — Relume hero header family hero-headers/f1 (hero-headers-1).
+ */
+import Button from "./Button.astro";
+
+interface Props {
+  heading?: string;
+  description?: string;
+  primaryLabel?: string;
+  secondaryLabel?: string;
+  imageAlt?: string;
+}
+
+const {
+  heading = "Medium length hero headline goes here",
+  description = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla, ut commodo diam libero vitae erat.",
+  primaryLabel = "Button",
+  secondaryLabel = "Button",
+  imageAlt = "Hero image",
+} = Astro.props;
+---
+<section class="hero-header-1">
+  <div class="hero-header-1__container">
+    <div class="hero-header-1__component">
+      <div class="hero-header-1__column">
+        <div class="hero-header-1__text">
+          <h1 class="hero-header-1__heading">{heading}</h1>
+          <p class="hero-header-1__description">{description}</p>
+        </div>
+        <div class="hero-header-1__actions">
+          <Button label={primaryLabel} href="#" variant="primary" />
+          <Button label={secondaryLabel} href="#" variant="secondary" />
+        </div>
+      </div>
+      <div class="hero-header-1__image" role="img" aria-label={imageAlt}></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-header-1 {
+    padding: var(--space-section-vertical-l) var(--space-section-horizontal-l);
+    background: var(--bg-main);
+  }
+  .hero-header-1__container {
+    width: 100%;
+    max-width: var(--size-container-l);
+    margin-inline: auto;
+  }
+  .hero-header-1__component {
+    display: grid;
+    gap: var(--space-48);
+  }
+  .hero-header-1__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+  }
+  .hero-header-1__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+  .hero-header-1__heading {
+    margin: 0;
+    color: var(--text-main);
+    font-size: var(--font-titles-h1-size);
+    line-height: var(--font-titles-h1-line-height);
+    font-weight: 700;
+  }
+  .hero-header-1__description {
+    margin: 0;
+    color: var(--text-main);
+    font-size: var(--font-body-l-size);
+    line-height: var(--font-body-l-line-height);
+    font-weight: 400;
+  }
+  .hero-header-1__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-16);
+  }
+  .hero-header-1__image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-12);
+  }
+
+  @media (min-width: 768px) {
+    .hero-header-1__component {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: var(--space-72);
+    }
+    .hero-header-1__column {
+      gap: var(--space-32);
+    }
+    .hero-header-1__text {
+      gap: var(--space-24);
+    }
+    .hero-header-1__description {
+      font-size: var(--font-body-xl-size);
+      line-height: var(--font-body-xl-line-height);
+    }
+  }
+</style>

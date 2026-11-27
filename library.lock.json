@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "hero-headers-1",
+      "component": "components/hero-headers/HeroHeader1.astro",
+      "contentHash": "1d98693cd60a4bedca60231928e29b639e8e93993ab2f3af7ff01f6615c8cbff",
+      "files": {
+        "src/components/library/HeroHeader1.astro": "b4d0a6a5ae99d9d487dce1bd27ead3d20e426aa3eeba8d29a6f138ad271aea5e",
+        "src/components/library/Button.astro": "793e94429536a54ceb3396d8d1ce725201487893b28c7aab8b63202d4550e966",
+        "src/components/library/HeroHeader1.presets.ts": "1c38999db1a12632ce7b69e18f060d7f56ccd466c0977dca5587a21cd8d3a729"
+      }
+    }
+  ]
+}

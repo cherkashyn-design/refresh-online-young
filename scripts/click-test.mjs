@@ -1,0 +1,15 @@
+import { createRequire } from 'node:module';
+const require = createRequire('C:/Website generator/website-toolkit/package.json');
+const { chromium } = require('playwright');
+const b = await chromium.launch();
+const page = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+await page.goto('http://localhost:4478/', { waitUntil: 'networkidle' });
+await page.waitForTimeout(800);
+const hits = await page.evaluate(() => [[720, 300], [500, 450], [1000, 600], [300, 800]].map(([x, y]) => { const e = document.elementFromPoint(x, y); return `${x},${y}: ${e?.tagName}.${e?.className} link=${!!e?.closest('a,button')}`; }));
+console.log(hits.join('\n'));
+const m = await page.evaluate(() => { const bar = document.querySelector('.hdr__bar').getBoundingClientRect(); return { barL: Math.round(bar.left), barR: Math.round(bar.right) }; });
+await page.hover('[data-menu-trigger]'); await page.waitForTimeout(600);
+const mm = await page.evaluate(() => { const r = document.querySelector('.hdr__menu').getBoundingClientRect(); return { menuL: Math.round(r.left), menuR: Math.round(r.right) }; });
+console.log(JSON.stringify({ ...m, ...mm }));
+await page.screenshot({ path: 'screens/home-1440-menu.png' });
+await b.close();

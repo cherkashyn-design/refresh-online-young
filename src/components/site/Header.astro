@@ -1,0 +1,157 @@
+---
+/**
+ * Header (client reference: Figma 15:110, corelab): two floating white panels.
+ * Left: logo + nav (+ a quiet franchise link after a small divider). Right: RU/EN, «Войти», «Консультация».
+ * «Направления» opens a white dropdown panel: the list of directions with dividers + a photo card.
+ * Below 1024px: logo panel + «Войти»; navigation lives in the bottom bar.
+ */
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import Lu from './Lu.astro';
+import LangSwitch from './LangSwitch.astro';
+import { useContent } from '../../data/i18n';
+const c = useContent(Astro.currentLocale);
+const { mainNav, franchise, authNav, navMenu } = c.site;
+const dirs = c.home.directionsSection.items;
+const en = Astro.currentLocale === 'en';
+---
+<header class="hdr" data-hdr>
+ <div class="hdr__wrap">
+  <div class="hdr__bar">
+    <div class="hdr__panel hdr__main">
+      <Logo class="hdr__logo" height={15} />
+      <nav class="hdr__nav" aria-label={en ? 'Main navigation' : 'Основная навигация'}>
+        {mainNav.map((l) => l.menu ? (
+          <button class="hdr__link hdr__trigger" type="button" aria-expanded="false" aria-controls="hdr-menu" data-menu-trigger>
+            {l.label}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+          </button>
+        ) : (
+          <a class="hdr__link" href={l.href}>{l.label}</a>
+        ))}
+        <span class="hdr__sep" aria-hidden="true"></span>
+        <a class="hdr__link hdr__franchise" href={franchise.href} target="_blank" rel="noopener"><Lu name="briefcase-business" size={16} />{franchise.label}</a>
+      </nav>
+    </div>
+    <div class="hdr__panel hdr__side">
+      <LangSwitch />
+      <a class="hdr__link hdr__login" href={authNav.login.href}>{authNav.login.label}</a>
+      <a class="btn btn--primary btn--small hdr__book" href={authNav.book.href}>{authNav.book.label}</a>
+    </div>
+  </div>
+
+  <div class="hdr__menu" id="hdr-menu" data-menu hidden>
+    <div class="hdr__menu-list">
+      <p class="hdr__menu-eyebrow">{navMenu.eyebrow}</p>
+      <ul>
+        {dirs.map((d, i) => (
+          <li><a href={d.href} data-menu-item data-img={d.image} data-pos={d.focus} class:list={{ 'is-active': i === 0 }}>{d.title}</a></li>
+        ))}
+      </ul>
+    </div>
+    <a class="hdr__menu-card" href={navMenu.feature.href}>
+      <img src={dirs[0].image} alt="" data-menu-img loading="lazy" style={`object-position:${dirs[0].focus}`} />
+      <span class="hdr__menu-cta">{navMenu.feature.label} <Icon name="arrow" size={16} /></span>
+    </a>
+  </div>
+ </div>
+</header>
+
+<script>
+  const hdr = document.querySelector<HTMLElement>('[data-hdr]')!;
+  const trigger = hdr.querySelector<HTMLButtonElement>('[data-menu-trigger]');
+  const menu = hdr.querySelector<HTMLElement>('[data-menu]')!;
+  const img = menu.querySelector<HTMLImageElement>('[data-menu-img]')!;
+  let closeT = 0;
+  const open = () => { clearTimeout(closeT); menu.hidden = false; requestAnimationFrame(() => menu.classList.add('is-open')); trigger?.setAttribute('aria-expanded', 'true'); };
+  const close = () => { menu.classList.remove('is-open'); trigger?.setAttribute('aria-expanded', 'false'); closeT = window.setTimeout(() => { menu.hidden = true; }, 320); };
+  const later = () => { clearTimeout(closeT); closeT = window.setTimeout(close, 160); };
+  trigger?.addEventListener('mouseenter', open);
+  trigger?.addEventListener('click', () => (menu.classList.contains('is-open') ? close() : open()));
+  trigger?.addEventListener('mouseleave', later);
+  menu.addEventListener('mouseenter', () => clearTimeout(closeT));
+  menu.addEventListener('mouseleave', later);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  menu.querySelectorAll<HTMLAnchorElement>('[data-menu-item]').forEach((a) => {
+    const set = () => {
+      menu.querySelectorAll('.is-active').forEach((x) => x.classList.remove('is-active'));
+      a.classList.add('is-active');
+      if (img.getAttribute('src') !== a.dataset.img) { img.classList.add('is-swap'); setTimeout(() => { img.src = a.dataset.img!; img.style.objectPosition = a.dataset.pos || '50% 30%'; img.classList.remove('is-swap'); }, 160); }
+    };
+    a.addEventListener('mouseenter', set); a.addEventListener('focus', set);
+  });
+  const onScroll = () => hdr.classList.toggle('is-scrolled', scrollY > 24);
+  onScroll(); addEventListener('scroll', onScroll, { passive: true });
+</script>
+
+<style>
+  .hdr { position: fixed; z-index: 50; inset: calc(var(--frame) + 10px) 0 auto 0; pointer-events: none; }
+  .hdr__wrap { position: relative; width: fit-content; max-width: calc(100% - 2 * (var(--frame) + 10px)); margin-inline: auto; }
+  .hdr__bar { display: flex; justify-content: center; gap: 8px; }
+  .hdr__panel { pointer-events: auto; display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 8px 0 20px; background: var(--bg-main); border-radius: 16px; /* inner items: 16 − 8 gap = 8 */ box-shadow: 0 0 0 1px var(--line-secondary); transition: box-shadow .4s var(--ease-out); }
+  .hdr.is-scrolled .hdr__panel { box-shadow: 0 0 0 1px var(--line-secondary), 0 12px 32px rgba(18,17,18,.08); }
+  .hdr__main { flex: 0 1 auto; gap: 28px; padding-right: 12px; }
+  .hdr__logo { color: var(--text-main); }
+  .hdr__nav { display: none; align-items: center; gap: 2px; }
+  .hdr__link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 6px; /* 36px link in a 56px panel: 16 − 10 */ font-size: 16px; line-height: 20px; color: var(--text-main); white-space: nowrap; transition: background-color .25s ease, color .25s ease; }
+  .hdr__link:hover, .hdr__trigger[aria-expanded="true"] { background: var(--bg-secondary); }
+  .hdr__trigger svg { transition: transform .35s var(--ease-out); }
+  .hdr__trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .hdr__sep { width: 1px; height: 20px; background: rgba(18,17,18,.14); margin-inline: 8px; } /* alpha line: reads on any backdrop */
+  .hdr__franchise { color: var(--text-main); }
+  .hdr__franchise :global(svg) { color: var(--text-accent); }
+  .hdr__side { padding-left: 12px; }
+  .hdr__book { border-radius: 8px; }
+  .hdr__login { border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-main); margin-inline: 4px; }
+  .hdr__login:hover { box-shadow: inset 0 0 0 1px var(--text-main); background: transparent; }
+  .hdr__side :global(.lang) { border-color: transparent !important; box-shadow: none !important; border-radius: 8px; }
+  .hdr__side :global(.lang__btn) { border-radius: 5px; }
+  .hdr__side :global(.lang) { display: none; }
+  .hdr__book { display: none; }
+
+  .hdr__menu { pointer-events: auto; position: absolute; left: 0; right: 0; top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 12px; background: var(--bg-main); border-radius: 20px; /* card inside: 20 − 12 = 8 */ box-shadow: 0 0 0 1px var(--line-secondary), var(--shadow-raised); opacity: 0; transform: translateY(-8px) scale(.985); transform-origin: top center; transition: opacity .32s var(--ease-out), transform .32s var(--ease-out); }
+  .hdr__menu[hidden] { display: none; }
+  .hdr__menu.is-open { opacity: 1; transform: none; }
+  .hdr__menu-list { padding: 8px 0 8px 12px; }
+  .hdr__menu-eyebrow { font-size: 16px; color: var(--text-secondary); margin: 4px 4px 28px; }
+  .hdr__menu-list ul { display: grid; }
+  .hdr__menu-list a { position: relative; display: block; padding: 10px 4px 10px 4px; border-bottom: 1px solid var(--line-main); font-size: 22px; line-height: 28px; letter-spacing: -0.02em; color: var(--text-tertiary); transition: color .3s ease, padding .35s var(--ease-out); }
+  .hdr__menu-list li:last-child a { border-bottom: 0; }
+  .hdr__menu-list a.is-active { color: var(--text-main); padding-left: 20px; }
+  .hdr__menu-list a::before { content: ""; position: absolute; left: 4px; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--text-main); translate: 0 -50%; opacity: 0; transition: opacity .3s ease; }
+  .hdr__menu-list a.is-active::before { opacity: 1; }
+  .hdr__menu-card { position: relative; overflow: hidden; border-radius: 8px; min-height: 320px; background: var(--bg-tertiary); }
+  .hdr__menu-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .16s ease, transform 1.2s var(--ease-out); }
+  .hdr__menu-card img.is-swap { opacity: 0; }
+  .hdr__menu-card:hover img { transform: scale(1.03); }
+  .hdr__menu-cta { position: absolute; left: 20px; bottom: 18px; display: inline-flex; align-items: center; gap: 8px; color: var(--text-reverse); font-size: 18px; text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+
+  @media (min-width: 1024px) {
+    .hdr__nav, .hdr__book { display: flex; }
+    .hdr__side :global(.lang) { display: inline-flex; }
+  }
+  @media (max-width: 1023px) {
+    .hdr__wrap { width: auto; }
+    .hdr__bar { justify-content: space-between; }
+    .hdr__panel { height: 52px; }
+    .hdr__menu { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hdr__menu, .hdr__menu-card img { transition: none; } }
+</style>
+
+<style>
+  /* Apple-style glass for the header panels and the dropdown: translucent white, strong blur + saturation,
+     a hairline inner highlight and a soft outer edge. */
+  .hdr__panel, .hdr__menu {
+    background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.52)) !important;
+    backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 0 0 1px rgba(255,255,255,.35), 0 0 0 1px rgba(18,17,18,.06), 0 8px 30px rgba(18,17,18,.08) !important;
+  }
+  .hdr__menu { background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.7)) !important; }
+  .hdr__link:hover, .hdr__trigger[aria-expanded="true"] { background: rgba(18,17,18,.06) !important; }
+  .hdr__login { box-shadow: inset 0 0 0 1px rgba(18,17,18,.14) !important; }
+  .hdr__login:hover { box-shadow: inset 0 0 0 1px var(--text-main) !important; }
+  .hdr__menu-list a { border-bottom-color: rgba(18,17,18,.1) !important; }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .hdr__panel, .hdr__menu { background: rgba(255,255,255,.96) !important; }
+  }
+</style>

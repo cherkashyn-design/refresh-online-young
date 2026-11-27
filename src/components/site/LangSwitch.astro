@@ -1,0 +1,21 @@
+---
+/** RU / EN switch: links to the homepage in each language; the current locale is highlighted. */
+import { useContent } from '../../data/i18n';
+const locale = Astro.currentLocale ?? 'ru';
+const { languages } = useContent(locale).site;
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<nav class:list={['lang', className]} aria-label={locale === 'en' ? 'Language' : 'Язык'}>
+  {languages.map((l) => (
+    <a class:list={['lang__btn', { 'is-active': l.locale === locale }]} href={l.href} hreflang={l.locale} lang={l.locale} aria-current={l.locale === locale ? 'true' : undefined}>{l.code}</a>
+  ))}
+</nav>
+
+<style>
+  .lang { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line-main); border-radius: var(--radius-control); }
+  .lang__btn { min-width: 36px; padding: 4px 10px; border-radius: var(--radius-control); text-align: center; font-size: var(--font-body-s-size); line-height: 18px; font-weight: 500; color: var(--text-secondary); transition: background-color .2s ease, color .2s ease; }
+  .lang__btn:hover { color: var(--text-main); }
+  .lang__btn.is-active { background: var(--palette-burgundy) !important; color: #fff !important; }
+  .lang__btn.is-active { background: var(--bg-tertiary); color: var(--text-main); }
+</style>

@@ -1,0 +1,41 @@
+---
+/** Home · «Результаты наших клиентов» — centred head + three quote cards tinted with the Young 4EVER palette (cream, sky, white). */
+import Icon from '../../site/Icon.astro';
+import Lu from '../../site/Lu.astro';
+import { useContent } from '../../../data/i18n';
+const { reviews: s } = useContent(Astro.currentLocale).home;
+---
+<section class="sec revs">
+  <div class="sec__head sec__head--center">
+    <div class="sec__titles">
+      <p class="eyebrow" data-reveal><Lu name="heart" size={16} />{s.eyebrow}</p>
+      <h2 class="h2" data-reveal style="--i:1">{s.title}</h2>
+      <p class="sec__text" data-reveal style="--i:2">{s.text}</p>
+    </div>
+  </div>
+  <ul class="rail revs__row" data-reveal-group>
+    {s.items.map((r, i) => (
+      <li class={`rev rev--${i}`} data-reveal>
+        <span class="rev__tag">{r.result}</span>
+        <blockquote class="rev__q">{r.quote}</blockquote>
+        <p class="rev__who"><img class="rev__avatar" src={r.avatar} alt="" width="44" height="44" loading="lazy" /><span><strong>{r.name}</strong><span class="rev__plan">{r.plan}</span></span></p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .revs__row { grid-auto-columns: 86%; padding-inline: var(--gutter); }
+  .rev { display: flex; flex-direction: column; gap: 24px; min-height: 380px; padding: 28px; border-radius: var(--radius-card); transition: transform .5s var(--ease-out); }
+  .rev:hover { transform: translateY(-4px); }
+  .rev--0 { background: var(--palette-cream); }
+  .rev--1 { background: var(--palette-sky-300); }
+  .rev--2 { background: var(--palette-tile); }
+  .rev__tag { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.7); font-size: 16px; line-height: 20px; }
+  .rev__q { flex: 1; font-size: 22px; line-height: 30px; letter-spacing: -0.02em; }
+  .rev__who { display: flex; align-items: center; gap: 12px; }
+  .rev__who strong { display: block; font-weight: 500; }
+  .rev__plan { display: block; color: var(--text-secondary); font-size: 16px; }
+  .rev__avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--bg-main); }
+  @media (min-width: 1024px) { .revs__row { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; gap: 12px; } }
+</style>

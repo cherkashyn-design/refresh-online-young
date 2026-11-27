@@ -1,0 +1,32 @@
+---
+/**
+ * Lucide icon (lucide-static, ISC licence) that "draws itself" when it appears: every shape gets pathLength="1",
+ * and CSS animates stroke-dashoffset 1 → 0 once an ancestor [data-reveal] gets .is-in (or the icon's own
+ * observer fires when it has no reveal ancestor). Same technique as animated-icon sets (lucide-animated etc.).
+ */
+interface Props { name: string; size?: number; class?: string; stroke?: number }
+const { name, size = 18, class: className, stroke = 1.6 } = Astro.props;
+const files = import.meta.glob<string>('/node_modules/lucide-static/icons/*.svg', { query: '?raw', import: 'default', eager: true });
+const raw = files[`/node_modules/lucide-static/icons/${name}.svg`];
+if (!raw) throw new Error(`Lucide icon not found: ${name}`);
+const svg = raw
+  .replace(/<!--[\s\S]*?-->/, '')
+  .replace(/\sclass="[^"]*"/, '')
+  .replace(/width="24"\s+height="24"/, `width="${size}" height="${size}" aria-hidden="true"`)
+  .replace(/stroke-width="2"/, `stroke-width="${stroke}"`)
+  .replace(/<(path|circle|rect|line|polyline|polygon|ellipse)\b/g, '<$1 pathLength="1"');
+---
+<span class:list={['lu', className]} style={`width:${size}px;height:${size}px`} set:html={svg} data-lu />
+
+<style>
+  .lu { display: inline-flex; flex: none; line-height: 0; }
+  .lu :global(svg) { width: 100%; height: 100%; overflow: visible; }
+  .lu :global(svg > *) { stroke-dasharray: 1 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.65, 0, .35, 1) .55s; } /* starts after the block has faded in, so the draw is seen */
+  :global([data-reveal]:not(.is-in)) .lu :global(svg > *),
+  .lu:global(.lu--wait) :global(svg > *) { stroke-dashoffset: 1; transition: none; }
+  :global([data-reveal].is-in) .lu :global(svg > *:nth-child(2)) { transition-delay: .7s; }
+  :global([data-reveal].is-in) .lu :global(svg > *:nth-child(3)) { transition-delay: .85s; }
+  :global([data-reveal].is-in) .lu :global(svg > *:nth-child(n+4)) { transition-delay: 1s; }
+  :global(.no-js) .lu :global(svg > *) { stroke-dashoffset: 0 !important; }
+  @media (prefers-reduced-motion: reduce) { .lu :global(svg > *) { stroke-dashoffset: 0 !important; transition: none !important; } }
+</style>

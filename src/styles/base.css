@@ -1,0 +1,178 @@
+/* Base: reset + shared primitives. Every value comes from tokens.css / theme.css. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--header-height) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-body-m-size);
+  line-height: var(--font-body-m-line-height);
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg-main);
+  color: var(--text-main);
+  overflow-x: clip;
+}
+h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, textarea, select { font: inherit; color: inherit; margin: 0; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+img, svg, video { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 3px; border-radius: 4px; }
+
+/* ---- Layout ---- */
+.container { width: 100%; max-width: calc(var(--container) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.container--narrow { max-width: calc(var(--container-narrow) + 2 * var(--gutter)); }
+.section { padding-block: calc(var(--section-gap) / 2); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- Type ---- */
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: var(--font-eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+.display, .h1, .h2, .h3, .h4 { font-family: var(--font-display); font-weight: var(--font-display-weight); letter-spacing: -0.01em; }
+.h1 { font-size: var(--font-titles-h1-size); line-height: var(--font-titles-h1-line-height); }
+.h2 { font-size: var(--font-titles-h2-size); line-height: var(--font-titles-h2-line-height); }
+.h3 { font-size: var(--font-titles-h3-size); line-height: var(--font-titles-h3-line-height); }
+.h4 { font-size: var(--font-titles-h4-size); line-height: var(--font-titles-h4-line-height); }
+.accent { display: block; font-style: var(--font-display-accent-style); color: var(--text-accent); }
+.accent--inline { display: inline; }
+.lead { font-size: var(--font-body-l-size); line-height: var(--font-body-l-line-height); color: var(--text-secondary); }
+.body-s { font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); }
+.muted { color: var(--text-secondary); }
+
+/* ---- Section head ---- */
+.section-head { display: grid; gap: var(--space-12); margin-bottom: var(--space-32); }
+.section-head--center { text-align: center; justify-items: center; }
+.section-head__row { display: flex; justify-content: space-between; align-items: end; gap: var(--space-16); }
+
+/* ---- Card ---- */
+.card { background: var(--bg-card); border: 1px solid var(--line-secondary); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+
+/* ---- Buttons (site-level; library Button.astro is used for the plain variants) ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8);
+  min-height: 44px; padding: var(--space-10) var(--space-24);
+  border-radius: var(--radius-control); border: 1px solid transparent;
+  font-weight: 500; font-size: var(--font-body-m-size); line-height: 1.2; white-space: nowrap;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.btn svg { width: 14px; height: 14px; }
+.btn--primary { background: var(--bg-accent); color: var(--text-reverse); }
+.btn--primary:hover { background: var(--bg-accent--hover); }
+.btn--light { background: var(--bg-card); color: var(--text-main); border-color: var(--line-secondary); }
+.btn--light:hover { border-color: var(--line-main); }
+.btn--outline { border-color: var(--line-accent); color: var(--text-main); }
+.btn--outline:hover { background: var(--bg-tertiary); }
+.btn--ghost-reverse { border-color: var(--line-reverse); color: var(--text-reverse); }
+.btn--ghost-reverse:hover { background: rgba(255,255,255,.08); }
+.btn--gradient { background: var(--bg-gradient-cta); color: var(--text-reverse); }
+.btn--block { width: 100%; }
+.btn--small { min-height: 36px; padding: var(--space-6) var(--space-16); font-size: var(--font-body-s-size); }
+.link { text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--text-accent); }
+
+/* ---- Chips ---- */
+.chip { display: inline-flex; align-items: center; gap: var(--space-6); padding: var(--space-4) var(--space-12); border-radius: var(--radius-control); border: 1px solid var(--line-main); font-size: var(--font-body-s-size); line-height: 18px; background: var(--bg-secondary); }
+
+/* ---- Horizontal scroller (mobile rows) ---- */
+.scroller { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(70%, 1fr); gap: var(--space-12); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+.scroller::-webkit-scrollbar { display: none; }
+.scroller > * { scroll-snap-align: start; }
+
+/* Room for the fixed mobile bottom nav */
+@media (max-width: 1023px) { body.has-bottom-nav { padding-bottom: calc(var(--bottom-nav-height) + 12px); } }
+
+/* ---- Young variant additions ---- */
+body { background: var(--bg-secondary); }
+.panel { background: var(--bg-main); border-radius: var(--radius-panel); margin-inline: var(--frame); }
+.eyebrow { color: var(--text-secondary); font-size: 16px; line-height: 20px; font-weight: 400; letter-spacing: 0; text-transform: none; display: inline-flex; align-items: center; gap: 8px; }
+.eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--bg-accent-secondary); }
+.h1, .h2, .h3 { letter-spacing: -0.035em; font-weight: 400; }
+.h1 { letter-spacing: -0.045em; }
+.btn { font-weight: 500; letter-spacing: -0.01em; min-height: 48px; padding-inline: 22px; transition: background-color .3s var(--ease-out), color .3s var(--ease-out), border-color .3s var(--ease-out), transform .3s var(--ease-out); }
+.btn--primary:hover { transform: translateY(-1px); }
+.btn--glass { background: var(--bg-glass); color: var(--text-main); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.btn--glass:hover { background: rgba(255,255,255,.85); }
+.btn--small { min-height: 40px; padding-inline: 18px; font-size: 16px; }
+.arrow-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.arrow-link svg { transition: transform .35s var(--ease-out); }
+.arrow-link:hover svg { transform: translateX(4px); }
+
+/* Water ripple canvas (src/scripts/water.ts) */
+.water { position: relative; overflow: hidden; }
+.water__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* Scroll reveal (src/scripts/reveal.ts) */
+[data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
+[data-reveal].is-in { opacity: 1; transform: none; }
+[data-reveal="fade"] { transform: none; }
+[data-reveal="scale"] { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; transition: none; } }
+.no-js [data-reveal] { opacity: 1; transform: none; }
+
+/* Slider row */
+.rail { display: grid; grid-auto-flow: column; gap: var(--space-12); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { scroll-snap-align: start; }
+.rail-nav { display: flex; gap: 8px; }
+.rail-nav button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-main); display: grid; place-items: center; transition: background-color .25s ease, opacity .25s ease; }
+.rail-nav button:hover:not(:disabled) { background: var(--bg-tertiary); }
+.rail-nav button:disabled { opacity: .35; cursor: default; }
+
+/* ---- Frame + hairline sections (Mitra layout, light) ---- */
+main { position: relative; max-width: calc(var(--container) + 2px); margin-inline: auto; background: var(--bg-main); }
+@media (min-width: 1024px) { main { border-inline: 1px solid var(--line-main); } }
+.sec { padding-block: calc(var(--section-gap) / 2); border-top: 1px solid var(--line-main); }
+.sec__head { display: grid; gap: 24px; padding-inline: var(--gutter); margin-bottom: 40px; }
+.sec__titles { display: grid; gap: 16px; align-content: start; }
+.sec__titles .h2 { max-width: 16ch; }
+.sec__aside { display: grid; gap: 20px; align-content: end; justify-items: start; }
+.sec__text { max-width: 420px; color: var(--text-secondary); }
+.sec__head--center { justify-items: center; text-align: center; }
+.sec__head--center .sec__titles { justify-items: center; }
+.sec__head--center .h2 { max-width: 20ch; }
+@media (min-width: 1024px) {
+  .sec__head { grid-template-columns: 1fr auto; align-items: end; margin-bottom: 56px; }
+  .sec__head--center { grid-template-columns: 1fr; }
+  .sec__aside { justify-items: end; text-align: right; }
+}
+@media (max-width: 1023px) { .rail-nav { display: none; } }
+
+/* ---- Buttons: Young 4EVER sky background + burgundy label (client, 2026-11-27) ---- */
+.btn--primary { background: var(--palette-sky); color: var(--palette-burgundy); }
+.btn--primary:hover { background: #b2d2ef; }
+.btn--light { background: var(--palette-sky-300); color: var(--palette-burgundy); border-color: transparent; }
+.btn--light:hover { background: var(--palette-sky); border-color: transparent; }
+.btn--glass-dark { background: var(--bg-glass-dark); color: var(--text-reverse); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+.btn--glass-dark:hover { background: rgba(30,26,27,.5); }
+
+/* ---- Section dividers run to the screen edges ---- */
+.sec { position: relative; border-top: 0; }
+.sec::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: 1px; translate: -50% 0; background: var(--line-main); pointer-events: none; }
+
+/* ---- Section icons in eyebrows replace the dot ---- */
+.eyebrow:has(.icon)::before { display: none; }
+.eyebrow .icon { color: var(--palette-burgundy); }
+.btn--outline { border-color: var(--line-main); color: var(--text-main); background: transparent; }
+.btn--outline:hover { border-color: var(--text-main); background: transparent; }
+/* Logo hover */
+a.logo { transition: opacity .25s ease; }
+a.logo:hover { opacity: .7; }
+
+/* Eyebrow labels (secondary section titles) in Young 4EVER burgundy */
+.eyebrow { color: var(--palette-burgundy); }
+.eyebrow:has(.lu)::before { display: none; }
+
+/* Rails scroll horizontally only */
+.rail { overflow-y: hidden; }
+
+/* Buttons: corner radius like the header controls, not pills */
+.btn, .btn--small { border-radius: 8px; }
+.rail-nav button { border-radius: 8px; }

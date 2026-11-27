@@ -1,0 +1,116 @@
+---
+/**
+ * Footer: a contrasting burgundy CTA card (create an account + nearest consultation slot — client note),
+ * then links, company details, payments, RU/EN and a giant wordmark (Mitra footer, light).
+ * The franchise link is a quiet text link here (Figma note: it is not the main CTA).
+ * No "Made by Web Immersive" credit on this site: the user asked to remove it (2026-11-27), an exception to the studio rule.
+ */
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import LangSwitch from './LangSwitch.astro';
+import { useContent } from '../../data/i18n';
+const c = useContent(Astro.currentLocale);
+const { brand, franchise, footer, company, mainNav } = c.site;
+const cta = c.home.footerCta;
+const fan = ['/products/tirz-pen.webp', '/products/retata-pen.webp', '/products/mots-c-pen.webp'];
+---
+<footer class="ftr">
+  <div class="ftr__cta" data-reveal>
+    <div class="ftr__cta-text">
+      <div class="ftr__cta-top">
+        <p class="ftr__cta-eyebrow">{cta.eyebrow}</p>
+        <p class="ftr__slot"><span class="ftr__slot-dot" aria-hidden="true"></span>{cta.slotLabel}: <strong>{cta.slot}</strong></p>
+      </div>
+      <h2 class="h2 ftr__cta-title">{cta.title}</h2>
+      <div class="ftr__cta-btns">
+        <a class="btn btn--primary" href={cta.primary.href}>{cta.primary.label} <Icon name="arrow" size={16} /></a>
+        <a class="btn ftr__btn-ghost" href={cta.secondary.href}>{cta.secondary.label}</a>
+      </div>
+    </div>
+    <div class="ftr__fan" aria-hidden="true">
+      {fan.map((p, i) => <span class="ftr__fan-card" style={`--k:${i - 1}`}><img src={p} alt="" loading="lazy" /></span>)}
+    </div>
+  </div>
+
+  <div class="ftr__grid">
+    <div class="ftr__brand">
+      <Logo variant="short" height={34} />
+      <p class="ftr__tagline">{brand.tagline}</p>
+    </div>
+    <ul class="ftr__col">
+      {mainNav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      <li><a class="ftr__quiet" href={franchise.href} target="_blank" rel="noopener">{franchise.labelLong}</a></li>
+    </ul>
+    <ul class="ftr__col">
+      {footer.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+    <address class="ftr__company">
+      <span>{company.name}</span>
+      <span>{footer.labels.address} {company.addressShort}</span>
+      <span>ИНН {company.inn} · КПП {company.kpp} · ОГРН {company.ogrn}</span>
+      <span>{footer.labels.phone} <a href={company.phoneHref}>{company.phone}</a></span>
+      <span>{footer.labels.email} <a href={company.emailHref}>{company.email}</a></span>
+      <ul class="ftr__pay" aria-label={footer.paymentImage.alt}>
+        {[['01', 'МИР'], ['02', 'СБП'], ['03', 'Visa'], ['04', 'Mastercard'], ['05', 'PayKeeper']].map(([n, alt]) => <li><img src={`/img/pay/${n}.png`} alt={alt} height="20" loading="lazy" /></li>)}
+      </ul>
+    </address>
+  </div>
+
+  <div class="ftr__bottom">
+    <span>{brand.copyright}</span>
+    <LangSwitch />
+  </div>
+  <div class="ftr__giant" aria-hidden="true"><Logo variant="long" height={140} link={false} /></div>
+</footer>
+
+<style>
+  .ftr { padding-top: var(--gutter); position: relative; max-width: calc(var(--container) + 2px); margin-inline: auto; background: var(--bg-main); }
+  .ftr::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: 1px; translate: -50% 0; background: var(--line-main); }
+  .ftr__giant { overflow: hidden; }
+  @media (min-width: 1024px) { .ftr { border-inline: 1px solid var(--line-main); } }
+  .ftr__cta { position: relative; overflow: hidden; display: grid; gap: 24px; margin: 0 var(--gutter) var(--gutter); padding: 32px 24px 0; border-radius: var(--radius-card-l); background: var(--palette-burgundy); color: var(--palette-cream); }
+  .ftr__cta-text { display: grid; gap: 24px; align-content: start; position: relative; z-index: 1; }
+  .ftr__cta-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; }
+  .ftr__cta-eyebrow { color: rgba(252,243,232,.7); }
+  .ftr__cta-title { max-width: 18ch; }
+  .ftr__slot { display: inline-flex; align-items: center; gap: 10px; color: rgba(252,243,232,.8); }
+  .ftr__slot strong { color: var(--palette-cream); font-weight: 500; }
+  .ftr__slot-dot { width: 8px; height: 8px; border-radius: 50%; background: #9fe3a5; box-shadow: 0 0 0 0 rgba(159,227,165,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(159,227,165,0); } 100% { box-shadow: 0 0 0 0 rgba(159,227,165,0); } }
+  .ftr__cta-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ftr__fan { position: relative; height: 220px; margin-inline: -24px; }
+  @media (max-width: 767px) { .ftr__fan-card { width: 120px; height: 210px; margin-left: -60px; transform: translateX(calc(var(--k) * 84px)) translateY(calc(max(var(--k), -1 * var(--k)) * 22px)) rotate(calc(var(--k) * 12deg)); } }
+  .ftr__fan-card { position: absolute; left: 50%; bottom: -70px; width: 150px; height: 260px; margin-left: -75px; display: grid; place-items: center; border-radius: 0; background: none;
+    transform: translateX(calc(var(--k) * 110px)) translateY(calc(max(var(--k), -1 * var(--k)) * 26px)) rotate(calc(var(--k) * 12deg)); transform-origin: 50% 120%; transition: transform .7s var(--ease-out); }
+  .ftr__fan-card { overflow: hidden; }
+  .ftr__fan-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; filter: drop-shadow(0 24px 30px rgba(0,0,0,.35)); }
+  .ftr__cta:hover .ftr__fan-card { transform: translateX(calc(var(--k) * 128px)) translateY(calc(max(var(--k), -1 * var(--k)) * 22px - 14px)) rotate(calc(var(--k) * 15deg)); }
+  .ftr__btn-ghost { border-color: rgba(252,243,232,.35); color: var(--palette-cream); }
+  .ftr__btn-ghost:hover { background: rgba(252,243,232,.1); }
+  .ftr__grid { display: grid; gap: 32px; padding: 48px var(--gutter) 32px; }
+  .ftr__brand { display: grid; gap: 16px; align-content: start; color: var(--text-main); }
+  .ftr__tagline { max-width: 300px; color: var(--text-secondary); }
+  .ftr__col { display: grid; gap: 10px; align-content: start; }
+  .ftr__col a { transition: color .25s ease; }
+  .ftr__col a:hover { color: var(--text-accent); }
+  .ftr__quiet { color: var(--text-secondary); }
+  .ftr__company { display: grid; gap: 4px; align-content: start; font-style: normal; color: var(--text-secondary); }
+  .ftr__company a { color: var(--text-main); }
+  .ftr__pay { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; }
+  .ftr__pay img { height: 20px; width: auto; display: block; }
+  .ftr__bottom::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: 1px; translate: -50% 0; background: var(--line-main); }
+  .ftr__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 24px var(--gutter); position: relative; color: var(--text-secondary); }
+  .ftr__giant { color: var(--bg-tertiary); padding: 16px var(--gutter) var(--gutter); line-height: 0; }
+  .ftr__giant :global(.logo) { display: block; width: 100%; }
+  .ftr__giant :global(.logo) { pointer-events: none; }
+  .ftr__giant :global(svg) { width: 100%; height: auto; }
+  @media (min-width: 1024px) {
+    .ftr__cta { display: block; padding: 56px; min-height: 440px; }
+    .ftr__cta-text { gap: 28px; }
+    .ftr__cta-title, .ftr__cta-btns { max-width: 54%; }
+    .ftr__fan { position: absolute; right: 0; bottom: 0; width: 44%; height: calc(100% - 110px); margin: 0; }
+    .ftr__fan-card { width: 190px; height: 320px; margin-left: -95px; bottom: -90px; }
+    .ftr__grid { grid-template-columns: 1.4fr 1fr 1.3fr 1.5fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ftr__slot-dot { animation: none; } }
+</style>

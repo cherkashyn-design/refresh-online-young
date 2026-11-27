@@ -1,0 +1,114 @@
+/**
+ * THEME — "Young" variant: light minimalism on white/black, built on the Young 4EVER palette
+ * (burgundy #582933, cream #FCF3E8, sky #C7DFF5). One grotesk family (Inter Tight).
+ * Sections read only these variables.
+ */
+:root {
+  /* ---- Palette (Young 4EVER + neutrals) ---- */
+  --palette-white: #ffffff;
+  --palette-paper: #fcfcfb;      /* page ground outside the frame: almost white */
+  --palette-mist: #eeedea;
+  --palette-tile: #f4f3f1;       /* product tiles, neutral cards */
+  --palette-line: #e4e2de;
+  --palette-ink: #121112;        /* black */
+  --palette-ink-70: #4a4748;
+  --palette-ink-50: #77726f;
+  --palette-burgundy: #582933;   /* Young 4EVER 504 C */
+  --palette-burgundy-600: #6d3541;
+  --palette-cream: #fcf3e8;      /* Young 4EVER 9224 C */
+  --palette-sky: #c7dff5;        /* Young 4EVER 290 C */
+  --palette-sky-300: #e3eefa;
+  --palette-sky-600: #6f9fd2;    /* line illustrations */
+  --palette-sky-800: #2d5d92;    /* illustration accents */
+
+  /* ---- Roles ---- */
+  --bg-main: var(--palette-white);
+  --bg-secondary: var(--palette-paper);
+  --bg-tertiary: var(--palette-mist);
+  --bg-additional: var(--palette-cream);
+  --bg-accent: var(--palette-ink);
+  --bg-accent--hover: #2a2829;
+  --bg-accent-secondary: var(--palette-burgundy);
+  --bg-reverse: var(--palette-ink);
+  --bg-card: var(--palette-white);
+  --bg-overlay: rgba(18, 17, 18, 0.45);
+  --bg-glass: rgba(255, 255, 255, 0.62);
+  --bg-glass-dark: rgba(30, 26, 27, 0.34);
+  --bg-hero: var(--palette-mist);
+  --bg-gradient-cta: linear-gradient(90deg, var(--palette-burgundy) 0%, var(--palette-ink) 100%);
+
+  --text-main: var(--palette-ink);
+  --text-secondary: var(--palette-ink-50);
+  --text-tertiary: #a19c98;
+  --text-accent: var(--palette-burgundy);
+  --text-reverse: var(--palette-white);
+  --text-reverse-secondary: rgba(255, 255, 255, 0.76);
+
+  --icon-main: var(--palette-ink);
+  --icon-accent: var(--palette-burgundy);
+  --icon-reverse: var(--palette-white);
+
+  --line-main: var(--palette-line);
+  --line-secondary: rgba(18, 17, 18, 0.08);
+  --line-accent: var(--palette-ink);
+  --line-reverse: rgba(255, 255, 255, 0.3);
+
+  --logo-mark: currentColor;
+  --logo-wordmark-on-dark: currentColor;
+  --logo-wordmark-soft: currentColor;
+
+  /* ---- Type ---- */
+  --font-body: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-display-weight: 400;
+  --font-display-accent-style: normal;
+  --font-eyebrow-tracking: 0.06em;
+
+  /* ---- Shape & depth ---- */
+  --radius-card: 16px;
+  --radius-card-l: 24px;
+  --radius-panel: 28px;
+  --radius-control: 999px;
+  --radius-field: 12px;
+  --shadow-card: 0 1px 0 rgba(18, 17, 18, 0.04);
+  --shadow-raised: 0 24px 60px rgba(18, 17, 18, 0.12);
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ---- Layout ---- */
+  --container: 1280px;
+  --container-narrow: 960px;
+  --gutter: 16px;
+  --frame: 8px;            /* inset of the white page panels from the viewport */
+  --section-gap: 80px;
+  --header-height: 72px;
+  --bottom-nav-height: 64px;
+}
+
+/* ---- Type scale: light grotesk, tight tracking ---- */
+:root {
+  --font-body-m-size: 16px; --font-body-m-line-height: 24px;
+  --font-body-l-size: 18px; --font-body-l-line-height: 27px;
+  --font-body-s-size: 16px; --font-body-s-line-height: 22px;
+  --font-titles-h1-size: 44px; --font-titles-h1-line-height: 46px;
+  --font-titles-h2-size: 32px; --font-titles-h2-line-height: 36px;
+  --font-titles-h3-size: 22px; --font-titles-h3-line-height: 28px;
+  --font-titles-h4-size: 18px; --font-titles-h4-line-height: 24px;
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px; --frame: 12px; --section-gap: 112px;
+    --font-titles-h1-size: 64px; --font-titles-h1-line-height: 64px;
+    --font-titles-h2-size: 44px; --font-titles-h2-line-height: 48px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 48px; --frame: 16px; --section-gap: 144px;
+    --font-titles-h1-size: 84px; --font-titles-h1-line-height: 84px;
+    --font-titles-h2-size: 56px; --font-titles-h2-line-height: 60px;
+    --font-titles-h3-size: 26px; --font-titles-h3-line-height: 32px;
+  }
+}
