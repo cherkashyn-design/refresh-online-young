@@ -31,7 +31,7 @@ export const navMenu = {
 export const authNav = {
   login: { label: 'Sign in', href: '/login' },
   register: { label: 'Create account', href: '/register' },
-  book: { label: 'Consultation', href: '/app/contacts' },
+  book: { label: 'Get started', href: '/app/contacts' },
 };
 
 export const languages = [
@@ -40,12 +40,12 @@ export const languages = [
 ];
 
 export const bottomNav = [
-  { label: 'Home', href: '/en/', icon: 'nav-home' },
-  { label: 'Programs', href: '/en/#directions', icon: 'nav-directions' },
-  { label: 'Catalog', href: '/app/pharmacy', icon: 'nav-catalog' },
-  { label: 'Account', href: '/login', icon: 'nav-cabinet' },
+  { label: 'Home', href: '/en/', icon: 'house' },
+  { label: 'Programs', href: '/en/#directions', icon: 'layout-grid' },
+  { label: 'Catalog', href: '/app/pharmacy', icon: 'shopping-bag' },
+  { label: 'Account', href: '/login', icon: 'user-round' },
 ];
-export const contactFab = { label: 'Contact us', href: '/app/contacts', icon: 'phone-solid' };
+export const contactFab = { label: 'Contact us', href: '/app/contacts', icon: 'phone' };
 
 export const docs = {
   oferta: { label: 'Public offer', href: ruDocs.oferta.href },

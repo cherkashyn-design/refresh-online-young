@@ -19,12 +19,6 @@ const sliders = [
   { key: 'edge', label: en ? 'Edge ring' : 'Светлый кант', min: 0, max: 1, step: 0.05, unit: '', def: 0.35 },
   { key: 'shadow', label: en ? 'Shadow' : 'Тень', min: 0, max: 0.4, step: 0.01, unit: '', def: 0.08 },
 ];
-/** Liquid-glass edge refraction (src/scripts/liquidGlass.ts), Chromium only. */
-const liquid = [
-  { key: 'refraction', label: en ? 'Edge refraction, px' : 'Искажение у краёв, px', min: 0, max: 120, step: 1, def: 40 },
-  { key: 'bezel', label: en ? 'Lens width, px' : 'Ширина линзы, px', min: 2, max: 40, step: 1, def: 16 },
-  { key: 'dispersion', label: en ? 'Chromatic dispersion' : 'Хроматика', min: 0, max: 1, step: 0.05, def: 0.3 },
-];
 ---
 <div class="gp" data-gp hidden>
   <div class="gp__panel" data-gp-panel hidden>
@@ -33,13 +27,6 @@ const liquid = [
       <label class="gp__row">
         <span class="gp__label">{s.label}<output data-out={s.key}></output></span>
         <input type="range" min={s.min} max={s.max} step={s.step} data-key={s.key} data-unit={s.unit} data-def={s.def} />
-      </label>
-    ))}
-    <p class="gp__sub">{en ? 'Edge distortion (Chrome, Edge)' : 'Искажение у краёв (Chrome, Edge)'}</p>
-    {liquid.map((s) => (
-      <label class="gp__row">
-        <span class="gp__label">{s.label}<output data-lout={s.key}></output></span>
-        <input type="range" min={s.min} max={s.max} step={s.step} data-lkey={s.key} data-def={s.def} />
       </label>
     ))}
     <div class="gp__actions">
@@ -54,7 +41,6 @@ const liquid = [
 </div>
 
 <script>
-  import { liquidParams, LIQUID_DEFAULTS, refreshLiquidGlass, type LiquidParams } from '../../scripts/liquidGlass';
   const root = document.querySelector<HTMLElement>('[data-gp]');
   if (root) {
     root.hidden = false;
@@ -62,7 +48,6 @@ const liquid = [
     const panel = root.querySelector<HTMLElement>('[data-gp-panel]')!;
     const toggle = root.querySelector<HTMLButtonElement>('[data-gp-toggle]')!;
     const inputs = [...root.querySelectorAll<HTMLInputElement>('input[data-key]')];
-    let lt = 0;
     let saved: Record<string, number> = {};
     try { saved = JSON.parse(localStorage.getItem('glass-params') || '{}'); } catch { /* none */ }
     const apply = (i: HTMLInputElement) => {
@@ -71,18 +56,9 @@ const liquid = [
       root.querySelector(`[data-out="${i.dataset.key}"]`)!.textContent = i.value + u;
     };
     const save = () => { try { localStorage.setItem('glass-params', JSON.stringify(Object.fromEntries(inputs.map((i) => [i.dataset.key, +i.value])))); } catch { /* ignore */ } };
-    inputs.forEach((i) => { i.value = String(saved[i.dataset.key!] ?? i.dataset.def); apply(i); i.addEventListener('input', () => { apply(i); save(); if (i.dataset.key === 'blur') { clearTimeout(lt); lt = window.setTimeout(refreshLiquidGlass, 60); } }); });
-    const linputs = [...root.querySelectorAll<HTMLInputElement>('input[data-lkey]')];
-    const lapply = (i: HTMLInputElement, rebuild = true) => {
-      const k = i.dataset.lkey as keyof LiquidParams;
-      liquidParams[k] = +i.value;
-      root.querySelector(`[data-lout="${k}"]`)!.textContent = i.value;
-      if (rebuild) { clearTimeout(lt); lt = window.setTimeout(refreshLiquidGlass, 60); }
-    };
-    const lsave = () => { try { localStorage.setItem('liquid-params', JSON.stringify(liquidParams)); } catch { /* ignore */ } };
-    linputs.forEach((i) => { i.value = String(liquidParams[i.dataset.lkey as keyof LiquidParams]); lapply(i, false); i.addEventListener('input', () => { lapply(i); lsave(); }); });
+    inputs.forEach((i) => { i.value = String(saved[i.dataset.key!] ?? i.dataset.def); apply(i); i.addEventListener('input', () => { apply(i); save(); }); });
     toggle.addEventListener('click', () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); });
-    root.querySelector('[data-gp-reset]')!.addEventListener('click', () => { inputs.forEach((i) => { i.value = i.dataset.def!; apply(i); }); save(); Object.assign(liquidParams, LIQUID_DEFAULTS); linputs.forEach((i) => { i.value = i.dataset.def!; lapply(i, false); }); lsave(); refreshLiquidGlass(); });
+    root.querySelector('[data-gp-reset]')!.addEventListener('click', () => { inputs.forEach((i) => { i.value = i.dataset.def!; apply(i); }); save(); });
     const copy = root.querySelector<HTMLButtonElement>('[data-gp-copy]')!;
     const label = copy.textContent;
     copy.addEventListener('click', async () => {
@@ -107,5 +83,5 @@ const liquid = [
   .gp__actions { display: flex; gap: 8px; margin-top: 4px; }
   .gp__btn { flex: 1; height: 40px; border-radius: 8px; border: 1px solid var(--line-main); }
   .gp__btn--main { background: var(--palette-sky); color: var(--palette-burgundy); border-color: transparent; }
-  @media (max-width: 1023px) { .gp { bottom: calc(var(--bottom-nav-height) + 28px); } }
+  @media (max-width: 1023px) { .gp { display: none !important; } }
 </style>

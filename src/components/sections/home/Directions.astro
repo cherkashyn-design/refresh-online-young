@@ -80,7 +80,7 @@ const dirIcons: Record<string, string> = { 'weight-loss': 'scale', beauty: 'spar
     -webkit-mask-image: linear-gradient(to top, #000 45%, transparent); mask-image: linear-gradient(to top, #000 45%, transparent);
     background: linear-gradient(to top, rgb(var(--tint) / .78) 0%, rgb(var(--tint) / .45) 45%, rgb(var(--tint) / 0) 100%);
     transition: background .6s ease; }
-  .dir__ic { position: absolute; top: 12px; left: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; /* = card 20 − inset 12 */ background: var(--bg-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--palette-burgundy); pointer-events: none; transition: transform .5s var(--ease-out); }
+  .dir__ic { position: absolute; top: 12px; left: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; /* = card 20 − inset 12 */ background: var(--palette-sky); color: var(--palette-burgundy); /* same as the primary buttons */ pointer-events: none; transition: transform .5s var(--ease-out); }
   .dir:hover .dir__ic { transform: rotate(-8deg) scale(1.06); }
   .dir__body { position: absolute; inset: auto 0 0 0; display: grid; gap: 6px; padding: 20px; pointer-events: none; }
   .dir__title { font-size: 24px; line-height: 28px; letter-spacing: -0.03em; }

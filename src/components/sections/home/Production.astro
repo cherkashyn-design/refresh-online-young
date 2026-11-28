@@ -61,6 +61,7 @@ const { production: s } = useContent(Astro.currentLocale).home;
   .prod__video { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(8px) saturate(1.05); transform: scale(1.06); transition: filter .8s var(--ease-out), transform .8s var(--ease-out); }
   .prod__media.is-playing .prod__video { filter: none; transform: none; }
   .prod__video { object-fit: cover; object-position: 0% 50%; background: #000; }
+  .prod__play { white-space: nowrap; }
   .prod__play { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; display: inline-flex; align-items: center; gap: 12px; padding: 8px 20px 8px 8px; border-radius: 12px; background: var(--bg-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-weight: 500; transition: background-color .3s ease; }
   .prod__play:hover { background: rgba(255,255,255,.9); }
   .prod__play-dot { transition: transform .35s var(--ease-out); }

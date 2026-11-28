@@ -41,6 +41,10 @@ const { peptides: s } = useContent(Astro.currentLocale).home;
   .pep__h { max-width: 22ch; }
   .pep__p { color: var(--text-secondary); max-width: 38ch; }
   .pep__art canvas { width: 100%; height: 100%; display: block; color: var(--palette-sky-600); }
+  @media (max-width: 767px) {
+    .pep__cell { padding: 24px var(--gutter) 32px; gap: 10px; }
+    .pep__art { height: 150px; max-width: 240px; margin-bottom: 4px; }
+  }
   @media (min-width: 1024px) {
     .pep__grid { grid-template-columns: repeat(3, 1fr); }
     .pep__cell { border-bottom: 0; border-right: 1px solid var(--line-main); padding: 40px 40px 48px; min-height: 420px; }

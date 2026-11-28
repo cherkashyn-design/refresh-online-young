@@ -30,7 +30,7 @@ export const navMenu = {
 export const authNav = {
   login: { label: 'Войти', href: '/login' },
   register: { label: 'Создать аккаунт', href: '/register' },
-  book: { label: 'Консультация', href: '/app/contacts' },
+  book: { label: 'Начать', href: '/app/contacts' },
 };
 
 export const languages = [
@@ -40,12 +40,12 @@ export const languages = [
 
 /** Mobile bottom bar (the original shows it below 1024px). */
 export const bottomNav = [
-  { label: 'Главная', href: '/', icon: 'nav-home' },
-  { label: 'Направ.', href: '/#directions', icon: 'nav-directions' },
-  { label: 'Каталог', href: '/app/pharmacy', icon: 'nav-catalog' },
-  { label: 'Кабинет', href: '/login', icon: 'nav-cabinet' },
+  { label: 'Главная', href: '/', icon: 'house' },
+  { label: 'Направ.', href: '/#directions', icon: 'layout-grid' },
+  { label: 'Каталог', href: '/app/pharmacy', icon: 'shopping-bag' },
+  { label: 'Кабинет', href: '/login', icon: 'user-round' },
 ];
-export const contactFab = { label: 'Связаться', href: '/app/contacts', icon: 'phone-solid' };
+export const contactFab = { label: 'Связаться', href: '/app/contacts', icon: 'phone' };
 
 export const docs = {
   oferta: { label: 'Публичная оферта', href: '/legal/oferta' },

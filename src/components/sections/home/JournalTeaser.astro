@@ -10,7 +10,7 @@ import articles from '../../../data/generated/articles.json';
 const { journalTeaser: s } = useContent(Astro.currentLocale).home;
 const [big, ...small] = articles;
 ---
-<section class="sec jrnl">
+<section class="sec jrnl" data-rail>
   <div class="sec__head">
     <div class="sec__titles">
       <p class="eyebrow" data-reveal><Lu name="book-open" size={16} />{s.eyebrow}</p>
@@ -18,7 +18,8 @@ const [big, ...small] = articles;
     </div>
     <div class="sec__aside" data-reveal style="--i:2"><a class="btn btn--outline btn--small" href={s.allHref}>{s.allLabel} <Icon name="arrow" size={16} /></a></div>
   </div>
-  <div class="jrnl__grid" data-reveal-group>
+  <div class="rail-wrap">
+  <div class="rail jrnl__grid" data-reveal-group>
     {[big, ...small].map((a, i) => (
       <a class:list={['post', { 'post--big': i === 0 }]} href={`/journal/${a.slug}`} data-reveal data-water-area>
         <span class="water post__img" data-water><img src={a.image} alt="" loading="lazy" /></span>
@@ -30,10 +31,14 @@ const [big, ...small] = articles;
       </a>
     ))}
   </div>
+  <span class="rail-fade rail-fade--l" aria-hidden="true"></span><span class="rail-fade rail-fade--r" aria-hidden="true"></span>
+  </div>
 </section>
 
 <style>
-  .jrnl__grid { display: grid; gap: 32px; padding-inline: var(--gutter); }
+  /* < 1024px: a swipe rail (same edge fade as the other rails); ≥ 1024px: one big + two small posts */
+  .jrnl__grid { grid-auto-columns: 82%; gap: 12px; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  @media (min-width: 768px) { .jrnl__grid { grid-auto-columns: calc((100% - 2 * var(--gutter) - 12px) / 2); } }
   .post { display: grid; gap: 16px; align-content: start; }
   .post__img { display: block; aspect-ratio: 4 / 3; border-radius: var(--radius-card); background: var(--bg-tertiary); }
   .post__img { transition: transform .9s var(--ease-out); }
@@ -47,9 +52,8 @@ const [big, ...small] = articles;
   .post__meta { color: var(--text-secondary); font-size: 16px; }
   .post__title { font-size: 22px; line-height: 28px; letter-spacing: -0.025em; max-width: 28ch; }
   .post__read { margin-top: 4px; font-size: 16px; }
-  .post--big .post__title { font-size: 28px; line-height: 34px; }
   @media (min-width: 1024px) {
-    .jrnl__grid { grid-template-columns: 1.6fr 1fr; grid-template-rows: min-content 1fr; column-gap: 24px; row-gap: 32px; }
+    .jrnl__grid { grid-auto-flow: row; overflow: visible; grid-template-columns: 1.6fr 1fr; grid-template-rows: min-content 1fr; column-gap: 24px; row-gap: 32px; }
     .post--big { grid-row: span 2; }
     .post--big .post__img { aspect-ratio: auto; height: 100%; min-height: 520px; }
     .post--big { grid-template-rows: 1fr auto; }

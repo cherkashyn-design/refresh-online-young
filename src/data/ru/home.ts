@@ -4,6 +4,8 @@ import { directions } from '../directions';
 
 export const hero = {
   badge: 'Под наблюдением специалистов клиники',
+  /** used instead of `badge` when the full tag would wrap to two or more lines (Hero.astro) */
+  badgeShort: 'Под наблюдением специалистов',
   title: 'Пептидная терапия, которая работает с причиной',
   text: 'Персональная программа пептидной терапии и превентивной медицины. Подберём протокол под ваши цели и будем рядом весь курс.',
   primary: { label: 'Подобрать программу', href: '/onboarding/program' },

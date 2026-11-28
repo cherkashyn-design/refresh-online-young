@@ -12,7 +12,8 @@ const dirText: Record<string, { title: string; text: string }> = {
 
 export const hero = {
   ...ru.hero,
-  badge: 'Under the supervision of clinic specialists',
+  badge: 'Under supervision of the specialists',
+  badgeShort: '',
   title: 'Peptide therapy that works on the cause',
   text: 'A personal peptide therapy and preventive medicine program. We match a protocol to your goals and stay with you for the whole course.',
   primary: { label: 'Find your program', href: '/onboarding/program' },

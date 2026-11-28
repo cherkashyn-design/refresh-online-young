@@ -21,7 +21,7 @@ const { hero: s } = useContent(Astro.currentLocale).home;
 
   <div class="hero__content">
     <div class="hero__head">
-      <p class="hero__badge" data-reveal><Lu name="circle-check" size={16} />{s.badge}</p>
+      <p class="hero__badge" data-reveal><Lu name="circle-check" size={16} /><span data-badge-text data-full={s.badge} data-short={s.badgeShort}>{s.badge}</span></p>
       <h1 class="h1 hero__title" data-reveal style="--i:1">{s.title}</h1>
       <p class="hero__text" data-reveal style="--i:2">{s.text}</p>
       <div class="hero__ctas" data-reveal style="--i:3">
@@ -38,6 +38,19 @@ const { hero: s } = useContent(Astro.currentLocale).home;
 </section>
 
 <script>
+  // Tag: if the full text wraps to 2+ lines, fall back to the short version (RU drops «клиники»). Re-checked on resize.
+  const badge = document.querySelector<HTMLElement>('[data-badge-text]');
+  if (badge?.dataset.short) {
+    const fit = () => {
+      badge.textContent = badge.dataset.full!;
+      const line = parseFloat(getComputedStyle(badge).lineHeight) || 20;
+      if (badge.getBoundingClientRect().height > line * 1.5) badge.textContent = badge.dataset.short!;
+    };
+    fit();
+    let w = 0;
+    new ResizeObserver(([e]) => { if (e.contentRect.width !== w) { w = e.contentRect.width; fit(); } }).observe(badge.closest('.hero')!);
+    document.fonts?.ready.then(fit);
+  }
   // Background parallax: the photo drifts down at 25% of the scroll speed while the hero is on screen.
   const media = document.querySelector<HTMLElement>('.hero__media');
   const hero = media?.closest<HTMLElement>('.hero');
@@ -73,9 +86,13 @@ const { hero: s } = useContent(Astro.currentLocale).home;
     .hero__stats { flex-direction: column; }
   }
   @media (max-width: 767px) {
-    .hero { min-height: 0; aspect-ratio: auto; }
+    .hero { min-height: 100svh; }
     .hero__media img { object-position: 50% 20%; }
-    .hero__content { padding-top: 50svh; padding-bottom: 24px; }
+    /* clear the bottom bar */
+    .hero__content { padding-top: 96px; padding-bottom: calc(var(--bottom-nav-height) + 32px + env(safe-area-inset-bottom)); }
+    .hero__head { gap: 14px; }
+    .hero__ctas { width: 100%; margin-top: 4px; }
+    .hero__ctas .btn { flex: 1 1 100%; justify-content: center; }
     .hero__stats { display: none; }
     .hero__stat { min-width: 0; flex: 1 1 calc(50% - 4px); padding: 12px 14px; }
     .hero__stat:last-child { display: none; }

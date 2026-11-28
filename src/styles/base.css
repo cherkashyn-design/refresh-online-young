@@ -87,7 +87,7 @@ img, svg, video { display: block; max-width: 100%; }
 .scroller > * { scroll-snap-align: start; }
 
 /* Room for the fixed mobile bottom nav */
-@media (max-width: 1023px) { body.has-bottom-nav { padding-bottom: calc(var(--bottom-nav-height) + 12px); } }
+/* room for the bottom bar + «Связаться» lives inside the (white) footer, see Footer.astro */
 
 /* ---- Young variant additions ---- */
 body { background: var(--bg-secondary); }
@@ -190,7 +190,7 @@ a.logo:hover { opacity: .7; }
   --glass-transparency: 0;   /* master: 0 = as set, 1 = fully clear plates */
   --glass-k: calc(1 - var(--glass-transparency));
 }
-.hdr__panel, .hdr__menu, .dir__ic, .prod__play, .bottom-nav, .btn--glass, .glass {
+.hdr__panel, .hdr__menu, .prod__play, .bottom-nav, .bottom-nav__call, .btn--glass, .glass {
   background: linear-gradient(180deg, rgb(255 255 255 / calc((var(--glass-light) + var(--glass-sheen)) * var(--glass-k))), rgb(255 255 255 / calc((var(--glass-light) - var(--glass-sheen)) * var(--glass-k)))) !important;
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
@@ -205,7 +205,7 @@ a.logo:hover { opacity: .7; }
 }
 .star::before { backdrop-filter: blur(calc(var(--glass-blur) * .6)) saturate(var(--glass-saturate)) !important; -webkit-backdrop-filter: blur(calc(var(--glass-blur) * .6)) saturate(var(--glass-saturate)) !important; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .hdr__panel, .hdr__menu, .dir__ic, .prod__play, .bottom-nav, .btn--glass, .glass { background: rgb(255 255 255 / .95) !important; }
+  .hdr__panel, .hdr__menu, .prod__play, .bottom-nav, .bottom-nav__call, .btn--glass, .glass { background: rgb(255 255 255 / .95) !important; }
   .hero__badge, .hero__stat, .btn--glass-dark, .glass-dark { background: rgb(30 26 27 / .85) !important; }
 }
 
@@ -219,8 +219,8 @@ a.logo:hover { opacity: .7; }
   -webkit-mask-image: linear-gradient(to left, transparent, #000 85%); mask-image: linear-gradient(to left, transparent, #000 85%); }
 .rail-wrap.is-start .rail-fade--l, .rail-wrap.is-end .rail-fade--r { opacity: 0; }
 .rail-wrap:not(.is-start):not(.is-end) .rail-fade, .rail-wrap.is-start .rail-fade--r, .rail-wrap.is-end .rail-fade--l { opacity: 1; }
-/* the catalog captions sit under the tiles: keep the fade on the tiles only */
-.cat .rail-fade { bottom: 64px; }
+/* nothing to scroll (e.g. the 3-column reviews / journal grid on desktop): no fade */
+.rail-wrap.is-start.is-end .rail-fade { opacity: 0; }
 
 /* Reveal also un-blurs (filter is dropped afterwards so glass children keep their backdrop) */
 [data-reveal]:not(.is-in) { filter: blur(10px); }

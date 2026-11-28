@@ -17,6 +17,10 @@ const en = Astro.currentLocale === 'en';
 ---
 <header class="hdr" data-hdr>
  <div class="hdr__wrap">
+  <div class="hdr__panel hdr__mob">
+    <Logo class="hdr__logo" variant="short" height={26} /> {/* +20% (was 22) */}
+    <a class="btn btn--primary btn--small hdr__mob-book" href={authNav.book.href}>{authNav.book.label}</a>
+  </div>
   <div class="hdr__bar">
     <div class="hdr__panel hdr__main">
       <Logo class="hdr__logo" height={15} />
@@ -129,11 +133,15 @@ const en = Astro.currentLocale === 'en';
     .hdr__nav, .hdr__book { display: flex; }
     .hdr__side :global(.lang) { display: inline-flex; }
   }
+  .hdr__mob { display: none; }
+  .hdr__logo { flex: none; }
+  /* 1024–1279: not enough room for the franchise link (it stays in the footer) */
+  @media (min-width: 1024px) and (max-width: 1279px) { .hdr__sep, .hdr__franchise { display: none !important; } .hdr__main { gap: 16px; } }
   @media (max-width: 1023px) {
-    .hdr__wrap { width: auto; }
-    .hdr__bar { justify-content: space-between; }
-    .hdr__panel { height: 52px; }
-    .hdr__menu { display: none; }
+    /* phones/tablets: one centred plate — short logo + «Начать»; nav lives in the bottom bar */
+    .hdr__bar, .hdr__menu { display: none; }
+    .hdr__mob { display: flex; gap: 20px; height: 52px; padding: 0 6px 0 16px; border-radius: 14px; }
+    .hdr__mob-book { height: 40px; min-height: 40px; padding: 0 18px; font-size: 16px; border-radius: 8px; }
   }
   @media (prefers-reduced-motion: reduce) { .hdr__menu, .hdr__menu-card img { transition: none; } }
 </style>
@@ -148,6 +156,6 @@ const en = Astro.currentLocale === 'en';
 </style>
 
 <style>
-  /* «Войти» and «Консультация»: identical boxes */
-  .hdr__login, .hdr__book { box-sizing: border-box; height: 40px !important; min-height: 40px !important; min-width: 140px; padding: 0 18px !important; display: inline-flex !important; align-items: center; justify-content: center; font-size: 16px !important; line-height: 20px; font-weight: 500; border-radius: 8px !important; }
+  /* «Войти» and «Начать»: same height and type; width hugs the label */
+  .hdr__login, .hdr__book { box-sizing: border-box; height: 40px !important; min-height: 40px !important; width: auto; padding: 0 18px !important; display: inline-flex !important; align-items: center; justify-content: center; font-size: 16px !important; line-height: 20px; font-weight: 500; border-radius: 8px !important; }
 </style>

@@ -1,27 +1,36 @@
 ---
-/** Mobile bottom bar (< 1024px), as on the original: 4 tabs + a floating «Связаться» pill above it. */
-import Icon from './Icon.astro';
+/**
+ * Mobile bottom bar (< 1024px): a glass tab bar + a round glass «Связаться» (phone) button to its right.
+ * Active tab: white pill with icon + label; the other tabs are black icons only (label kept for screen readers).
+ * Icons: Lucide (lucide-static) via Lu.astro, one stroke width for all of them.
+ */
+import Lu from './Lu.astro';
 import { useContent } from '../../data/i18n';
 const { bottomNav, contactFab } = useContent(Astro.currentLocale).site;
 const path = Astro.url.pathname;
+const STROKE = 1.75;
 ---
 <div class="bottom-nav-wrap">
-  <a class="bottom-nav__fab" href={contactFab.href}><Icon name={contactFab.icon} size={16} />{contactFab.label}</a>
   <nav class="bottom-nav" aria-label={Astro.currentLocale === "en" ? "Mobile navigation" : "Мобильная навигация"}>
     {bottomNav.map((l) => (
-      <a href={l.href} class:list={{ 'is-active': l.href === path }} aria-current={l.href === path ? 'page' : undefined}>
-        <Icon name={l.icon} size={20} />
-        <span>{l.label}</span>
+      <a href={l.href} class:list={{ 'is-active': l.href === path }} aria-current={l.href === path ? 'page' : undefined} aria-label={l.label}>
+        <Lu name={l.icon} size={22} stroke={STROKE} />
+        <span class="bottom-nav__label">{l.label}</span>
       </a>
     ))}
   </nav>
+  <a class="bottom-nav__call" href={contactFab.href} aria-label={contactFab.label}><Lu name={contactFab.icon} size={22} stroke={STROKE} /></a>
 </div>
 
 <style>
-  .bottom-nav-wrap { position: fixed; inset: auto 0 0 0; z-index: 60; padding: 0 var(--space-12) calc(var(--space-8) + env(safe-area-inset-bottom)); pointer-events: none; }
-  .bottom-nav { pointer-events: auto; display: grid; grid-template-columns: repeat(4, 1fr); height: var(--bottom-nav-height); border-radius: 22px; background: color-mix(in srgb, var(--bg-secondary) 92%, transparent); backdrop-filter: blur(16px); box-shadow: var(--shadow-raised); border: 1px solid var(--line-secondary); }
-  .bottom-nav a { display: grid; justify-items: center; align-content: center; gap: 4px; font-size: 16px; line-height: 18px; font-weight: 400; color: var(--text-secondary); }
-  .bottom-nav a.is-active { color: var(--text-accent); }
-  .bottom-nav__fab { pointer-events: auto; position: absolute; right: var(--space-16); bottom: calc(var(--bottom-nav-height) + var(--space-16) + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: var(--radius-control); background: var(--bg-accent); color: var(--text-reverse); font-size: var(--font-body-s-size); font-weight: 500; box-shadow: var(--shadow-raised); }
+  .bottom-nav-wrap { position: fixed; inset: auto 0 0 0; z-index: 60; display: flex; gap: 8px; padding: 0 var(--space-12) calc(var(--space-8) + env(safe-area-inset-bottom)); pointer-events: none; }
+  /* glass for both plates comes from base.css (.bottom-nav, .bottom-nav__call) */
+  .bottom-nav { pointer-events: auto; flex: 1; display: flex; align-items: center; gap: 4px; height: var(--bottom-nav-height); padding: 6px; border-radius: 22px; }
+  .bottom-nav a { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; height: 100%; border-radius: 16px; /* = bar 22 − padding 6 */ font-size: 16px; line-height: 20px; font-weight: 500; color: var(--text-main); transition: color .25s ease, background-color .25s ease; }
+  .bottom-nav a:not(.is-active):active { background: rgb(18 17 18 / .06); }
+  .bottom-nav a.is-active { flex: 0 0 auto; padding: 0 20px; background: var(--bg-main); color: var(--palette-burgundy); box-shadow: 0 1px 2px rgb(18 17 18 / .06), 0 4px 14px rgb(18 17 18 / .08); }
+  .bottom-nav a:not(.is-active) .bottom-nav__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .bottom-nav__call { pointer-events: auto; flex: none; display: grid; place-items: center; width: var(--bottom-nav-height); height: var(--bottom-nav-height); border-radius: 50%; color: var(--text-main); transition: transform .25s var(--ease-out); }
+  .bottom-nav__call:active { transform: scale(.94); }
   @media (min-width: 1024px) { .bottom-nav-wrap { display: none; } }
 </style>
