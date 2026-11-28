@@ -179,7 +179,7 @@ a.logo:hover { opacity: .7; }
 .btn, .btn--small { border-radius: 8px; }
 .rail-nav button { border-radius: 8px; }
 
-/* ==== Glassmorphism, one set of tokens for every translucent plate (tuned live in the «Стекло» panel) ==== */
+/* ==== Glassmorphism, one set of tokens for every translucent plate ==== */
 :root {
   --glass-blur: 24px;        /* backdrop blur */
   --glass-saturate: 180%;    /* backdrop saturation */

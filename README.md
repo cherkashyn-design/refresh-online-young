@@ -17,4 +17,4 @@ Structure follows the client's Figma notes (Refresh-Online, node 15:107). Copied
 - Generated photos (directions, review avatars): Figma AI generate_image (Gemini 3.1 Flash Image), originals in `materials/refresh-online/young/generated/`
 - Animated icons: Lucide (lucide-static, ISC) via `src/components/site/Lu.astro`, strokes draw in on reveal (pathLength=1 + stroke-dashoffset)
 - Favicon: public/favicon.svg (burgundy drop on sky), favicon-32.png, apple-touch-icon.png
-- Glass plates: plain backdrop blur + saturation, one set of `--glass-*` tokens in `base.css`, tuned in the «Стекло» panel (`GlassPanel.astro`, desktop only). No edge distortion.
+- Glass plates: plain backdrop blur + saturation, one set of `--glass-*` tokens in `base.css`. No edge distortion, no tuning panel.
