@@ -62,7 +62,7 @@ const { production: s } = useContent(Astro.currentLocale).home;
   .prod__media.is-playing .prod__video { filter: none; transform: none; }
   .prod__video { object-fit: cover; object-position: 0% 50%; background: #000; }
   .prod__play { white-space: nowrap; }
-  .prod__play { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; display: inline-flex; align-items: center; gap: 12px; padding: 8px 20px 8px 8px; border-radius: 12px; background: var(--bg-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-weight: 500; transition: background-color .3s ease; }
+  .prod__play { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; display: inline-flex; align-items: center; gap: 12px; padding: 8px 20px 8px 8px; border-radius: 12px; background: var(--bg-glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-weight: 500; transition: background-color .3s ease; }
   .prod__play:hover { background: rgba(255,255,255,.9); }
   .prod__play-dot { transition: transform .35s var(--ease-out); }
   .prod__play:hover .prod__play-dot { transform: scale(1.08); }
@@ -74,6 +74,13 @@ const { production: s } = useContent(Astro.currentLocale).home;
   .prod__fact { padding: 16px 12px 0 0; }
   .prod__fact dt { font-size: 28px; line-height: 32px; letter-spacing: -0.03em; }
   .prod__fact dd { margin: 4px 0 0; color: var(--text-secondary); font-size: 16px; line-height: 20px; }
+  /* < 1024px: title and text first, then the video — inset from the screen edges, in its own 16:9 */
+  @media (max-width: 1023px) {
+    .prod__text { order: -1; padding: 64px var(--gutter) 28px; }
+    .prod__media { aspect-ratio: 16 / 9; margin: 0 var(--gutter) calc(var(--section-gap) / 2); border-radius: var(--radius-card); isolation: isolate; }
+    .prod__video { object-position: 50% 50%; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) { .prod__text { padding-top: calc(var(--section-gap) / 2); } }
   @media (min-width: 1024px) {
     .prod__row { grid-template-columns: 1fr 1fr; }
     .prod__text { padding: 64px; border-left: 1px solid var(--line-main); }

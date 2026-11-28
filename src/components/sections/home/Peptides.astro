@@ -8,7 +8,7 @@ import Lu from '../../site/Lu.astro';
 import { useContent } from '../../../data/i18n';
 const { peptides: s } = useContent(Astro.currentLocale).home;
 ---
-<section class="sec pep" id={s.id}>
+<section class="sec pep" id={s.id} data-rail>
   <div class="sec__head">
     <div class="sec__titles">
       <p class="eyebrow" data-reveal><Lu name="flask-conical" size={16} />{s.eyebrow}</p>
@@ -18,7 +18,8 @@ const { peptides: s } = useContent(Astro.currentLocale).home;
       <a class="btn btn--primary" href={s.cta.href}>{s.cta.label} <Icon name="arrow" size={16} /></a>
     </div>
   </div>
-  <ol class="pep__grid" data-reveal-group>
+  <div class="rail-wrap">
+  <ol class="rail pep__grid" data-reveal-group>
     {s.items.map((it, i) => (
       <li class="pep__cell" data-reveal>
         <div class="pep__art" aria-hidden="true"><canvas data-lines3d={['helix', 'ring', 'sphere'][i]}></canvas></div>
@@ -28,6 +29,8 @@ const { peptides: s } = useContent(Astro.currentLocale).home;
       </li>
     ))}
   </ol>
+  <span class="rail-fade rail-fade--l" aria-hidden="true"></span><span class="rail-fade rail-fade--r" aria-hidden="true"></span>
+  </div>
 </section>
 
 <style>
@@ -41,12 +44,17 @@ const { peptides: s } = useContent(Astro.currentLocale).home;
   .pep__h { max-width: 22ch; }
   .pep__p { color: var(--text-secondary); max-width: 38ch; }
   .pep__art canvas { width: 100%; height: 100%; display: block; color: var(--palette-sky-600); }
-  @media (max-width: 767px) {
-    .pep__cell { padding: 24px var(--gutter) 32px; gap: 10px; }
+  /* < 1024px: the three cells become swipeable cards (same rail + edge fade as the other sliders) */
+  @media (max-width: 1023px) {
+    .pep { padding-bottom: calc(var(--section-gap) / 2); }
+    .pep__grid { border-top: 0; grid-auto-columns: 82%; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+    .pep__cell { padding: 20px 20px 24px; gap: 10px; border: 1px solid var(--line-main); border-radius: var(--radius-card); }
+    .pep__cell:last-child { border-bottom: 1px solid var(--line-main); }
     .pep__art { height: 150px; max-width: 240px; margin-bottom: 4px; }
   }
+  @media (min-width: 768px) and (max-width: 1023px) { .pep__grid { grid-auto-columns: calc((100% - 2 * var(--gutter) - 12px) / 2); } }
   @media (min-width: 1024px) {
-    .pep__grid { grid-template-columns: repeat(3, 1fr); }
+    .pep__grid { grid-auto-flow: row; overflow: visible; grid-template-columns: repeat(3, 1fr); gap: 0; }
     .pep__cell { border-bottom: 0; border-right: 1px solid var(--line-main); padding: 40px 40px 48px; min-height: 420px; }
     .pep__cell:last-child { border-right: 0; }
     .pep__cell:first-child { padding-left: var(--gutter); }

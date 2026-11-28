@@ -51,12 +51,14 @@ const { hero: s } = useContent(Astro.currentLocale).home;
     new ResizeObserver(([e]) => { if (e.contentRect.width !== w) { w = e.contentRect.width; fit(); } }).observe(badge.closest('.hero')!);
     document.fonts?.ready.then(fit);
   }
-  // Background parallax: the photo drifts down at 25% of the scroll speed while the hero is on screen.
+  // Background parallax (≥ 768px): the photo drifts down at 25% of the scroll speed while the hero is on screen.
   const media = document.querySelector<HTMLElement>('.hero__media');
   const hero = media?.closest<HTMLElement>('.hero');
   if (media && hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let raf = 0;
-    const update = () => { raf = 0; const y = Math.min(scrollY, hero.offsetHeight); media.style.transform = `translate3d(0, ${(y * 0.25).toFixed(1)}px, 0)`; };
+    const phone = matchMedia('(max-width: 767px)'); // no parallax on phones
+    const update = () => { raf = 0; if (phone.matches) { media.style.transform = ''; return; } const y = Math.min(scrollY, hero.offsetHeight); media.style.transform = `translate3d(0, ${(y * 0.25).toFixed(1)}px, 0)`; };
+    phone.addEventListener('change', update);
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
     update();
   }
@@ -70,7 +72,7 @@ const { hero: s } = useContent(Astro.currentLocale).home;
   .hero__content { position: relative; width: 100%; display: grid; gap: 32px; padding: 0 var(--gutter) var(--gutter); pointer-events: none; }
   .hero__content a { pointer-events: auto; }
   .hero__head { display: grid; justify-items: start; gap: 16px; max-width: 720px; }
-  .hero__badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--bg-glass-dark); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 16px; line-height: 20px; }
+  .hero__badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--bg-glass-dark); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 16px; line-height: 20px; }
   .hero__badge :global(.lu) { color: var(--palette-sky); }
   .hero__title { max-width: 15ch; font-size: clamp(40px, 5.4vw, 76px); line-height: 1.02; }
   .hero__text { max-width: 520px; font-size: var(--font-body-l-size); line-height: var(--font-body-l-line-height); color: var(--text-reverse-secondary); }
@@ -78,7 +80,7 @@ const { hero: s } = useContent(Astro.currentLocale).home;
   .hero__stats { display: flex; flex-wrap: wrap; gap: 8px; }
   .hero__stat-ic { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 6px; /* = chip 16 − padding 10; 54 = inner height */ background: rgba(255,255,255,.14); color: var(--palette-sky); flex: none; }
   .hero__stat-t { display: grid; gap: 2px; }
-  .hero__stat { display: flex; align-items: center; gap: 14px; padding: 10px 20px 10px 10px; min-width: 150px; border-radius: 16px; background: var(--bg-glass-dark); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+  .hero__stat { display: flex; align-items: center; gap: 14px; padding: 10px 20px 10px 10px; min-width: 150px; border-radius: 16px; background: var(--bg-glass-dark); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
   .hero__stat-v { font-size: 28px; line-height: 32px; letter-spacing: -0.03em; }
   .hero__stat-l { font-size: 16px; line-height: 20px; color: var(--text-reverse-secondary); }
   @media (min-width: 1024px) {
@@ -87,6 +89,7 @@ const { hero: s } = useContent(Astro.currentLocale).home;
   }
   @media (max-width: 767px) {
     .hero { min-height: 100svh; }
+    .hero__media { inset: 0; } /* no parallax room needed */
     .hero__media img { object-position: 50% 20%; }
     /* clear the bottom bar */
     .hero__content { padding-top: 96px; padding-bottom: calc(var(--bottom-nav-height) + 32px + env(safe-area-inset-bottom)); }

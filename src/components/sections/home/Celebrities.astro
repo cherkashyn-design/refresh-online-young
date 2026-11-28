@@ -2,7 +2,7 @@
 /**
  * Home · «Наши пептиды используют звёзды» — portrait cards in a light pseudo-3D row.
  * One card is active (fully opaque, raised); the rest are dimmed and turned slightly away.
- * The name appears next to the active card only. Auto-advances; hover/focus picks a card.
+ * The name appears under the active card only. Auto-advances; click/Enter picks a card; drag or swipe moves to the next one.
  */
 import Icon from '../../site/Icon.astro';
 import Lu from '../../site/Lu.astro';
@@ -41,8 +41,30 @@ const { celebrities: s } = useContent(Astro.currentLocale).home;
     const stop = () => { clearInterval(timer); timer = 0; };
     // Changes only on the timer or on click/Enter (no hover dependency). A click restarts the timer.
     const pick = (k: number) => { set(k); stop(); start(); };
+    // Drag / swipe: the row follows the pointer, and past a threshold moves one star (more for a long fling).
+    let x0 = 0, dx = 0, dragging = false, moved = false;
+    row.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true; moved = false; x0 = e.clientX; dx = 0; stop();
+      row.classList.add('is-dragging');
+    });
+    addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      dx = e.clientX - x0;
+      if (Math.abs(dx) > 6) moved = true;
+      row.style.setProperty('--dx', `${dx * 0.6}px`);
+    }, { passive: true });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false; row.classList.remove('is-dragging'); row.style.setProperty('--dx', '0px');
+      const step = row.querySelector<HTMLElement>('.star')!.offsetWidth * 0.35;
+      if (Math.abs(dx) > step) set(i - Math.sign(dx) * Math.max(1, Math.round(Math.abs(dx) / (step * 3))));
+      start();
+    };
+    addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    row.addEventListener('dragstart', (e) => e.preventDefault());
     cards.forEach((c, k) => {
-      c.addEventListener('click', () => pick(k));
+      c.addEventListener('click', (e) => { if (moved) { e.preventDefault(); return; } pick(k); });
       c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(k); } });
     });
     new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop())).observe(row);
@@ -51,15 +73,18 @@ const { celebrities: s } = useContent(Astro.currentLocale).home;
 
 <style>
   .stars { overflow: hidden; }
-  .stars__row { position: relative; display: flex; justify-content: center; align-items: center; height: 470px; perspective: 1400px; margin-bottom: 24px; }
-  .star { position: absolute; left: 50%; width: 260px; margin-left: -130px; cursor: pointer; outline: none;
-    transform: translateX(calc(var(--d) * 220px)) translateZ(calc(-1 * max(var(--d), -1 * var(--d)) * 120px)) rotateY(calc(var(--d) * -14deg));
+  /* row = card (4:5) + name; cards sit at the top so the title → cards gap matches the other sections */
+  .stars__row { --w: 260px; position: relative; height: calc(var(--w) * 1.25 + 56px); perspective: 1400px; touch-action: pan-y; user-select: none; cursor: grab; }
+  .stars__row.is-dragging { cursor: grabbing; }
+  .stars__row.is-dragging .star { transition: none; }
+  .star { position: absolute; top: 0; left: 50%; width: var(--w); margin-left: calc(var(--w) / -2); cursor: pointer; outline: none;
+    transform: translateX(calc(var(--d) * 220px + var(--dx, 0px))) translateZ(calc(-1 * max(var(--d), -1 * var(--d)) * 120px)) rotateY(calc(var(--d) * -14deg));
     z-index: calc(10 - max(var(--d), -1 * var(--d)));
     transition: transform .9s var(--ease-out); }
   .star img { filter: saturate(.7); }
   .star.is-active img, .star:hover img { filter: none; }
   /* frosted glass under each card: translucent photos blur the cards behind them */
-  .star::before { content: ""; position: absolute; inset: 0 0 auto 0; aspect-ratio: 4 / 5; border-radius: var(--radius-card); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1); background: rgba(255,255,255,.28); }
+  .star::before { content: ""; position: absolute; inset: 0 0 auto 0; aspect-ratio: 4 / 5; border-radius: var(--radius-card); -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); background: rgba(255,255,255,.28); }
   .star img { position: relative; opacity: calc(1 - max(var(--d), -1 * var(--d)) * .32); }
   .star:hover img { opacity: 1; }
   .star img { transition: transform .5s var(--ease-out), opacity .9s var(--ease-out), filter .9s var(--ease-out); }
@@ -69,8 +94,8 @@ const { celebrities: s } = useContent(Astro.currentLocale).home;
   .star.is-active .star__name { opacity: 1; transform: none; transition-delay: .25s; }
   .star:focus-visible img { outline: 2px solid var(--text-main); outline-offset: 4px; }
   @media (max-width: 767px) {
-    .stars__row { height: 440px; }
-    .star { width: 210px; margin-left: -105px; transform: translateX(calc(var(--d) * 150px)) translateZ(calc(-1 * max(var(--d), -1 * var(--d)) * 120px)) rotateY(calc(var(--d) * -14deg)); }
+    .stars__row { --w: 210px; }
+    .star { transform: translateX(calc(var(--d) * 150px + var(--dx, 0px))) translateZ(calc(-1 * max(var(--d), -1 * var(--d)) * 120px)) rotateY(calc(var(--d) * -14deg)); }
   }
   @media (prefers-reduced-motion: reduce) { .star, .star__name { transition: none; } }
 </style>

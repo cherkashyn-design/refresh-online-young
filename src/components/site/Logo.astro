@@ -1,14 +1,14 @@
 ---
 /**
  * Refresh Online logo — the user's two versions (2026-11-27): `long` = drop + «Refresh online» in one line (69×8),
- * `short` = drop + «Refresh / online» stacked (46×17). Single colour, follows currentColor.
+ * `short` = drop + «Refresh / online» stacked (48×16, wider gap after the drop, 2026-11-28). Single colour, follows currentColor.
  * `link={false}` renders it without the home link (decorative use, e.g. the giant footer wordmark).
  */
 import long from '../../assets/icons/logo-long.svg?raw';
 import short from '../../assets/icons/logo-short.svg?raw';
 interface Props { class?: string; height?: number; variant?: 'long' | 'short'; link?: boolean }
 const { class: className, height = 16, variant = 'long', link = true } = Astro.props;
-const [src, w, h] = variant === 'long' ? [long, 69, 8] : [short, 46, 17];
+const [src, w, h] = variant === 'long' ? [long, 69, 8] : [short, 48, 16];
 const svg = src.replace('<svg', `<svg height="${height}" width="${Math.round((height * w) / h)}" role="img" aria-label="Refresh Online"`);
 ---
 {link

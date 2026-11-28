@@ -76,7 +76,7 @@ const dirIcons: Record<string, string> = { 'weight-loss': 'scale', beauty: 'spar
   .dir:hover .dir__media, .dir:focus-visible .dir__media { transform: scale(1.05); }
   /* progressive blur + photo-tinted gradient under the text */
   .dir__veil { position: absolute; inset: auto 0 0 0; height: 58%; z-index: -1; pointer-events: none;
-    backdrop-filter: blur(22px) saturate(1.1); -webkit-backdrop-filter: blur(22px) saturate(1.1);
+    -webkit-backdrop-filter: blur(22px) saturate(1.1); backdrop-filter: blur(22px) saturate(1.1);
     -webkit-mask-image: linear-gradient(to top, #000 45%, transparent); mask-image: linear-gradient(to top, #000 45%, transparent);
     background: linear-gradient(to top, rgb(var(--tint) / .78) 0%, rgb(var(--tint) / .45) 45%, rgb(var(--tint) / 0) 100%);
     transition: background .6s ease; }
