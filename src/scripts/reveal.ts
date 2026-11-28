@@ -10,6 +10,15 @@ export function initReveal() {
 }
 
 /** Prev/next buttons for a .rail: [data-rail] wraps the rail and its [data-rail-prev]/[data-rail-next]. */
+/** Primary buttons: remember where the pointer entered so the hover wave starts there. */
+export function initButtonWaves() {
+  document.querySelectorAll<HTMLElement>('.btn--primary').forEach((b) => {
+    const set = (e: PointerEvent) => { const r = b.getBoundingClientRect(); b.style.setProperty('--bx', `${e.clientX - r.left}px`); b.style.setProperty('--by', `${e.clientY - r.top}px`); };
+    b.addEventListener('pointerenter', set);
+    b.addEventListener('pointerleave', set);
+  });
+}
+
 export function initRails() {
   document.querySelectorAll<HTMLElement>('[data-rail]').forEach((root) => {
     const rail = root.querySelector<HTMLElement>('.rail');
@@ -20,6 +29,9 @@ export function initRails() {
     const update = () => {
       if (prev) prev.disabled = rail.scrollLeft < 4;
       if (next) next.disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 4;
+      const wrap = rail.parentElement;
+      wrap?.classList.toggle('is-start', rail.scrollLeft < 4);
+      wrap?.classList.toggle('is-end', rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 4);
     };
     prev?.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: 'smooth' }));
     next?.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: 'smooth' }));

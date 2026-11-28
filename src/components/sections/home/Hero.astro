@@ -37,9 +37,21 @@ const { hero: s } = useContent(Astro.currentLocale).home;
   </div>
 </section>
 
+<script>
+  // Background parallax: the photo drifts down at 25% of the scroll speed while the hero is on screen.
+  const media = document.querySelector<HTMLElement>('.hero__media');
+  const hero = media?.closest<HTMLElement>('.hero');
+  if (media && hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let raf = 0;
+    const update = () => { raf = 0; const y = Math.min(scrollY, hero.offsetHeight); media.style.transform = `translate3d(0, ${(y * 0.25).toFixed(1)}px, 0)`; };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    update();
+  }
+</script>
+
 <style>
   .hero { width: 100vw; margin-left: calc(50% - 50vw); position: relative; min-height: max(640px, 100svh); display: flex; align-items: flex-end; overflow: hidden; background: var(--bg-tertiary); color: var(--text-reverse); }
-  .hero__media { position: absolute; inset: 0; }
+  .hero__media { position: absolute; inset: -12% 0 0 0; will-change: transform; } /* taller than the hero: room for the parallax */
   .hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
   .hero__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(18,17,18,.62) 0%, rgba(18,17,18,.28) 34%, rgba(18,17,18,0) 62%), linear-gradient(to right, rgba(18,17,18,.25), rgba(18,17,18,0) 55%); }
   .hero__content { position: relative; width: 100%; display: grid; gap: 32px; padding: 0 var(--gutter) var(--gutter); pointer-events: none; }

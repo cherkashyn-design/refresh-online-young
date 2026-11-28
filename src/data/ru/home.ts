@@ -8,8 +8,8 @@ export const hero = {
   text: 'Персональная программа пептидной терапии и превентивной медицины. Подберём протокол под ваши цели и будем рядом весь курс.',
   primary: { label: 'Подобрать программу', href: '/onboarding/program' },
   secondary: { label: 'Смотреть каталог', href: '#catalog' },
-  image: { src: '/img/young/hero-desktop.webp', width: 2400, height: 1344, alt: 'Улыбающаяся девушка держит флакон пептидов Young 4EVER' },
-  imageMobile: { src: '/img/young/hero-mobile.webp', width: 1100, height: 1964, alt: 'Улыбающаяся девушка держит флакон пептидов Young 4EVER' },
+  image: { src: '/img/young/hero-desktop.webp', width: 2200, height: 1232, alt: 'Улыбающаяся девушка держит флакон пептидов Young 4EVER' },
+  imageMobile: { src: '/img/young/hero-mobile.webp', width: 1000, height: 1786, alt: 'Улыбающаяся девушка держит флакон пептидов Young 4EVER' },
   stats: [
     { value: '6', label: 'направлений терапии', icon: 'layout-grid' },
     { value: '24/7', label: 'специалист на связи', icon: 'headset' },

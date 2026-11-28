@@ -24,6 +24,7 @@ const dirIcons: Record<string, string> = { 'weight-loss': 'scale', beauty: 'spar
       </div>
     </div>
   </div>
+  <div class="rail-wrap">
   <ul class="rail dirs__rail" data-reveal-group>
     {s.items.map((d) => (
       <li data-reveal>
@@ -40,6 +41,8 @@ const dirIcons: Record<string, string> = { 'weight-loss': 'scale', beauty: 'spar
       </li>
     ))}
   </ul>
+  <span class="rail-fade rail-fade--l" aria-hidden="true"></span><span class="rail-fade rail-fade--r" aria-hidden="true"></span>
+  </div>
   <p class="dirs__note" data-reveal>{s.text}</p>
 </section>
 

@@ -141,17 +141,13 @@ const en = Astro.currentLocale === 'en';
 <style>
   /* Apple-style glass for the header panels and the dropdown: translucent white, strong blur + saturation,
      a hairline inner highlight and a soft outer edge. */
-  .hdr__panel, .hdr__menu {
-    background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.52)) !important;
-    backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 0 0 1px rgba(255,255,255,.35), 0 0 0 1px rgba(18,17,18,.06), 0 8px 30px rgba(18,17,18,.08) !important;
-  }
-  .hdr__menu { background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.7)) !important; }
   .hdr__link:hover, .hdr__trigger[aria-expanded="true"] { background: rgba(18,17,18,.06) !important; }
   .hdr__login { box-shadow: inset 0 0 0 1px rgba(18,17,18,.14) !important; }
   .hdr__login:hover { box-shadow: inset 0 0 0 1px var(--text-main) !important; }
   .hdr__menu-list a { border-bottom-color: rgba(18,17,18,.1) !important; }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .hdr__panel, .hdr__menu { background: rgba(255,255,255,.96) !important; }
-  }
+</style>
+
+<style>
+  /* «Войти» and «Консультация»: identical boxes */
+  .hdr__login, .hdr__book { box-sizing: border-box; height: 40px !important; min-height: 40px !important; min-width: 140px; padding: 0 18px !important; display: inline-flex !important; align-items: center; justify-content: center; font-size: 16px !important; line-height: 20px; font-weight: 500; border-radius: 8px !important; }
 </style>

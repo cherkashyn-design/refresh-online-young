@@ -1,0 +1,111 @@
+---
+/**
+ * Review tool: live settings for the glassmorphism tokens in base.css (--glass-*). A «Стекло» button bottom-left
+ * opens sliders; values apply to every translucent plate at once and persist in localStorage ('glass-params').
+ * «Скопировать» puts the values (as CSS) on the clipboard so they can become the defaults in base.css.
+ */
+const en = Astro.currentLocale === 'en';
+const L = en
+  ? { btn: 'Glass', title: 'Glassmorphism', reset: 'Reset', copy: 'Copy values', copied: 'Copied' }
+  : { btn: 'Стекло', title: 'Глассморфизм', reset: 'Сбросить', copy: 'Скопировать', copied: 'Скопировано' };
+const sliders = [
+  { key: 'transparency', label: en ? 'Transparency (all plates)' : 'Прозрачность (все плашки)', min: 0, max: 1, step: 0.01, unit: '', def: 0 },
+  { key: 'blur', label: en ? 'Blur, px' : 'Размытие, px', min: 0, max: 60, step: 1, unit: 'px', def: 24 },
+  { key: 'saturate', label: en ? 'Saturation, %' : 'Насыщенность, %', min: 100, max: 250, step: 5, unit: '%', def: 180 },
+  { key: 'light', label: en ? 'Light plate opacity' : 'Плотность светлых', min: 0, max: 1, step: 0.01, unit: '', def: 0.6 },
+  { key: 'dark', label: en ? 'Dark plate opacity' : 'Плотность тёмных', min: 0, max: 1, step: 0.01, unit: '', def: 0.34 },
+  { key: 'sheen', label: en ? 'Top-to-bottom sheen' : 'Перелив сверху вниз', min: 0, max: 0.3, step: 0.01, unit: '', def: 0.12 },
+  { key: 'highlight', label: en ? 'Top highlight' : 'Блик сверху', min: 0, max: 1, step: 0.05, unit: '', def: 0.75 },
+  { key: 'edge', label: en ? 'Edge ring' : 'Светлый кант', min: 0, max: 1, step: 0.05, unit: '', def: 0.35 },
+  { key: 'shadow', label: en ? 'Shadow' : 'Тень', min: 0, max: 0.4, step: 0.01, unit: '', def: 0.08 },
+];
+/** Liquid-glass edge refraction (src/scripts/liquidGlass.ts), Chromium only. */
+const liquid = [
+  { key: 'refraction', label: en ? 'Edge refraction, px' : 'Искажение у краёв, px', min: 0, max: 120, step: 1, def: 40 },
+  { key: 'bezel', label: en ? 'Lens width, px' : 'Ширина линзы, px', min: 2, max: 40, step: 1, def: 16 },
+  { key: 'dispersion', label: en ? 'Chromatic dispersion' : 'Хроматика', min: 0, max: 1, step: 0.05, def: 0.3 },
+];
+---
+<div class="gp" data-gp hidden>
+  <div class="gp__panel" data-gp-panel hidden>
+    <p class="gp__title">{L.title}</p>
+    {sliders.map((s) => (
+      <label class="gp__row">
+        <span class="gp__label">{s.label}<output data-out={s.key}></output></span>
+        <input type="range" min={s.min} max={s.max} step={s.step} data-key={s.key} data-unit={s.unit} data-def={s.def} />
+      </label>
+    ))}
+    <p class="gp__sub">{en ? 'Edge distortion (Chrome, Edge)' : 'Искажение у краёв (Chrome, Edge)'}</p>
+    {liquid.map((s) => (
+      <label class="gp__row">
+        <span class="gp__label">{s.label}<output data-lout={s.key}></output></span>
+        <input type="range" min={s.min} max={s.max} step={s.step} data-lkey={s.key} data-def={s.def} />
+      </label>
+    ))}
+    <div class="gp__actions">
+      <button type="button" class="gp__btn" data-gp-reset>{L.reset}</button>
+      <button type="button" class="gp__btn gp__btn--main" data-gp-copy data-copied={L.copied}>{L.copy}</button>
+    </div>
+  </div>
+  <button class="gp__toggle" type="button" aria-expanded="false" data-gp-toggle>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="4" /><path d="M7 9.5l3-3M7 13l6-6" stroke-linecap="round" /></svg>
+    {L.btn}
+  </button>
+</div>
+
+<script>
+  import { liquidParams, LIQUID_DEFAULTS, refreshLiquidGlass, type LiquidParams } from '../../scripts/liquidGlass';
+  const root = document.querySelector<HTMLElement>('[data-gp]');
+  if (root) {
+    root.hidden = false;
+    const doc = document.documentElement;
+    const panel = root.querySelector<HTMLElement>('[data-gp-panel]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-gp-toggle]')!;
+    const inputs = [...root.querySelectorAll<HTMLInputElement>('input[data-key]')];
+    let lt = 0;
+    let saved: Record<string, number> = {};
+    try { saved = JSON.parse(localStorage.getItem('glass-params') || '{}'); } catch { /* none */ }
+    const apply = (i: HTMLInputElement) => {
+      doc.style.setProperty(`--glass-${i.dataset.key}`, i.value + (i.dataset.unit || ''));
+      const u = i.dataset.unit === 'px' ? ' px' : i.dataset.unit === '%' ? '%' : '';
+      root.querySelector(`[data-out="${i.dataset.key}"]`)!.textContent = i.value + u;
+    };
+    const save = () => { try { localStorage.setItem('glass-params', JSON.stringify(Object.fromEntries(inputs.map((i) => [i.dataset.key, +i.value])))); } catch { /* ignore */ } };
+    inputs.forEach((i) => { i.value = String(saved[i.dataset.key!] ?? i.dataset.def); apply(i); i.addEventListener('input', () => { apply(i); save(); if (i.dataset.key === 'blur') { clearTimeout(lt); lt = window.setTimeout(refreshLiquidGlass, 60); } }); });
+    const linputs = [...root.querySelectorAll<HTMLInputElement>('input[data-lkey]')];
+    const lapply = (i: HTMLInputElement, rebuild = true) => {
+      const k = i.dataset.lkey as keyof LiquidParams;
+      liquidParams[k] = +i.value;
+      root.querySelector(`[data-lout="${k}"]`)!.textContent = i.value;
+      if (rebuild) { clearTimeout(lt); lt = window.setTimeout(refreshLiquidGlass, 60); }
+    };
+    const lsave = () => { try { localStorage.setItem('liquid-params', JSON.stringify(liquidParams)); } catch { /* ignore */ } };
+    linputs.forEach((i) => { i.value = String(liquidParams[i.dataset.lkey as keyof LiquidParams]); lapply(i, false); i.addEventListener('input', () => { lapply(i); lsave(); }); });
+    toggle.addEventListener('click', () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); });
+    root.querySelector('[data-gp-reset]')!.addEventListener('click', () => { inputs.forEach((i) => { i.value = i.dataset.def!; apply(i); }); save(); Object.assign(liquidParams, LIQUID_DEFAULTS); linputs.forEach((i) => { i.value = i.dataset.def!; lapply(i, false); }); lsave(); refreshLiquidGlass(); });
+    const copy = root.querySelector<HTMLButtonElement>('[data-gp-copy]')!;
+    const label = copy.textContent;
+    copy.addEventListener('click', async () => {
+      const css = inputs.map((i) => `  --glass-${i.dataset.key}: ${i.value}${i.dataset.unit || ''};`).join('\n');
+      try { await navigator.clipboard.writeText(`:root {\n${css}\n}`); copy.textContent = copy.dataset.copied!; setTimeout(() => (copy.textContent = label), 1400); } catch { /* ignore */ }
+    });
+  }
+</script>
+
+<style>
+  .gp { position: fixed; left: 16px; bottom: 16px; z-index: 70; display: grid; justify-items: start; gap: 8px; font-size: 16px; }
+  .gp[hidden], .gp__panel[hidden] { display: none; }
+  .gp__toggle { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 8px; background: var(--bg-main); color: var(--text-main); box-shadow: 0 0 0 1px var(--line-secondary), 0 10px 30px rgba(18,17,18,.1); }
+  .gp__toggle[aria-expanded="true"] { background: var(--palette-sky); color: var(--palette-burgundy); }
+  .gp__panel { width: 300px; max-height: calc(100vh - 100px); overflow: auto; display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: rgba(255,255,255,.96); box-shadow: 0 0 0 1px var(--line-secondary), var(--shadow-raised); }
+  .gp__title { font-weight: 500; }
+  .gp__sub { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line-main); color: var(--text-secondary); }
+  .gp__row { display: grid; gap: 4px; }
+  .gp__label { display: flex; justify-content: space-between; gap: 8px; color: var(--text-secondary); }
+  .gp__label output { color: var(--text-main); font-variant-numeric: tabular-nums; }
+  .gp__row input { width: 100%; accent-color: var(--palette-burgundy); }
+  .gp__actions { display: flex; gap: 8px; margin-top: 4px; }
+  .gp__btn { flex: 1; height: 40px; border-radius: 8px; border: 1px solid var(--line-main); }
+  .gp__btn--main { background: var(--palette-sky); color: var(--palette-burgundy); border-color: transparent; }
+  @media (max-width: 1023px) { .gp { bottom: calc(var(--bottom-nav-height) + 28px); } }
+</style>

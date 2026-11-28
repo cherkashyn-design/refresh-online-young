@@ -40,7 +40,7 @@ function ring(t: number): { lines: Line[]; dots: V[] } {
     lines.push({ pts });
   }
   // the peptide "key": a small wire sphere that drops into the ring and rises again
-  const k = (Math.sin(t * 0.9) + 1) / 2, y = 0.75 - k * 1.0, s = 0.16;
+  const k = (Math.sin(t * 0.9) + 1) / 2, y = 0.55 - k * 0.8, s = 0.16;
   for (let i = 0; i < 3; i++) {
     const pts: V[] = [];
     for (let j = 0; j <= 30; j++) { const a = (j / 30) * TAU, o = (i / 3) * Math.PI; pts.push([Math.cos(a) * s * Math.cos(o), y + Math.sin(a) * s, Math.cos(a) * s * Math.sin(o)]); }
@@ -75,7 +75,7 @@ function draw(cv: HTMLCanvasElement, kind: keyof typeof SHAPES, t: number, tilt:
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--palette-burgundy').trim() || '#582933';
   const rotY = t * 0.35 + (kind === 'helix' ? 0.4 : 0) + tilt[0] * 0.9, rotX = (kind === 'helix' ? 0.25 : 0.42) + tilt[1] * 0.5;
   const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
-  const scale = Math.min(w, h) * (kind === 'helix' ? 0.46 : 0.62);
+  const scale = Math.min(w, h) * (kind === 'helix' ? 0.38 : 0.5); // leaves room for rotation + pointer tilt
   const proj = ([x, y, z]: V) => {
     const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
     const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;

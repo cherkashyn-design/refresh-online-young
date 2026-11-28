@@ -15,7 +15,7 @@ const cta = c.home.footerCta;
 const fan = ['/products/tirz-pen.webp', '/products/retata-pen.webp', '/products/mots-c-pen.webp'];
 ---
 <footer class="ftr">
-  <div class="ftr__cta" data-reveal>
+  <div class="ftr__cta" data-reveal data-water-area>
     <div class="ftr__cta-text">
       <div class="ftr__cta-top">
         <p class="ftr__cta-eyebrow">{cta.eyebrow}</p>
@@ -28,7 +28,7 @@ const fan = ['/products/tirz-pen.webp', '/products/retata-pen.webp', '/products/
       </div>
     </div>
     <div class="ftr__fan" aria-hidden="true">
-      {fan.map((p, i) => <span class="ftr__fan-card" style={`--k:${i - 1}`}><img src={p} alt="" loading="lazy" /></span>)}
+      {fan.map((p, i) => <span class="ftr__fan-card" style={`--k:${i - 1}`}><span class="water ftr__fan-water" data-water><img src={p} alt="" loading="lazy" /></span></span>)}
     </div>
   </div>
 
@@ -83,6 +83,7 @@ const fan = ['/products/tirz-pen.webp', '/products/retata-pen.webp', '/products/
   .ftr__fan-card { position: absolute; left: 50%; bottom: -70px; width: 150px; height: 260px; margin-left: -75px; display: grid; place-items: center; border-radius: 0; background: none;
     transform: translateX(calc(var(--k) * 110px)) translateY(calc(max(var(--k), -1 * var(--k)) * 26px)) rotate(calc(var(--k) * 12deg)); transform-origin: 50% 120%; transition: transform .7s var(--ease-out); }
   .ftr__fan-card { overflow: hidden; }
+  .ftr__fan-water { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 24px 30px rgba(0,0,0,.35)); }
   .ftr__fan-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; filter: drop-shadow(0 24px 30px rgba(0,0,0,.35)); }
   .ftr__cta:hover .ftr__fan-card { transform: translateX(calc(var(--k) * 128px)) translateY(calc(max(var(--k), -1 * var(--k)) * 22px - 14px)) rotate(calc(var(--k) * 15deg)); }
   .ftr__btn-ghost { border-color: rgba(252,243,232,.35); color: var(--palette-cream); }

@@ -10,6 +10,7 @@ await page.screenshot({ path: 'screens/water-before.png' });
 console.log('canvases', await page.evaluate(() => document.querySelectorAll('.water__canvas').length));
 for (let i = 0; i < 40; i++) { await page.mouse.move(300 + i * 20, 500 + Math.sin(i / 3) * 60); await page.waitForTimeout(16); }
 await page.waitForTimeout(60);
+await page.click('[data-gp-toggle]'); await page.waitForTimeout(300);
 await page.screenshot({ path: 'screens/water-hero.png' });
 console.log(JSON.stringify(errs));
 await b.close();

@@ -42,11 +42,13 @@ void main(){
   vec2 n = clamp(vec2(l - r, b - u) * gain, -1., 1.);
   vec2 uv = (vec2(v.x, 1. - v.y) - .5) * scale + .5 + offset;
   uv += vec2(n.x, -n.y) * disp * scale; // disp = px / element size
-  vec3 col = texture2D(img, uv).rgb;
+  vec4 tex = texture2D(img, uv);
+  float inside = step(0., uv.x) * step(uv.x, 1.) * step(0., uv.y) * step(uv.y, 1.);
+  vec3 col = tex.rgb;
   float light = dot(normalize(vec3(n * 1.6, 1.)), normalize(vec3(-.35, .45, 1.)));
   col *= clamp(1. - length(n) * .25, .88, 1.);
   col += clamp(light - .93, -.06, .08) * shade;
-  gl_FragColor = vec4(col, 1.);
+  gl_FragColor = vec4(col, tex.a * inside); // keeps transparent PNG/WebP cut-outs transparent
 }`;
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
@@ -126,7 +128,8 @@ function setup(wrap: HTMLElement, img: HTMLImageElement) {
     canvas.width = Math.max(1, Math.round(r.width * dpr));
     canvas.height = Math.max(1, Math.round(r.height * dpr));
     const ir = img.naturalWidth / img.naturalHeight, br = r.width / r.height;
-    scale = ir > br ? [br / ir, 1] : [1, ir / br];
+    const contain = getComputedStyle(img).objectFit === 'contain';
+    scale = contain ? (ir > br ? [1, ir / br] : [br / ir, 1]) : (ir > br ? [br / ir, 1] : [1, ir / br]);
     const pos = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
     const px = isNaN(pos[0]) ? .5 : pos[0], py = isNaN(pos[1]) ? .5 : pos[1];
     offset = [(1 - scale[0]) * (px - .5), (1 - scale[1]) * (py - .5)];
