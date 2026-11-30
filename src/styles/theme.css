@@ -1,6 +1,6 @@
 /**
  * THEME — "Young" variant: light minimalism on white/black, built on the Young 4EVER palette
- * (burgundy #582933, cream #FCF3E8, sky #C7DFF5). One grotesk family (Inter Tight).
+ * (burgundy #582933, cream #FCF3E8, sky #C7DFF5). One family: Geologica (was Inter Tight until 2026-11-30); titles a step heavier than the text.
  * Sections read only these variables.
  */
 :root {
@@ -58,9 +58,9 @@
   --logo-wordmark-soft: currentColor;
 
   /* ---- Type ---- */
-  --font-body: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  --font-display-weight: 400;
+  --font-body: "Geologica", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Geologica", "Helvetica Neue", Arial, sans-serif;
+  --font-display-weight: 500;   /* titles: a little bolder than the 400 text */
   --font-display-accent-style: normal;
   --font-eyebrow-tracking: 0.06em;
 

@@ -71,8 +71,10 @@ function draw(cv: HTMLCanvasElement, kind: keyof typeof SHAPES, t: number, tilt:
   if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  const ink = getComputedStyle(cv).color || '#121112';
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--palette-burgundy').trim() || '#582933';
+  const cs = getComputedStyle(cv);
+  const ink = cs.color || '#121112';
+  // the accent strokes: the canvas's own --lines-accent (the gradients look tints each card's drawing), else burgundy
+  const accent = cs.getPropertyValue('--lines-accent').trim() || getComputedStyle(document.documentElement).getPropertyValue('--palette-burgundy').trim() || '#582933';
   const rotY = t * 0.35 + (kind === 'helix' ? 0.4 : 0) + tilt[0] * 0.9, rotX = (kind === 'helix' ? 0.25 : 0.42) + tilt[1] * 0.5;
   const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
   const scale = Math.min(w, h) * (kind === 'helix' ? 0.38 : 0.5); // leaves room for rotation + pointer tilt

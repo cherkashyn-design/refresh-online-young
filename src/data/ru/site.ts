@@ -24,7 +24,7 @@ export const mainNav = [
 /** Dropdown under «Направления»: list of directions + a feature card (header reference, Figma 15:110). */
 export const navMenu = {
   eyebrow: 'Направления',
-  feature: { label: 'Подобрать программу', href: '/onboarding/program', image: '/img/young/hero-mobile.webp' },
+  feature: { label: 'Подобрать программу', href: '/onboarding/program', image: '/img/young/hero-mobile-y4e.webp' },
 };
 
 export const authNav = {

@@ -6,13 +6,14 @@
  */
 import long from '../../assets/icons/logo-long.svg?raw';
 import short from '../../assets/icons/logo-short.svg?raw';
+import { isCards, lookHref } from '../../data/look';
 interface Props { class?: string; height?: number; variant?: 'long' | 'short'; link?: boolean }
 const { class: className, height = 16, variant = 'long', link = true } = Astro.props;
 const [src, w, h] = variant === 'long' ? [long, 69, 8] : [short, 48, 16];
 const svg = src.replace('<svg', `<svg height="${height}" width="${Math.round((height * w) / h)}" role="img" aria-label="Refresh Online"`);
 ---
 {link
-  ? <a class:list={['logo', className]} href={Astro.currentLocale === 'en' ? '/en/' : '/'} aria-label="Refresh Online" set:html={svg} />
+  ? <a class:list={['logo', className]} href={lookHref(Astro.currentLocale === 'en' ? '/en/' : '/', Astro.url)} aria-label="Refresh Online" set:html={svg} />
   : <span class:list={['logo', className]} aria-hidden="true" set:html={svg} />}
 
 <style>

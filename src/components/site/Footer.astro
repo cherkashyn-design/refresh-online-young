@@ -1,6 +1,7 @@
 ---
 /**
- * Footer: a contrasting burgundy CTA card (create an account + nearest consultation slot — client note),
+ * Footer: a contrasting burgundy CTA card (create an account + nearest consultation slot — client note)
+ * with our most popular products as live 3D models on the right (src/scripts/products3d.ts),
  * then links, company details, payments, RU/EN and a giant wordmark (Mitra footer, light).
  * The franchise link sits with the other links, marked by a briefcase icon (Figma note: it is not the main CTA).
  * No "Made by Web Immersive" credit on this site: the user asked to remove it (2026-11-27), an exception to the studio rule.
@@ -10,16 +11,29 @@ import Icon from './Icon.astro';
 import LangSwitch from './LangSwitch.astro';
 import Lu from './Lu.astro';
 import { useContent } from '../../data/i18n';
+import { isCards, lookHref } from '../../data/look';
+import { catalogue, product3d } from '../../data/products';
+import wordmark from '../../assets/icons/logo-long.svg?raw';
 const c = useContent(Astro.currentLocale);
+// the giant wordmark is an <img> (the logo in --palette-mist, drawn large so it stays sharp at 2x) so the cursor
+// water ripples (src/scripts/water.ts) can run over it like over the photos
+const giant = `data:image/svg+xml,${encodeURIComponent(wordmark.replace('<svg', '<svg width="2760" height="320"').replaceAll('currentColor', '#eeedea'))}`;
 const { brand, franchise, footer, company, mainNav } = c.site;
 const cta = c.home.footerCta;
-const fan = ['/products/tirz-pen.webp', '/products/retata-pen.webp', '/products/mots-c-pen.webp'];
+const cards = isCards(Astro.url);
+// the bestsellers fan out from behind the card's bottom-right corner; each slot turns about its own foot
+// (below the card's edge), the last one is the front and least turned. Desktop: the front pen rises over the top edge.
+const pick = (img: string) => catalogue.find((p) => p.image.endsWith(img))!;
+const fan = [
+  { p: pick('/mots-c-pen.webp'), a: -46 },
+  { p: pick('/retata-pen.webp'), a: -27 },
+  { p: pick('/tirz-pen.webp'), a: -8 },
+];
 ---
 <footer class="ftr">
-  <div class="ftr__cta" data-reveal data-water-area>
+  <div class="ftr__cta" data-reveal>
     <div class="ftr__cta-text">
       <div class="ftr__cta-top">
-        <p class="ftr__cta-eyebrow">{cta.eyebrow}</p>
         <p class="ftr__slot"><span class="ftr__slot-dot" aria-hidden="true"></span>{cta.slotLabel}: <strong>{cta.slot}</strong></p>
       </div>
       <h2 class="h2 ftr__cta-title">{cta.title}</h2>
@@ -28,8 +42,8 @@ const fan = ['/products/tirz-pen.webp', '/products/retata-pen.webp', '/products/
         <a class="btn ftr__btn-ghost" href={cta.secondary.href}>{cta.secondary.label}</a>
       </div>
     </div>
-    <div class="ftr__fan" aria-hidden="true">
-      {fan.map((p, i) => <span class="ftr__fan-card" style={`--k:${i - 1}`}><span class="water ftr__fan-water" data-water><img src={p} alt="" loading="lazy" /></span></span>)}
+    <div class="ftr__fan" aria-hidden="true" data-ftr-3d>
+      {fan.map(({ p, a }, n) => <span class="ftr__3d" style={`--a:${a}deg;--n:${n}`}><img src={p.image} alt="" loading="lazy" /><canvas class="prd__3d" data-product={JSON.stringify(product3d(p))} data-follow="turn"></canvas></span>)}
     </div>
   </div>
 
@@ -39,7 +53,7 @@ const fan = ['/products/tirz-pen.webp', '/products/retata-pen.webp', '/products/
       <p class="ftr__tagline">{brand.tagline}</p>
     </div>
     <ul class="ftr__col">
-      {mainNav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      {mainNav.map((l) => <li><a href={lookHref(l.href, Astro.url)}>{l.label}</a></li>)}
       <li><a class="ftr__partner" href={franchise.href} target="_blank" rel="noopener"><Lu name="briefcase-business" size={16} />{franchise.labelLong}</a></li>
     </ul>
     <ul class="ftr__col">
@@ -61,7 +75,7 @@ const fan = ['/products/tirz-pen.webp', '/products/retata-pen.webp', '/products/
     <span>{brand.copyright}</span>
     <LangSwitch />
   </div>
-  <div class="ftr__giant" aria-hidden="true"><Logo variant="long" height={140} link={false} /></div>
+  <div class="ftr__giant" aria-hidden="true" data-water-area><span class="water ftr__giant-logo" data-water><img src={giant} alt="" width="2760" height="320" loading="lazy" /></span></div>
 </footer>
 
 <style>
@@ -72,21 +86,27 @@ const fan = ['/products/tirz-pen.webp', '/products/retata-pen.webp', '/products/
   .ftr__cta { position: relative; overflow: hidden; display: grid; gap: 24px; margin: 0 var(--gutter) var(--gutter); padding: 32px 24px 0; border-radius: var(--radius-card-l); background: var(--palette-burgundy); color: var(--palette-cream); }
   .ftr__cta-text { display: grid; gap: 24px; align-content: start; position: relative; z-index: 1; }
   .ftr__cta-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; }
-  .ftr__cta-eyebrow { color: rgba(252,243,232,.7); }
   .ftr__cta-title { max-width: 18ch; }
   .ftr__slot { display: inline-flex; align-items: center; gap: 10px; color: rgba(252,243,232,.8); }
   .ftr__slot strong { color: var(--palette-cream); font-weight: 500; }
   .ftr__slot-dot { width: 8px; height: 8px; border-radius: 50%; background: #9fe3a5; box-shadow: 0 0 0 0 rgba(159,227,165,.6); animation: pulse 2s infinite; }
   @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(159,227,165,0); } 100% { box-shadow: 0 0 0 0 rgba(159,227,165,0); } }
   .ftr__cta-btns { display: flex; flex-wrap: wrap; gap: 8px; }
-  .ftr__fan { position: relative; height: 220px; margin-inline: -24px; }
-  @media (max-width: 767px) { .ftr__fan-card { width: 120px; height: 210px; margin-left: -60px; transform: translateX(calc(var(--k) * 84px)) translateY(calc(max(var(--k), -1 * var(--k)) * 22px)) rotate(calc(var(--k) * 12deg)); } }
-  .ftr__fan-card { position: absolute; left: 50%; bottom: -70px; width: 150px; height: 260px; margin-left: -75px; display: grid; place-items: center; border-radius: 0; background: none;
+  .ftr__fan { position: relative; height: 300px; margin-inline: -24px; }
+  /* a fan of live pens from behind the bottom-right corner (the card clips them). Each slot turns about its
+     bottom centre, which sits below the card; the pen fills 78 % of its slot with its top 14 % below the slot's
+     top, so a slot of (fan height + drop) / 0.86 lets the least-turned pen touch the fan's top edge. */
+  .ftr__3d { --drop: 70px; position: absolute; right: -40px; bottom: calc(-1 * var(--drop)); width: 170px; height: calc((100% + var(--drop) + var(--over, 0px)) / .86);
+    transform-origin: 50% 100%;
+    /* the pointer (eased, -1…1 across the card) leans the whole fan toward it and opens it a little on the way up */
+    rotate: calc(var(--a) * (1 - var(--fy, 0) * .1) + var(--fx, 0) * 7deg); translate: calc(var(--fx, 0) * 14px) calc(var(--fy, 0) * 10px + var(--pen-rise, 0%));
+    /* on reveal the pens rise into the fan from below the card's bottom edge, the back one first */
+    transition: --pen-rise 1.6s cubic-bezier(.16, 1, .3, 1) calc(.25s + var(--n, 0) * .14s); }
+  :global(html:not(.no-js)) .ftr__cta:not(.is-in) .ftr__3d { --pen-rise: 80%; }
+  .ftr__3d img { position: absolute; inset: 14% 10% 8%; width: 80%; height: 78%; object-fit: contain; object-position: 50% 100%; transition: opacity .5s var(--ease-out); }
+  .ftr__3d .prd__3d { transform: translate3d(var(--px, 0px), var(--py, 0px), 0); }
+  .ftr__3d :global(.prd__shadow) { display: none; }
     transform: translateX(calc(var(--k) * 110px)) translateY(calc(max(var(--k), -1 * var(--k)) * 26px)) rotate(calc(var(--k) * 12deg)); transform-origin: 50% 120%; transition: transform .7s var(--ease-out); }
-  .ftr__fan-card { overflow: hidden; }
-  .ftr__fan-water { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 24px 30px rgba(0,0,0,.35)); }
-  .ftr__fan-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; filter: drop-shadow(0 24px 30px rgba(0,0,0,.35)); }
-  .ftr__cta:hover .ftr__fan-card { transform: translateX(calc(var(--k) * 128px)) translateY(calc(max(var(--k), -1 * var(--k)) * 22px - 14px)) rotate(calc(var(--k) * 15deg)); }
   @media (max-width: 1023px) { .ftr { padding-bottom: calc(var(--bottom-nav-height) + 32px + env(safe-area-inset-bottom)); } }
   @media (max-width: 767px) { .ftr__cta-btns .btn { flex: 1 1 100%; justify-content: center; } }
   .ftr__btn-ghost { border-color: rgba(252,243,232,.35); color: var(--palette-cream); }
@@ -107,16 +127,52 @@ const fan = ['/products/tirz-pen.webp', '/products/retata-pen.webp', '/products/
   .ftr__bottom::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: 1px; translate: -50% 0; background: var(--line-main); }
   .ftr__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 24px var(--gutter); position: relative; color: var(--text-secondary); }
   .ftr__giant { color: var(--bg-tertiary); padding: 16px var(--gutter) var(--gutter); line-height: 0; }
-  .ftr__giant :global(.logo) { display: block; width: 100%; }
-  .ftr__giant :global(.logo) { pointer-events: none; }
-  .ftr__giant :global(svg) { width: 100%; height: auto; }
+  .ftr__giant-logo { display: block; }
+  .ftr__giant-logo img { display: block; width: 100%; height: auto; }
+  /* once the ripple canvas is laid over it, the plain image hides (the wordmark is see-through, it would show twice) */
+  .ftr__giant-logo:global(.is-water) img { opacity: 0; }
   @media (min-width: 1024px) {
-    .ftr__cta { display: block; padding: 56px; min-height: 440px; }
+    /* the pens rise past the card's top edge and lean out past its right edge: no overflow clip, only the bottom and
+       the left side are cut (the bottom-left corner keeps its rounding), so they come out from the bottom-right */
+    .ftr__cta { display: block; padding: 56px; min-height: 440px; overflow: visible; z-index: 2;
+      clip-path: inset(-100vh -100vw 0 0 round 0 0 0 var(--radius-card-l)); }
     .ftr__cta-text { gap: 28px; }
     .ftr__cta-title, .ftr__cta-btns { max-width: 54%; }
-    .ftr__fan { position: absolute; right: 0; bottom: 0; width: 44%; height: calc(100% - 110px); margin: 0; }
-    .ftr__fan-card { width: 190px; height: 320px; margin-left: -95px; bottom: -90px; }
+    .ftr__fan { position: absolute; right: 0; bottom: 0; width: 46%; height: 100%; margin: 0; }
+    .ftr__3d { --drop: 130px; --over: 110px; right: -70px; width: 260px; }   /* the front pen's cap rises ~110px over the top edge */
     .ftr__grid { grid-template-columns: 1.4fr 1fr 1.3fr 1.5fr; }
   }
-  @media (prefers-reduced-motion: reduce) { .ftr__slot-dot { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .ftr__slot-dot { animation: none; } .ftr__3d { transition: none; } }
+
+  /* cards look: no hairlines on the footer's top, sides and above the bottom bar */
+  :global([data-look='cards']) .ftr::before, :global([data-look='cards']) .ftr__bottom::before { display: none; }
+  @media (min-width: 1024px) { :global([data-look='cards']) .ftr { border-inline: 0; } }
 </style>
+
+<script>
+  import { liveProductsNear } from '../../scripts/live3d';
+  liveProductsNear(document.querySelector('[data-ftr-3d]'));
+</script>
+
+<script>
+  // The CTA pens follow the pointer: each turns toward it in 3D (data-follow="turn", products3d.ts) and the fan
+  // leans toward it (--fx / --fy, eased). Pointer devices only; touch keeps the calm sway.
+  const fan = document.querySelector<HTMLElement>('[data-ftr-3d]');
+  const card = fan?.closest<HTMLElement>('.ftr__cta');
+  if (fan && card && matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const st = { x: 0, y: 0, tx: 0, ty: 0 };
+    let raf = 0;
+    const tick = () => {
+      st.x += (st.tx - st.x) * 0.07; st.y += (st.ty - st.y) * 0.07;
+      fan.style.setProperty('--fx', st.x.toFixed(3)); fan.style.setProperty('--fy', st.y.toFixed(3));
+      raf = Math.abs(st.tx - st.x) + Math.abs(st.ty - st.y) > 0.002 ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > innerHeight + 200) return;
+      st.tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+      st.ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+  }
+</script>

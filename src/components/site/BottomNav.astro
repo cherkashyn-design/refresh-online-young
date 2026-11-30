@@ -6,14 +6,16 @@
  */
 import Lu from './Lu.astro';
 import { useContent } from '../../data/i18n';
+import { isCards, lookHref } from '../../data/look';
 const { bottomNav, contactFab } = useContent(Astro.currentLocale).site;
+const cards = isCards(Astro.url);
 const path = Astro.url.pathname;
 const STROKE = 1.75;
 ---
 <div class="bottom-nav-wrap">
   <nav class="bottom-nav" aria-label={Astro.currentLocale === "en" ? "Mobile navigation" : "Мобильная навигация"}>
     {bottomNav.map((l) => (
-      <a href={l.href} class:list={{ 'is-active': l.href === path }} aria-current={l.href === path ? 'page' : undefined} aria-label={l.label}>
+      <a href={lookHref(l.href, Astro.url)} class:list={{ 'is-active': lookHref(l.href, Astro.url) === path }} aria-current={lookHref(l.href, Astro.url) === path ? 'page' : undefined} aria-label={l.label}>
         <Lu name={l.icon} size={22} stroke={STROKE} />
         <span class="bottom-nav__label">{l.label}</span>
       </a>

@@ -1,0 +1,28 @@
+---
+/**
+ * Homepage — "Young" variant (light minimal, Mitra layout + corelab vibe, Young 4EVER palette).
+ * Section order follows the client's Figma notes (Refresh-Online, node 15:107): no FAQ; catalog after production.
+ * One page, two looks (src/data/look.ts): «lines» at / and /en/, «cards» at /cards/ and /en/cards/.
+ */
+import Base from '../../../layouts/Base.astro';
+import Hero from './Hero.astro';
+import Directions from './Directions.astro';
+import Peptides from './Peptides.astro';
+import Production from './Production.astro';
+import Catalog from './Catalog.astro';
+import Promo from './Promo.astro';
+import Celebrities from './Celebrities.astro';
+import Reviews from './Reviews.astro';
+import JournalTeaser from './JournalTeaser.astro';
+---
+<Base>
+  <Hero />
+  <Directions />
+  <Peptides />
+  <Production />
+  <Catalog />
+  <Promo />
+  <Celebrities />
+  <Reviews />
+  <JournalTeaser />
+</Base>

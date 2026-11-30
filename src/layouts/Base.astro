@@ -8,17 +8,20 @@ import '../styles/tokens.css';
 import '../styles/theme.css';
 import '../styles/fonts.css';
 import '../styles/base.css';
+import '../styles/product3d.css';
+import '../styles/gradients.css';
 import Header from '../components/site/Header.astro';
 import Footer from '../components/site/Footer.astro';
 import BottomNav from '../components/site/BottomNav.astro';
 import { useContent } from '../data/i18n';
+import { isCards, lookOf } from '../data/look';
 const { brand } = useContent(Astro.currentLocale).site;
 
 interface Props { title?: string; description?: string }
 const { title = brand.name, description = brand.description } = Astro.props;
 ---
 <!doctype html>
-<html lang={Astro.currentLocale ?? 'ru'} class="no-js">
+<html lang={Astro.currentLocale ?? 'ru'} class="no-js" data-look={isCards(Astro.url) ? 'cards' : 'lines'} data-tone={lookOf(Astro.url) === 'gradients' ? 'grad' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -30,8 +33,8 @@ const { title = brand.name, description = brand.description } = Astro.props;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/inter-tight-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geologica-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>document.documentElement.classList.remove('no-js');</script>
   </head>
   <body class="has-bottom-nav">
@@ -56,6 +59,7 @@ const { title = brand.name, description = brand.description } = Astro.props;
       initButtonWaves();
       initWater();
       initLines3d();
+      if (document.documentElement.dataset.tone === 'grad') import('../scripts/gradients').then((m) => m.initGradients());
     </script>
   </body>
 </html>

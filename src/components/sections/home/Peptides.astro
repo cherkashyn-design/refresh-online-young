@@ -59,4 +59,17 @@ const { peptides: s } = useContent(Astro.currentLocale).home;
     .pep__cell:last-child { border-right: 0; }
     .pep__cell:first-child { padding-left: var(--gutter); }
   }
+
+  /* cards look: the three cells are grey cards with gaps instead of cells split by hairlines */
+  :global([data-look='cards']) .pep { padding-bottom: calc(var(--section-gap) / 2); }
+  :global([data-look='cards']) .pep__grid { border-top: 0; gap: 12px; }
+  :global([data-look='cards']) .pep__cell { border: 0 !important; border-radius: var(--radius-card-l); background: var(--palette-tile); }
+  /* each card its own colour, the same three as the review cards: cream, light sky, grey */
+  :global([data-look='cards']) .pep__cell:nth-child(1) { background: var(--palette-cream); }
+  :global([data-look='cards']) .pep__cell:nth-child(2) { background: var(--palette-sky-300); }
+  :global([data-look='cards']) .pep__cell:nth-child(3) { background: var(--palette-tile); }
+  @media (min-width: 1024px) {
+    :global([data-look='cards']) .pep__grid { padding-inline: var(--gutter); }
+    :global([data-look='cards']) .pep__cell, :global([data-look='cards']) .pep__cell:first-child { padding: 36px 36px 44px; }
+  }
 </style>

@@ -1,0 +1,104 @@
+/**
+ * «Gradients» look (/gradients/, /en/gradients/): the cards look with soft pastel gradients on its surfaces — each
+ * card is two blurred colour washes from opposite corners over a pale ground (the palette's cream and sky, joined
+ * by blush, lilac and mint), white glass for things that sit on them, faint washes behind the whole page.
+ * Only active on <html data-tone="grad"> (src/layouts/Base.astro); the selectors start with
+ * html[data-look][data-tone='grad'] so they outrank the components' own cards-look rules.
+ */
+/* Living gradients: on every gradient card the two washes drift slowly on their own (idle) and lean after the
+   pointer (--g-mx/--g-my, set by src/scripts/gradients.ts), and a soft light follows the pointer over the hovered card
+   (--g-px/--g-py, --g-lit). The positions are registered properties so they can animate and ease. */
+@property --g-ax { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --g-ay { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --g-mx { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --g-my { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --g-lit { syntax: '<number>'; inherits: false; initial-value: 0; }
+
+html[data-tone='grad'] {
+  /* white glass for chips, tags and fact cards that sit on a gradient */
+  --g-glass: rgb(255 255 255 / .62);
+  /* the product glows a little: a white halo behind it, over the card's wash */
+  --g-halo: radial-gradient(55% 42% at 50% 40%, rgb(255 255 255 / .9) 0%, rgb(255 255 255 / 0) 72%);
+}
+
+/* the tones are declared on each card itself, so each one moves with its own --g-ax/--g-mx: wash A sits at its corner
+   shifted by (dx, dy), wash B at the opposite corner shifted the other way */
+html[data-look][data-tone='grad'] :is(.pep__cell, .prod__text, .prd, .promo__row, .rev, .ftr__cta) {
+  --g-px: 50%; --g-py: 50%; --g-lit-k: .55;
+  --g-dx: calc(var(--g-ax) + var(--g-mx)); --g-dy: calc(var(--g-ay) + var(--g-my));
+  --g-cream: radial-gradient(75% 65% at calc(10% + var(--g-dx)) calc(6% + var(--g-dy)), #ffe0c4 0%, rgb(255 224 196 / 0) 72%), radial-gradient(80% 75% at calc(96% - var(--g-dx)) calc(100% - var(--g-dy)), #f5d7e3 0%, rgb(245 215 227 / 0) 72%), #fcf4ec;
+  --g-sky: radial-gradient(75% 65% at calc(90% + var(--g-dx)) calc(4% + var(--g-dy)), #cde1f8 0%, rgb(205 225 248 / 0) 72%), radial-gradient(80% 75% at calc(4% - var(--g-dx)) calc(100% - var(--g-dy)), #e1daf6 0%, rgb(225 218 246 / 0) 72%), #eff4fb;
+  --g-lilac: radial-gradient(75% 65% at calc(12% + var(--g-dx)) calc(4% + var(--g-dy)), #e3daf7 0%, rgb(227 218 247 / 0) 72%), radial-gradient(80% 75% at calc(98% - var(--g-dx)) calc(100% - var(--g-dy)), #d3e5f8 0%, rgb(211 229 248 / 0) 72%), #f4f2fa;
+  --g-blush: radial-gradient(75% 65% at calc(8% + var(--g-dx)) calc(0% + var(--g-dy)), #f7d4de 0%, rgb(247 212 222 / 0) 72%), radial-gradient(80% 75% at calc(100% - var(--g-dx)) calc(100% - var(--g-dy)), #fde2cc 0%, rgb(253 226 204 / 0) 72%), #fbf2f1;
+  --g-light: radial-gradient(240px circle at var(--g-px) var(--g-py), rgb(255 255 255 / calc(var(--g-lit) * var(--g-lit-k))) 0%, rgb(255 255 255 / 0) 72%);
+  animation: g-drift 20s ease-in-out infinite alternate;
+  transition: color .4s ease, --g-mx 1.6s cubic-bezier(.16, 1, .3, 1), --g-my 1.6s cubic-bezier(.16, 1, .3, 1), --g-lit .5s ease;
+}
+html[data-look][data-tone='grad'] :is(.pep__cell, .prod__text, .prd, .promo__row:not([aria-selected='true']), .rev) { background: var(--g-light), var(--tone) !important; }
+@keyframes g-drift {
+  0% { --g-ax: -8%; --g-ay: 6%; }
+  33% { --g-ax: 10%; --g-ay: -4%; }
+  66% { --g-ax: -3%; --g-ay: -10%; }
+  100% { --g-ax: 7%; --g-ay: 9%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-look][data-tone='grad'] :is(.pep__cell, .prod__text, .prd, .promo__row, .rev, .ftr__cta) { animation: none; }
+}
+
+/* the page: very faint washes down the sides of the whole screen (on <body>, so they run past the container's edges;
+   the container and the footer are see-through) */
+html[data-look][data-tone='grad'] main,
+html[data-look][data-tone='grad'] .ftr { background: transparent; }
+html[data-look][data-tone='grad'] body {
+  background:
+    radial-gradient(900px 700px at 100% 16%, rgb(205 225 248 / .45) 0%, rgb(205 225 248 / 0) 70%),
+    radial-gradient(800px 700px at 0% 36%, rgb(255 224 196 / .38) 0%, rgb(255 224 196 / 0) 70%),
+    radial-gradient(900px 800px at 100% 58%, rgb(227 218 247 / .45) 0%, rgb(227 218 247 / 0) 70%),
+    radial-gradient(800px 700px at 0% 80%, rgb(245 215 227 / .4) 0%, rgb(245 215 227 / 0) 70%),
+    var(--bg-main);
+}
+
+/* buttons: the sky fill becomes a sky → lilac sheen */
+html[data-look][data-tone='grad'] .btn--primary { background: linear-gradient(120deg, #d6e8f9 0%, #c7dff5 45%, #ddd4f5 100%); }
+
+/* «Как работают пептиды» */
+html[data-look][data-tone='grad'] .pep__cell:nth-child(1) { --tone: var(--g-cream); }
+html[data-look][data-tone='grad'] .pep__cell:nth-child(2) { --tone: var(--g-sky); }
+html[data-look][data-tone='grad'] .pep__cell:nth-child(3) { --tone: var(--g-lilac); }
+/* the line drawings take their card's colours: lines in the wash's deeper tone, the moving accents in its second hue */
+html[data-look][data-tone='grad'] .pep__cell:nth-child(1) .pep__art canvas { color: #cf8a68; --lines-accent: #c9587f; }
+html[data-look][data-tone='grad'] .pep__cell:nth-child(2) .pep__art canvas { color: #5f93cf; --lines-accent: #8a6fd6; }
+html[data-look][data-tone='grad'] .pep__cell:nth-child(3) .pep__art canvas { color: #8d78d2; --lines-accent: #4f8bd2; }
+
+/* «Производство»: the text card, white glass facts */
+html[data-look][data-tone='grad'] .prod__text { --tone: var(--g-cream); }
+html[data-look][data-tone='grad'] .prod__fact { background: var(--g-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
+/* catalogue: each card its own wash (four in turn) with a halo behind the product; glass dose tags */
+html[data-look][data-tone='grad'] .cat__rail > li:nth-child(4n + 1) .prd { --tone: var(--g-sky); }
+html[data-look][data-tone='grad'] .cat__rail > li:nth-child(4n + 2) .prd { --tone: var(--g-cream); }
+html[data-look][data-tone='grad'] .cat__rail > li:nth-child(4n + 3) .prd { --tone: var(--g-lilac); }
+html[data-look][data-tone='grad'] .cat__rail > li:nth-child(4n + 4) .prd { --tone: var(--g-blush); }
+html[data-look][data-tone='grad'] .cat__rail .prd { background: var(--g-light), var(--g-halo), var(--tone, var(--g-sky)) !important; }
+html[data-look][data-tone='grad'] .prd__tag { background: var(--g-glass); }
+
+/* «Выберите уровень поддержки» (cards: tabs + panel): the levels not chosen are washes; the chosen one stays white */
+html[data-look][data-tone='grad'] .promo__row:nth-child(1) { --tone: var(--g-cream); }
+html[data-look][data-tone='grad'] .promo__row:nth-child(2) { --tone: var(--g-sky); }
+html[data-look][data-tone='grad'] .promo__row:nth-child(3) { --tone: var(--g-lilac); }
+html[data-look][data-tone='grad'] .promo__progress { background: var(--g-glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+/* reviews */
+html[data-look][data-tone='grad'] .rev--0 { --tone: var(--g-cream); }
+html[data-look][data-tone='grad'] .rev--1 { --tone: var(--g-sky); }
+html[data-look][data-tone='grad'] .rev--2 { --tone: var(--g-blush); }
+
+/* final CTA: the burgundy gets a pink glow from the top right and a cool one from the bottom left */
+html[data-look][data-tone='grad'] .ftr__cta {
+  --g-lit-k: .14;
+  background:
+    var(--g-light),
+    radial-gradient(60% 90% at calc(92% + var(--g-dx)) calc(0% + var(--g-dy)), rgb(226 128 166 / .5) 0%, rgb(226 128 166 / 0) 70%),
+    radial-gradient(55% 80% at calc(0% - var(--g-dx)) calc(100% - var(--g-dy)), rgb(126 146 222 / .32) 0%, rgb(126 146 222 / 0) 70%),
+    var(--palette-burgundy);
+}

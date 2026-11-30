@@ -10,10 +10,12 @@ import Icon from './Icon.astro';
 import Lu from './Lu.astro';
 import LangSwitch from './LangSwitch.astro';
 import { useContent } from '../../data/i18n';
+import { isCards, lookHref } from '../../data/look';
 const c = useContent(Astro.currentLocale);
 const { mainNav, franchise, authNav, navMenu } = c.site;
 const dirs = c.home.directionsSection.items;
 const en = Astro.currentLocale === 'en';
+const cards = isCards(Astro.url);
 ---
 <header class="hdr" data-hdr>
  <div class="hdr__wrap">
@@ -30,7 +32,7 @@ const en = Astro.currentLocale === 'en';
             {l.label}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
           </button>
         ) : (
-          <a class="hdr__link" href={l.href}>{l.label}</a>
+          <a class="hdr__link" href={lookHref(l.href, Astro.url)}>{l.label}</a>
         ))}
         <span class="hdr__sep" aria-hidden="true"></span>
         <a class="hdr__link hdr__franchise" href={franchise.href} target="_blank" rel="noopener"><Lu name="briefcase-business" size={16} />{franchise.label}</a>

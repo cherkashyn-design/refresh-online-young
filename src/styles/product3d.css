@@ -1,0 +1,15 @@
+/**
+ * Live 3D products (src/scripts/products3d.ts, models from the developer's version: src/assets/models).
+ * A `canvas.prd__3d[data-product]` inside a tile draws the product once three.js and its model are ready;
+ * until then (and without WebGL) the tile's photo stays. The tile gets `.is-3d` on the first frame.
+ */
+/* how far a pen still is below its place while it rises in on reveal (Catalog, Footer); registered so it can ease */
+@property --pen-rise { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+.prd__3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; pointer-events: none; transition: opacity .7s var(--ease-out); }
+.is-3d > .prd__3d { opacity: 1; }
+.is-3d > img { opacity: 0; transition: opacity .5s var(--ease-out); }
+/* the product's floor shadow: its own layer behind the canvas, placed where the 3D contact shadow falls */
+.prd__shadow {
+  position: absolute; pointer-events: none; border-radius: 50%; opacity: 0; transition: opacity .7s var(--ease-out);
+  background: radial-gradient(closest-side, rgb(0 0 0 / .15), rgb(0 0 0 / .123) 20%, rgb(0 0 0 / .075) 40%, rgb(0 0 0 / .033) 60%, rgb(0 0 0 / .009) 80%, rgb(0 0 0 / 0));
+}

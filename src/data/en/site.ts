@@ -25,7 +25,7 @@ export const mainNav = [
 
 export const navMenu = {
   eyebrow: 'Directions',
-  feature: { label: 'Find your program', href: '/onboarding/program', image: '/img/young/hero-mobile.webp' },
+  feature: { label: 'Find your program', href: '/onboarding/program', image: '/img/young/hero-mobile-y4e.webp' },
 };
 
 export const authNav = {

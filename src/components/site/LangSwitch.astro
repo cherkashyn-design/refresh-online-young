@@ -1,14 +1,16 @@
 ---
 /** RU / EN switch: links to the homepage in each language; the current locale is highlighted. */
 import { useContent } from '../../data/i18n';
+import { isCards, lookHref } from '../../data/look';
 const locale = Astro.currentLocale ?? 'ru';
 const { languages } = useContent(locale).site;
 interface Props { class?: string }
 const { class: className } = Astro.props;
+const cards = isCards(Astro.url);
 ---
 <nav class:list={['lang', className]} aria-label={locale === 'en' ? 'Language' : 'Язык'}>
   {languages.map((l) => (
-    <a class:list={['lang__btn', { 'is-active': l.locale === locale }]} href={l.href} hreflang={l.locale} lang={l.locale} aria-current={l.locale === locale ? 'true' : undefined}>{l.code}</a>
+    <a class:list={['lang__btn', { 'is-active': l.locale === locale }]} href={lookHref(l.href, Astro.url)} hreflang={l.locale} lang={l.locale} aria-current={l.locale === locale ? 'true' : undefined}>{l.code}</a>
   ))}
 </nav>
 

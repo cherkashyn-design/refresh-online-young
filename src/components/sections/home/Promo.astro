@@ -1,0 +1,695 @@
+---
+/**
+ * Home · promo «Программы» — an interactive block in the site's own style (light plates, burgundy accents),
+ * not a UI mock. Left: the three support levels as grey tabs; the chosen one is white and grows into the
+ * white details panel as one shape (an SVG outline drawn from the tab's and panel's boxes, eased between
+ * tabs). Right: its details in a panel — the content leaves to the left and the new one arrives
+ * from the right, features rise in a stagger, the included products turn in live 3D.
+ * Data: src/data/programs.ts (RU); EN copy below.
+ */
+import { existsSync } from 'node:fs';
+import Icon from '../../site/Icon.astro';
+import Lu from '../../site/Lu.astro';
+import { tiers } from '../../../data/programs';
+import { catalogue, product3d } from '../../../data/products';
+import { isCards } from '../../../data/look';
+const en = Astro.currentLocale === 'en';
+const pen = JSON.stringify(product3d(catalogue.find((p) => p.image.includes('tirz-pen'))!));
+const vial = JSON.stringify(product3d(catalogue.find((p) => p.image.includes('vial-retata'))!));
+
+const enTiers: Record<string, { name: string; text: string; badge: string; period: string; features: string[] }> = {
+  economy: { name: 'Economy', badge: 'Self-study', text: 'For self-starters: learn and apply on your own.', period: '/ one-off', features: ['Video lessons: how peptides are used', 'A basic self-guided programme', 'Access to the lesson library', 'Community Q&A'] },
+  standard: { name: 'Standard', badge: '★ Popular', text: 'Peptides included, extended guides and monthly check-ins.', period: '/ month', features: ['All video lessons', 'Peptides included, delivered', 'Extended content and guides', 'Progress tracking tools'] },
+  vip: { name: 'VIP', badge: 'VIP programme', text: 'Personal guidance for serious goals.', period: '/ month', features: ['All video lessons', 'Peptides, delivered', 'Consultation with a specialist', 'Premium personal support', 'Priority feedback'] },
+};
+const items = tiers.map((t) => (en ? { ...t, ...enTiers[t.slug] } : t));
+const c = en
+  ? { eyebrow: 'Programmes', title: 'Choose your level of support', buy: 'Choose', more: 'Learn more', lessons: 'Video lessons' }
+  : { eyebrow: 'Программы', title: 'Выберите уровень поддержки', buy: 'Выбрать', more: 'Подробнее', lessons: 'Видеоуроки' };
+const start = Math.max(0, items.findIndex((t) => t.popular));
+// Photos for «Стандарт» (the product line on a plinth: the developer's Blender render, tool/mocks in his branch)
+// and VIP (the specialist on a video call, Midjourney). `-wide` is the landscape crop for phones. Until a level's file is
+// in public/img/young/, it shows the live pen and vial instead.
+const file = (name: string) => (existsSync(`public/img/young/${name}.webp`) ? `/img/young/${name}.webp` : null);
+const photo = (slug: string) => file(`program-${slug}`);
+const wide = (slug: string) => file(`program-${slug}-wide`);
+const lesson = en
+  ? { k: 'Lesson 3 of 12', t: 'How peptides work', p: 25 }
+  : { k: 'Урок 3 из 12', t: 'Как работают пептиды', p: 25 };
+// Lines look: the three levels side by side as a comparison table — one shared list of conditions, a check or a dash
+// under each level (each level includes everything of the one below it). Cards look keeps the tabs + panel.
+const cards = isCards(Astro.url);
+const keys = ['lessons', 'library', 'community', 'delivery', 'guides', 'progress', 'consult', 'support', 'priority'] as const;
+const compare = (en
+  ? ['Video lessons on using peptides', 'Lesson library and a self-guided programme', 'Community Q&A', 'Peptides included, delivered', 'Extended content and guides', 'Progress tracking tools', 'Consultation with a specialist', 'Premium personal support', 'Priority feedback']
+  : ['Видеоуроки по применению пептидов', 'Библиотека уроков и базовая программа', 'Участие в сообществе (Q&A)', 'Пептиды включены, с доставкой', 'Расширенный контент и гайды', 'Инструменты отслеживания прогресса', 'Консультация со специалистом', 'Премиальное персональное сопровождение', 'Приоритетная обратная связь']
+).map((label, i) => ({ label, key: keys[i], in: [i < 3, i < 6, true] }));
+const yes = en ? 'Included' : 'Входит', no = en ? 'Not included' : 'Не входит';
+// copy inside the hover pictures (one per condition)
+const ill = en
+  ? {
+      lessons: 'Lesson 1 · 12 min',
+      library: { title: 'Lesson library', rows: [['Beauty from within', '9 min'], ['Hair and skin', '14 min'], ['Women’s balance', '11 min']] },
+      community: ['Where is the best place to start?', 'Lesson 1 — the whole base protocol is there', 'Thank you, starting today!'],
+      delivery: 'Delivered to your door',
+      guides: { meta: '24 pages', title: 'Your 12-week course guide', checks: ['Dosage calendar', 'Storage and use'] },
+      progress: { title: 'Well-being', week: 'Week 6 of 12' },
+      consult: 'Video call with a specialist',
+      support: { k: 'Your specialist', name: 'Personal support', rows: [['Check-in', 'Mon, 10:00'], ['Test review', 'Thu'], ['Protocol adjustment', 'Week 8']] },
+      priority: { badge: 'Priority reply', msg: 'I’ve looked at your results — everything is on track.', time: 'Replied in 12 min' },
+    }
+  : {
+      lessons: 'Урок 1 · 12 мин',
+      library: { title: 'Библиотека уроков', rows: [['Красота изнутри', '9 мин'], ['Волосы и кожа', '14 мин'], ['Женский баланс', '11 мин']] },
+      community: ['С чего лучше начать?', 'С урока 1 — там весь базовый протокол', 'Спасибо, начинаю сегодня!'],
+      delivery: 'Доставка до двери',
+      guides: { meta: '24 страницы', title: 'Гайд по курсу на 12 недель', checks: ['Календарь приёма', 'Хранение и применение'] },
+      progress: { title: 'Самочувствие', week: 'Неделя 6 из 12' },
+      consult: 'Видеозвонок со специалистом',
+      support: { k: 'Ваш специалист', name: 'Личное сопровождение', rows: [['Чек-ин', 'пн, 10:00'], ['Разбор анализов', 'чт'], ['Корректировка протокола', '8 неделя']] },
+      priority: { badge: 'Приоритетный ответ', msg: 'Посмотрела ваши результаты — всё идёт по плану.', time: 'Ответ через 12 мин' },
+    };
+---
+<section class="sec promo" id="programs">
+  {cards && (
+  <div class="sec__head">
+    <div class="sec__titles">
+      <p class="eyebrow" data-reveal><Lu name="layers" size={16} />{c.eyebrow}</p>
+      <h2 class="h2" data-reveal style="--i:1">{c.title}</h2>
+    </div>
+  </div>
+  )}
+
+  {!cards && (
+    <div class="cmp" role="table" aria-label={c.title} data-cmp>
+      {/* pinned while the table scrolls under the site header: only each level's name and price */}
+      <div class="cmp__bar" aria-hidden="true" data-cmp-bar>
+        <span class="cmp__label"></span>
+        {items.map((t) => <span class:list={['cmp__col', { 'is-hot': t.popular }]}><b>{t.name}</b><small>{t.price}</small></span>)}
+      </div>
+      <div class="cmp__row cmp__row--head" role="row" data-cmp-head>
+        <div class="cmp__label cmp__corner" role="columnheader">
+          <p class="eyebrow" data-reveal><Lu name="layers" size={16} />{c.eyebrow}</p>
+          <h2 class="h2 cmp__title" data-reveal style="--i:1">{c.title}</h2>
+        </div>
+        {items.map((t, k) => (
+          <div class:list={['cmp__col', 'cmp__head', { 'is-hot': t.popular }]} role="columnheader" data-reveal style={`--i:${k + 2}`}>
+            <span class:list={['promo__badge', { 'promo__badge--hot': t.popular }]}>{t.badge}</span>
+            <span class="cmp__name">{t.name}</span>
+            <span class="cmp__text">{t.text}</span>
+            <span class="cmp__price">{t.price} <small>{t.period}</small></span>
+          </div>
+        ))}
+      </div>
+      {compare.map((r) => (
+        <div class="cmp__row cmp__row--item" role="row" data-ill={r.key} data-reveal>
+          <span class="cmp__label" role="rowheader">{r.label}</span>
+          {r.in.map((on, k) => (
+            <span class:list={['cmp__col', 'cmp__cell', { 'is-hot': items[k].popular }]} role="cell">
+              {on ? <Lu name="check" size={20} /> : <i class="cmp__dash" aria-hidden="true"></i>}
+              <span class="sr-only">{on ? yes : no}</span>
+            </span>
+          ))}
+        </div>
+      ))}
+      <div class="cmp__row cmp__row--foot" role="row">
+        <span class="cmp__label" role="cell"></span>
+        {items.map((t) => (
+          <div class:list={['cmp__col', 'cmp__foot', { 'is-hot': t.popular }]} role="cell">
+            <a class:list={['btn', t.popular ? 'btn--primary' : 'btn--outline']} href={t.buy.href}>{c.buy} <Icon name="arrow" size={16} /></a>
+            <a class="cmp__more" href={t.more.href}>{c.more}</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {!cards && (
+    /* what's inside a condition: a small picture that follows the pointer while a row is hovered (mouse only) */
+    <div class="cmp__tip" aria-hidden="true" data-cmp-tip>
+      <figure class="ill ill--photo" data-for="lessons">
+        <img src="/img/young/dir-energy.webp" alt="" loading="lazy" />
+        <span class="ill__play"><svg width="16" height="18" viewBox="0 0 14 16"><path d="M1 1.5v13L13 8z" fill="currentColor" /></svg></span>
+        <span class="ill__chip">{ill.lessons}</span>
+      </figure>
+      <figure class="ill" data-for="library">
+        <span class="ill__k">{ill.library.title}</span>
+        {ill.library.rows.map((r, i) => (
+          <span class="ill__item"><img src={['/img/young/dir-beauty.webp', '/img/young/dir-hair.webp', '/img/young/dir-women.webp'][i]} alt="" loading="lazy" /><span>{r[0]}</span><small>{r[1]}</small></span>
+        ))}
+      </figure>
+      <figure class="ill ill--chat" data-for="community">
+        <span class="ill__msg"><img src="/img/young/avatar-irina.webp" alt="" loading="lazy" /><span>{ill.community[0]}</span></span>
+        <span class="ill__msg ill__msg--me"><span>{ill.community[1]}</span><img src="/img/young/avatar-natalia.webp" alt="" loading="lazy" /></span>
+        <span class="ill__msg"><img src="/img/young/avatar-elena.webp" alt="" loading="lazy" /><span>{ill.community[2]}</span></span>
+      </figure>
+      <figure class="ill ill--photo" data-for="delivery">
+        <img src="/img/young/program-standard-wide.webp" alt="" loading="lazy" />
+        <span class="ill__chip"><Lu name="truck" size={14} />{ill.delivery}</span>
+      </figure>
+      <figure class="ill ill--doc" data-for="guides">
+        <span class="ill__row"><span class="ill__tag">PDF</span><small>{ill.guides.meta}</small></span>
+        <span class="ill__h">{ill.guides.title}</span>
+        <span class="ill__lines"><i></i><i></i><i style="width:72%"></i></span>
+        {ill.guides.checks.map((x) => <span class="ill__check"><Lu name="check" size={14} />{x}</span>)}
+      </figure>
+      <figure class="ill" data-for="progress">
+        <span class="ill__row"><span class="ill__k">{ill.progress.title}</span><small>{ill.progress.week}</small></span>
+        <svg class="ill__chart" viewBox="0 0 220 90" preserveAspectRatio="none">
+          <path class="ill__area" d="M0 78 L36 70 L72 72 L108 52 L144 44 L180 30 L220 18 L220 90 L0 90 Z" />
+          <path class="ill__line" d="M0 78 L36 70 L72 72 L108 52 L144 44 L180 30 L220 18" />
+          <circle cx="180" cy="30" r="4" />
+        </svg>
+        <span class="ill__bar"><i style="--p:50%"></i></span>
+      </figure>
+      <figure class="ill ill--photo" data-for="consult">
+        <img src="/img/young/program-vip-wide.webp" alt="" loading="lazy" />
+        <span class="ill__chip"><i class="ill__live"></i>{ill.consult}</span>
+      </figure>
+      <figure class="ill" data-for="support">
+        <span class="ill__who"><img src="/img/young/avatar-elena.webp" alt="" loading="lazy" /><span><small>{ill.support.k}</small>{ill.support.name}</span></span>
+        {ill.support.rows.map((r, i) => (
+          <span class:list={['ill__slot', { 'is-next': i === 0 }]}><Lu name="calendar" size={14} /><span>{r[0]}</span><small>{r[1]}</small></span>
+        ))}
+      </figure>
+      <figure class="ill ill--chat" data-for="priority">
+        <span class="ill__badge"><Lu name="zap" size={14} />{ill.priority.badge}</span>
+        <span class="ill__msg"><img src="/img/young/avatar-elena.webp" alt="" loading="lazy" /><span>{ill.priority.msg}</span></span>
+        <small class="ill__time">{ill.priority.time}</small>
+      </figure>
+    </div>
+  )}
+
+  {cards && (
+  <div class="promo__body" data-promo style={`--n:${items.length}`}>
+    <svg class="promo__shape" aria-hidden="true"><path /></svg>
+    <div class="promo__list" role="tablist" aria-label={c.eyebrow}>
+      {items.map((t, i) => (
+        <button type="button" class="promo__row" role="tab" id={`promo-tab-${t.slug}`} aria-controls={`promo-pane-${t.slug}`} aria-selected={i === start ? 'true' : 'false'} data-i={i}>
+          <span class="promo__row-top"><span class:list={['promo__badge', { 'promo__badge--hot': t.popular }]}>{t.badge}</span><span class="promo__price">{t.price}</span></span>
+          <span class="promo__name">{t.name}</span>
+          <span class="promo__text">{t.text}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="promo__panel">
+      {items.map((t, i) => (
+        <div class="promo__pane" role="tabpanel" id={`promo-pane-${t.slug}`} aria-labelledby={`promo-tab-${t.slug}`} data-state={i === start ? 'on' : 'off'}>
+          <div class={`promo__art promo__art--${t.slug}`} aria-hidden="true">
+            {/* the photo stays still; only its frame (a rounded mask) tilts after the mouse in perspective. Pieces
+                that stand out of the card (the lesson progress, the live products) tilt with the 3D stage. */}
+            {(t.slug === 'economy' || photo(t.slug)) && (
+              <div class="promo__flat">
+                {t.slug === 'economy' ? (
+                  <span class="promo__photo promo__photo--lesson" data-frame><img src="/img/young/dir-energy.webp" alt="" loading="lazy" /><span class="promo__play"><Lu name="play" size={20} /></span><span class="promo__lesson-t">{c.lessons}</span></span>
+                ) : (
+                  <span class={`promo__photo promo__photo--${t.slug}`} data-frame>
+                    <picture>
+                      {wide(t.slug) && <source media="(max-width: 1023px)" srcset={wide(t.slug)!} />}
+                      <img src={photo(t.slug)!} alt="" loading="lazy" />
+                    </picture>
+                  </span>
+                )}
+              </div>
+            )}
+            <div class="promo__stage" data-tilt>
+              {t.slug === 'economy' ? (
+                <span class="promo__float promo__progress">
+                  <span class="promo__progress-k">{lesson.k}</span>
+                  <span class="promo__progress-t">{lesson.t}</span>
+                  <span class="promo__bar"><i style={`--p:${lesson.p}%`}></i></span>
+                </span>
+              ) : !photo(t.slug) && (
+                <>
+                  <span class="promo__float promo__3d promo__3d--pen"><canvas class="prd__3d" data-product={pen}></canvas></span>
+                  <span class="promo__float promo__3d promo__3d--vial"><canvas class="prd__3d" data-product={vial} data-zoom="0.72"></canvas></span>
+                </>
+              )}
+            </div>
+          </div>
+          <div class="promo__info">
+            <p class="promo__pname">{t.name}</p>
+            <ul class="promo__feats">{t.features.map((f) => <li><Lu name="check" size={16} />{f}</li>)}</ul>
+          </div>
+          <div class="promo__foot">
+            <p class="promo__pprice">{t.price} <small>{t.period}</small></p>
+            <div class="promo__ctas">
+              <a class="btn btn--primary" href={t.buy.href}>{c.buy} <Icon name="arrow" size={16} /></a>
+              <a class="btn btn--outline" href={t.more.href}>{c.more}</a>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+  )}
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-promo]');
+  if (root) {
+    const rows = [...root.querySelectorAll<HTMLButtonElement>('.promo__row')];
+    const panes = [...root.querySelectorAll<HTMLElement>('.promo__pane')];
+    const panel = root.querySelector<HTMLElement>('.promo__panel')!;
+    const path = root.querySelector<SVGPathElement>('.promo__shape path')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = Math.max(0, rows.findIndex((r) => r.getAttribute('aria-selected') === 'true'));
+    type Box = { x: number; y: number; w: number; h: number };
+    const box = (el: Element): Box => { const b = root.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; };
+    const radius = (el: Element) => parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+
+    /** The outline of the chosen tab joined to the panel by a bridge with concave fillets. Built with the tab on
+     *  the left of the panel (desktop); on phones the tab sits above it, so the same path is built transposed. */
+    const shape = (t: Box) => {
+      const p = box(panel);
+      const above = t.y + t.h <= p.y + 1;
+      const T = above ? { x: t.y, y: t.x, w: t.h, h: t.w } : t;
+      const P = above ? { x: p.y, y: p.x, w: p.h, h: p.w } : p;
+      const R = radius(panel), rt = Math.min(radius(rows[0]), T.h / 2), F = 12;
+      const a = Math.max(0, T.y - P.y), b = Math.max(0, P.y + P.h - T.y - T.h);
+      const fT = Math.min(F, a / 2), RT = Math.min(R, a - fT), fB = Math.min(F, b / 2), RB = Math.min(R, b - fB);
+      const pt = (u: number, v: number) => (above ? `${v.toFixed(2)} ${u.toFixed(2)}` : `${u.toFixed(2)} ${v.toFixed(2)}`);
+      const arc = (r: number, sweep: 0 | 1, u: number, v: number) => `A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 ${above ? 1 - sweep : sweep} ${pt(u, v)}`;
+      return [
+        `M ${pt(T.x, T.y + rt)}`, arc(rt, 1, T.x + rt, T.y),
+        `L ${pt(P.x - fT, T.y)}`, arc(fT, 0, P.x, T.y - fT),
+        `L ${pt(P.x, P.y + RT)}`, arc(RT, 1, P.x + RT, P.y),
+        `L ${pt(P.x + P.w - R, P.y)}`, arc(R, 1, P.x + P.w, P.y + R),
+        `L ${pt(P.x + P.w, P.y + P.h - R)}`, arc(R, 1, P.x + P.w - R, P.y + P.h),
+        `L ${pt(P.x + RB, P.y + P.h)}`, arc(RB, 1, P.x, P.y + P.h - RB),
+        `L ${pt(P.x, T.y + T.h + fB)}`, arc(fB, 0, P.x - fB, T.y + T.h),
+        `L ${pt(T.x + rt, T.y + T.h)}`, arc(rt, 1, T.x, T.y + T.h - rt), 'Z',
+      ].join(' ');
+    };
+    let shown: Box | null = null, raf = 0;
+    const go = (to: Box, animate: boolean) => {
+      cancelAnimationFrame(raf);
+      if (!animate || !shown || reduce) { shown = to; path.setAttribute('d', shape(to)); return; }
+      const from = shown, t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - k, 4);
+        shown = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
+        path.setAttribute('d', shape(shown));
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const place = () => go(box(rows[cur]), false);
+    const pick = (i: number) => {
+      if (i === cur) return;
+      const dir = i > cur ? 1 : -1;
+      panes[cur].dataset.state = dir > 0 ? 'out-left' : 'out-right';
+      panes[i].dataset.state = dir > 0 ? 'in-right' : 'in-left';
+      panes[i].getBoundingClientRect(); // commit the start position
+      panes[i].dataset.state = 'on';
+      const prev = panes[cur];
+      setTimeout(() => { if (prev.dataset.state !== 'on') prev.dataset.state = 'off'; }, 650);
+      rows.forEach((r, k) => r.setAttribute('aria-selected', String(k === i)));
+      cur = i;
+      go(box(rows[i]), true);
+    };
+    rows.forEach((r, i) => {
+      r.addEventListener('click', () => pick(i));
+      r.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); rows[(i + 1) % rows.length].focus(); pick((i + 1) % rows.length); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); rows[(i + rows.length - 1) % rows.length].focus(); pick((i + rows.length - 1) % rows.length); }
+      });
+    });
+    new ResizeObserver(place).observe(root);
+    place();
+    // mouse parallax: every illustration's stage turns toward the pointer (relative to its own centre, reach =
+    // half the viewport), eased; pointer devices only
+    const stages = [...root.querySelectorAll<HTMLElement>('[data-tilt]')];
+    const frames = [...root.querySelectorAll<HTMLElement>('[data-frame]')];
+    if (matchMedia('(pointer: fine)').matches && !reduce) {
+      const st = { x: 0, y: 0, tx: 0, ty: 0 };
+      const R = 24, OVER = 0.06, D = 1000, d2r = Math.PI / 180;
+      /** The frame's mask: its card turned like the stage (rotateY(x·9°) rotateX(−y·7°) about the stage's centre,
+       *  1000px perspective from the art's centre), projected and drawn as a rounded quad over the still photo. */
+      const clip = (f: HTMLElement) => {
+        const img = f.querySelector('img');
+        const art = f.closest<HTMLElement>('.promo__art');
+        const flat = f.parentElement;
+        if (!img || !art || !flat) return;
+        const A = art.getBoundingClientRect(), F = f.getBoundingClientRect(), L = flat.getBoundingClientRect();
+        if (!F.width || !F.height) return;
+        const ox = L.left + L.width / 2 - A.left, oy = L.top + L.height / 2 - A.top;
+        const cx = A.width / 2, cy = A.height / 2;
+        const a = st.x * 9 * d2r, b = -st.y * 7 * d2r;
+        const fx = F.left - A.left, fy = F.top - A.top;
+        const pts = [[fx, fy], [fx + F.width, fy], [fx + F.width, fy + F.height], [fx, fy + F.height]].map(([X, Y]) => {
+          const x = X - ox, y = Y - oy;
+          const y1 = y * Math.cos(b), z1 = y * Math.sin(b);
+          const x2 = x * Math.cos(a) + z1 * Math.sin(a), z2 = -x * Math.sin(a) + z1 * Math.cos(a);
+          const k = D / (D - z2);
+          // into the photo's own box (it is OVER larger than the frame on every side, so the turned mask never runs off it)
+          return [cx + (ox + x2 - cx) * k - fx + F.width * OVER, cy + (oy + y1 - cy) * k - fy + F.height * OVER];
+        });
+        const at = (p: number[], q: number[], r: number) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, t = Math.min(0.5, r / l); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
+        const f2 = (p: number[]) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+        const d = pts.map((q, i) => {
+          const a1 = at(q, pts[(i + 3) % 4], R), b1 = at(q, pts[(i + 1) % 4], R);
+          return `${i ? 'L' : 'M'} ${f2(a1)} Q ${f2(q)} ${f2(b1)}`;
+        }).join(' ') + ' Z';
+        img.style.clipPath = `path('${d}')`;
+      };
+      root.classList.add('is-tilt');
+      const clipAll = () => frames.forEach(clip);
+      let traf = 0;
+      const tick = () => {
+        st.x += (st.tx - st.x) * 0.08; st.y += (st.ty - st.y) * 0.08;
+        stages.forEach((s) => { s.style.setProperty('--tx', st.x.toFixed(3)); s.style.setProperty('--ty', st.y.toFixed(3)); });
+        clipAll();
+        traf = Math.abs(st.tx - st.x) + Math.abs(st.ty - st.y) > 0.002 ? requestAnimationFrame(tick) : 0;
+      };
+      new ResizeObserver(clipAll).observe(root);
+      clipAll();
+      addEventListener('pointermove', (e) => {
+        const art = panes[cur].querySelector<HTMLElement>('.promo__art');
+        if (!art) return;
+        const r = art.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        st.tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2)));
+        st.ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (innerHeight / 2)));
+        if (!traf) traf = requestAnimationFrame(tick);
+      }, { passive: true });
+    }
+    // entrances (illustration from the right, features rising) wait until the block is on screen
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { root.classList.add('is-seen'); seen.disconnect(); } }, { threshold: 0.25 });
+    seen.observe(root);
+  }
+</script>
+
+<script>
+  import { liveProductsNear } from '../../../scripts/live3d';
+  liveProductsNear(document.querySelector('[data-promo]'));
+</script>
+
+<script>
+  // Lines look · comparison table: (1) the pinned names + prices show while the headers are scrolled away and the
+  // buttons row isn't up yet; (2) hovering a condition shows its picture next to the pointer, trailing it eased.
+  const cmp = document.querySelector<HTMLElement>('[data-cmp]');
+  if (cmp) {
+    const bar = cmp.querySelector<HTMLElement>('[data-cmp-bar]')!;
+    const head = cmp.querySelector<HTMLElement>('[data-cmp-head]')!;
+    const foot = cmp.querySelector<HTMLElement>('.cmp__row--foot')!;
+    let queued = false;
+    const sync = () => {
+      queued = false;
+      const b = bar.getBoundingClientRect();
+      const on = head.getBoundingClientRect().bottom < b.bottom && foot.getBoundingClientRect().top > b.bottom;
+      bar.classList.toggle('is-on', on);
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(sync); } }, { passive: true });
+    addEventListener('resize', sync);
+    sync();
+
+    const tip = document.querySelector<HTMLElement>('[data-cmp-tip]');
+    if (tip && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const figs = new Map([...tip.querySelectorAll<HTMLElement>('[data-for]')].map((f) => [f.dataset.for!, f]));
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const pos = { x: 0, y: 0, tx: 0, ty: 0 };
+      let raf = 0, shown = '';
+      const place = (e: PointerEvent) => {
+        const w = tip.offsetWidth, h = tip.offsetHeight, gap = 20;
+        // below and to the right of the pointer; flipped to the other side only when it would leave the screen
+        pos.tx = e.clientX + gap + w > innerWidth - 12 ? e.clientX - gap - w : e.clientX + gap;
+        pos.ty = e.clientY + gap + h > innerHeight - 12 ? e.clientY - gap - h : e.clientY + gap;
+      };
+      const tick = () => {
+        const k = reduce ? 1 : 0.18;
+        pos.x += (pos.tx - pos.x) * k; pos.y += (pos.ty - pos.y) * k;
+        tip.style.translate = `${pos.x.toFixed(1)}px ${pos.y.toFixed(1)}px`;
+        raf = Math.abs(pos.tx - pos.x) + Math.abs(pos.ty - pos.y) > 0.3 ? requestAnimationFrame(tick) : 0;
+      };
+      const show = (row: HTMLElement, e: { clientX: number; clientY: number }) => {
+        const key = row.dataset.ill!;
+        if (key !== shown) { figs.get(shown)?.classList.remove('is-on'); figs.get(key)?.classList.add('is-on'); shown = key; }
+        const wasOn = tip.classList.contains('is-on');
+        place(e as PointerEvent);
+        if (!wasOn) { pos.x = pos.tx; pos.y = pos.ty; tip.style.translate = `${pos.x}px ${pos.y}px`; }
+        tip.classList.add('is-on');
+      };
+      cmp.querySelectorAll<HTMLElement>('[data-ill]').forEach((row) => {
+        row.addEventListener('pointerenter', (e) => show(row, e));
+        row.addEventListener('pointermove', (e) => { place(e); if (!raf) raf = requestAnimationFrame(tick); });
+      });
+      cmp.addEventListener('pointerleave', () => tip.classList.remove('is-on'));
+      cmp.querySelectorAll<HTMLElement>('.cmp__row:not([data-ill])').forEach((r) => r.addEventListener('pointerenter', () => tip.classList.remove('is-on')));
+      // scrolling moves the rows under a still pointer without any pointer events: look again at what is under it,
+      // switch to that row's picture, or hide the card once the pointer is off the rows
+      const last = { x: -1, y: -1 };
+      addEventListener('pointermove', (e) => { last.x = e.clientX; last.y = e.clientY; }, { passive: true });
+      let checking = false;
+      addEventListener('scroll', () => {
+        if (checking || !tip.classList.contains('is-on')) return;
+        checking = true;
+        requestAnimationFrame(() => {
+          checking = false;
+          const row = document.elementFromPoint(last.x, last.y)?.closest<HTMLElement>('.cmp [data-ill]');
+          if (row) show(row, { clientX: last.x, clientY: last.y }); else tip.classList.remove('is-on');
+        });
+      }, { passive: true });
+    }
+  }
+</script>
+
+<style>
+  /* ── lines look: comparison table. The section title is its top-left cell; rows are split by hairlines; the
+     popular level is a soft grey column band. Desktop/tablet: conditions on the left, a column per level.
+     Phones: the title on top, each condition spans the row above its three marks. */
+  .cmp { --cols: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr)); --bar-h: 64px; --bar-pad: calc(var(--header-height) + 20px); position: relative; padding-inline: var(--gutter); }
+  .cmp__row, .cmp__bar { display: grid; grid-template-columns: var(--cols); }
+  .cmp__row + .cmp__row .cmp__label, .cmp__row + .cmp__row .cmp__col { border-top: 1px solid var(--line-main); }
+  .cmp__row--foot .cmp__label, .cmp__row--foot .cmp__col { border-top: 0 !important; }
+  .cmp__label { display: flex; align-items: center; padding: 16px 16px 16px 0; font-size: 18px; line-height: 24px; }
+  .cmp__corner { display: grid; align-content: start; justify-items: start; gap: 20px; padding: 0 24px 28px 0; }
+  .cmp__title { max-width: 9ch; }
+  .cmp__col { padding: 16px 24px; }
+  .cmp__col.is-hot { background: var(--palette-tile); }
+  .cmp__head.is-hot { border-radius: var(--radius-card-l) var(--radius-card-l) 0 0; }
+  .cmp__foot.is-hot { border-radius: 0 0 var(--radius-card-l) var(--radius-card-l); }
+  /* the price sits at the bottom of each header, so the three prices line up however long the descriptions run */
+  .cmp__head { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 28px; padding-bottom: 28px; }
+  .cmp__head .cmp__price { margin-top: auto; padding-top: 8px; }
+  .cmp__name { font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: 32px; line-height: 1.05; letter-spacing: -0.02em; margin-top: 4px; }
+  .cmp__text { color: var(--text-secondary); font-size: 16px; line-height: 22px; }
+  .cmp__price { margin-top: 8px; font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+  .cmp__price small { font-family: var(--font-body); font-size: 15px; color: var(--text-secondary); letter-spacing: 0; }
+  .cmp__cell { display: flex; align-items: center; color: var(--palette-sky-600); }
+  .cmp__cell :global(svg) { stroke-width: 2; }
+  .cmp__dash { display: block; width: 14px; height: 1.5px; margin-left: 3px; border-radius: 1px; background: var(--text-tertiary); opacity: .35; }
+  .cmp__foot { display: grid; justify-items: start; gap: 12px; padding-top: 24px; padding-bottom: 28px; }
+  .cmp__more { color: var(--text-secondary); font-size: 16px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-main); transition: color .3s ease; }
+  .cmp__more:hover { color: var(--text-main); }
+  /* row hover: a soft plate behind the whole row (reaching a little past the label's edge); the popular cell darkens */
+  .cmp__row--item { position: relative; isolation: isolate; }
+  .cmp__row--item::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 -16px; border-radius: 12px; background: var(--palette-tile); opacity: 0; transition: opacity .25s ease; }
+  .cmp__row--item .cmp__col.is-hot { transition: background-color .25s ease; }
+  @media (hover: hover) {
+    .cmp__row--item:hover::before { opacity: 1; }
+    .cmp__row--item:hover .cmp__col.is-hot { background: var(--palette-mist); }
+    .cmp__row--item:hover + .cmp__row .cmp__label, .cmp__row--item:hover + .cmp__row .cmp__col,
+    .cmp__row--item:hover .cmp__label, .cmp__row--item:hover .cmp__col { border-top-color: transparent; }
+  }
+  /* pinned names + prices: a white strip from the top of the screen (the floating site header sits over its upper
+     part), overlaying the table with no space of its own; shows once the headers have scrolled away and hides again
+     when the buttons row comes up */
+  .cmp__bar { position: sticky; z-index: 3; top: 0; height: calc(var(--bar-pad) + var(--bar-h)); padding-top: var(--bar-pad); margin-bottom: calc(-1 * (var(--bar-pad) + var(--bar-h))); background: rgb(255 255 255 / .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line-main); opacity: 0; translate: 0 -8px; pointer-events: none; transition: opacity .3s ease, translate .3s var(--ease-out); }
+  .cmp__bar.is-on { opacity: 1; translate: 0 0; }
+  .cmp__bar .cmp__col { display: flex; align-items: baseline; gap: 10px; padding-block: 0; align-self: stretch; align-items: center; }
+  .cmp__bar b { font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: 22px; letter-spacing: -0.02em; }
+  .cmp__bar small { color: var(--text-secondary); font-size: 15px; white-space: nowrap; }
+  .cmp__bar .cmp__label { padding: 0; }
+  @media (max-width: 767px) {
+    .cmp { --cols: repeat(3, minmax(0, 1fr)); --bar-h: 56px; }
+    .cmp__row--foot .cmp__label, .cmp__bar .cmp__label { display: none; }
+    .cmp__corner { grid-column: 1 / -1; padding: 0 0 24px; gap: 16px; }
+    .cmp__title { max-width: none; }
+    .cmp__label { grid-column: 1 / -1; padding: 14px 0 4px; font-size: 15px; line-height: 20px; color: var(--text-secondary); }
+    .cmp__row + .cmp__row .cmp__col { border-top: 0; }
+    .cmp__col { padding: 6px 10px 14px; }
+    .cmp__col.is-hot { background: none; }
+    .cmp__cell { justify-content: center; }
+    .cmp__dash { margin-left: 0; }
+    .cmp__head { align-items: center; text-align: center; gap: 4px; padding: 12px 4px 16px; }
+    .cmp__head.is-hot { background: var(--palette-tile); border-radius: var(--radius-card); }
+    .cmp__head .promo__badge { font-size: 12px; line-height: 16px; white-space: nowrap; }
+    .cmp__head .promo__badge--hot { padding: 2px 8px; }
+    .cmp__name { font-size: 22px; }
+    .cmp__text { display: none; }
+    .cmp__price { font-size: 16px; margin-top: 2px; }
+    .cmp__price small { display: block; font-size: 12px; }
+    .cmp__foot { justify-items: center; padding: 16px 0 0; gap: 10px; }
+    .cmp__foot .btn { padding-inline: 12px; font-size: 14px; }
+    .cmp__foot .btn :global(svg) { display: none; }
+    .cmp__more { font-size: 14px; }
+    .cmp__bar { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+    .cmp__bar .cmp__col { flex-direction: column; justify-content: center; align-items: center; gap: 0; padding: 0 4px; }
+    .cmp__bar .cmp__col.is-hot { background: none; }
+    .cmp__bar b { font-size: 17px; line-height: 20px; }
+    .cmp__bar small { font-size: 12px; line-height: 16px; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .cmp__col { padding-inline: 16px; }
+    .cmp__name { font-size: 26px; }
+    .cmp__label { font-size: 16px; line-height: 22px; }
+    .cmp__bar b { font-size: 18px; }
+    .cmp__bar .cmp__col { flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; }
+  }
+
+  /* hover pictures: a 280px card that trails the pointer (position set by the script), one figure shown at a time */
+  .cmp__tip { position: fixed; z-index: 40; left: 0; top: 0; transform-origin: 0 0; width: 280px; pointer-events: none; opacity: 0; scale: .92; transition: opacity .25s ease, scale .35s var(--ease-out); }
+  .cmp__tip.is-on { opacity: 1; scale: 1; }
+  .ill { display: none; margin: 0; position: relative; padding: 16px; border-radius: 20px; background: var(--bg-main); border: 1px solid var(--line-main); box-shadow: 0 24px 48px rgb(40 24 20 / .14); font-size: 14px; line-height: 18px; overflow: hidden; }
+  .ill.is-on { display: grid; gap: 10px; }
+  .ill small { color: var(--text-secondary); font-size: 12px; line-height: 16px; }
+  .ill--photo { padding: 0; aspect-ratio: 16 / 11; border: 0; }
+  .ill--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ill__chip { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgb(255 255 255 / .85); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 13px; color: var(--text-main); }
+  .ill__play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 52px; height: 52px; padding-left: 3px; border-radius: 50%; background: rgb(255 255 255 / .85); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--palette-burgundy); }
+  .ill__live { width: 8px; height: 8px; border-radius: 50%; background: #3fae6a; box-shadow: 0 0 0 3px rgb(63 174 106 / .2); }
+  .ill__k { font-weight: 500; }
+  .ill__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ill__item { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; }
+  .ill__item img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+  .ill--chat { gap: 8px; background: var(--palette-tile); border-color: transparent; }
+  .ill__msg { display: flex; align-items: flex-end; gap: 8px; }
+  .ill__msg img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: none; }
+  .ill__msg > span { padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: var(--bg-main); }
+  .ill__msg--me { justify-content: flex-end; }
+  .ill__msg--me > span { border-radius: 14px 14px 4px 14px; background: var(--palette-sky-300); }
+  .ill--doc { background: var(--palette-cream); border-color: transparent; }
+  .ill__tag { padding: 2px 8px; border-radius: 6px; background: var(--palette-burgundy); color: var(--palette-cream); font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+  .ill__h { font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: 20px; line-height: 1.1; letter-spacing: -0.02em; }
+  .ill__lines { display: grid; gap: 6px; }
+  .ill__lines i { display: block; height: 6px; border-radius: 3px; background: rgb(88 41 51 / .12); }
+  .ill__check { display: flex; align-items: center; gap: 8px; color: var(--text-main); }
+  .ill__check :global(.lu) { color: var(--palette-sky-600); }
+  .ill__chart { width: 100%; height: 90px; display: block; }
+  .ill__chart .ill__line { fill: none; stroke: var(--palette-sky-600); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .ill__chart .ill__area { fill: var(--palette-sky-300); }
+  .ill__chart circle { fill: var(--palette-burgundy); }
+  .ill__bar { height: 6px; border-radius: 3px; background: var(--palette-tile); overflow: hidden; }
+  .ill__bar i { display: block; width: var(--p); height: 100%; border-radius: inherit; background: var(--palette-burgundy); }
+  .ill__who { display: flex; align-items: center; gap: 10px; padding-bottom: 4px; }
+  .ill__who img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+  .ill__who > span { display: grid; font-weight: 500; }
+  .ill__who small { font-weight: 400; }
+  .ill__slot { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--palette-tile); }
+  .ill__slot :global(.lu) { color: var(--text-secondary); }
+  .ill__slot.is-next { background: var(--palette-sky-300); }
+  .ill__slot.is-next :global(.lu) { color: var(--palette-sky-800); }
+  .ill__badge { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--palette-burgundy); color: var(--palette-cream); font-size: 12px; }
+  .ill__time { justify-self: end; }
+
+  /* one rhythm: the tabs are 8px apart, and 8px from the panel */
+  .promo__body { position: relative; display: grid; gap: 8px; padding-inline: var(--gutter); }
+  /* the chosen tab + the panel: one white shape with a hairline outline (drawn by the script) */
+  .promo__shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; filter: drop-shadow(0 24px 40px rgb(40 24 20 / .06)); }
+  .promo__shape path { fill: var(--bg-main); stroke: var(--line-main); stroke-width: 1; }
+  .promo__list { position: relative; z-index: 1; display: grid; gap: 8px; align-content: start; }
+  .promo__row { position: relative; display: grid; gap: 6px; padding: 20px 22px; border-radius: var(--radius-card-l); text-align: left; color: var(--text-secondary); background: var(--palette-tile); transition: color .4s ease, background-color .45s var(--ease-out); }
+  .promo__row:hover { color: var(--text-main); }
+  .promo__row[aria-selected='true'] { color: var(--text-main); background: transparent; }
+  .promo__row:focus-visible { outline: 2px solid var(--palette-burgundy); outline-offset: 2px; }
+  .promo__row-top { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+  .promo__badge { color: var(--palette-burgundy); }
+  .promo__badge--hot { padding: 3px 10px; border-radius: 999px; background: var(--palette-burgundy); color: var(--palette-cream); }
+  .promo__row-top { align-items: center; }
+  .promo__name { font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: 28px; line-height: 1.05; letter-spacing: -0.02em; color: var(--text-main); }
+  .promo__text { max-width: 36ch; }
+
+  .promo__panel { position: relative; z-index: 1; display: grid; border-radius: var(--radius-panel); overflow: hidden; min-height: 520px; }
+  .promo__pane { grid-area: 1 / 1; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; padding: 24px; transition: opacity .55s var(--ease-out), translate .65s cubic-bezier(.22, 1, .36, 1); }
+  .promo__pane[data-state='off'] { visibility: hidden; opacity: 0; }
+  .promo__pane[data-state='in-right'] { opacity: 0; translate: 48px 0; transition: none; }
+  .promo__pane[data-state='in-left'] { opacity: 0; translate: -48px 0; transition: none; }
+  .promo__pane[data-state='out-left'] { opacity: 0; translate: -32px 0; }
+  .promo__pane[data-state='out-right'] { opacity: 0; translate: 32px 0; }
+  .promo__art { position: relative; height: 260px; }
+  /* the pen and the vial stand on one floor line, side by side, at believable relative sizes: same box
+     height and bottom (the live frame puts each product's foot 8 % above it), the vial drawn at 0.72 zoom */
+  /* pseudo-3D: the stage turns a few degrees after the mouse (--tx / --ty, eased by the script); the photo card
+     lies flat in it and the floating pieces stand --z in front, so they slide further — the card's depth */
+  .promo__art { perspective: 1000px; }
+  .promo__flat { position: absolute; inset: 0; }
+  .promo__stage { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none;
+    transform: rotateY(calc(var(--tx, 0) * 9deg)) rotateX(calc(var(--ty, 0) * -7deg)); }
+  .promo__photo { position: absolute; inset: 0; border-radius: var(--radius-card-l); overflow: hidden; background: var(--palette-tile); }
+  .promo__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+  .promo__photo--lesson { inset: 0 10% 16% 0; }
+  .promo__photo picture { display: contents; }
+  .promo__photo--standard img { object-position: 50% 50%; }
+  .promo__photo--vip img { object-position: 40% 50%; }   /* keeps her face and the laptop's edge in the narrow desktop column */
+  /* pointer devices: the photo is a still layer a little larger than its frame, cut by the tilting mask (the script
+     sets its clip-path); the shadow follows the mask */
+  .is-tilt .promo__photo { overflow: visible; border-radius: 0; background: none; box-shadow: none !important; filter: drop-shadow(0 34px 40px rgb(40 24 20 / .22)); }
+  .is-tilt .promo__photo img { position: absolute; inset: -6%; width: 112%; height: 112%; max-width: none; }
+  .promo__float { position: absolute; transform: translateZ(var(--z, 70px)); }
+  .promo__progress { --z: 90px; right: 0; bottom: 4%; width: min(74%, 300px); display: grid; gap: 6px; padding: 14px 16px 16px; border-radius: 16px; background: var(--bg-main);
+    box-shadow: 0 0 0 1px rgb(18 17 18 / .04), 0 30px 50px -24px rgb(40 24 20 / .35); }
+  .promo__progress-k { font-size: 13px; line-height: 16px; color: var(--palette-burgundy); }
+  .promo__progress-t { font-size: 16px; line-height: 20px; letter-spacing: -0.01em; }
+  .promo__bar { position: relative; height: 6px; margin-top: 6px; border-radius: 999px; background: var(--palette-tile); overflow: hidden; }
+  .promo__bar i { position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: inherit; background: var(--palette-burgundy); }
+  .promo__3d { display: block; bottom: 2%; height: 94%; }
+  .promo__3d--pen { --z: 50px; left: 6%; width: 40%; }
+  .promo__3d--vial { --z: 90px; left: 36%; width: 58%; }
+
+  .promo__play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--palette-burgundy); }
+  .promo__lesson-t { position: absolute; left: 14px; top: 14px; padding: 6px 12px; border-radius: 999px; background: var(--bg-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 15px; }
+  /* content from the top, the buttons pinned to the bottom: every level keeps them in the same place */
+  .promo__info { display: flex; flex-direction: column; gap: 16px; }
+  /* at the bottom, under a hairline: the price, and the buttons below it — the same place on every level */
+  .promo__foot { margin-top: 16px; display: grid; justify-items: start; gap: 16px; padding-top: 20px; border-top: 1px solid var(--line-main); }
+  .promo__pname { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: 40px; line-height: 1; letter-spacing: -0.02em; }
+  .promo__pprice { font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: 28px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+  .promo__pprice small { font-family: var(--font-body); font-size: 15px; color: var(--text-secondary); letter-spacing: 0; }
+  .promo__feats { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .promo__feats { gap: 12px; }
+  .promo__feats li { display: flex; gap: 10px; align-items: flex-start; }
+  .promo__feats :global(.lu) { color: var(--palette-burgundy); margin-top: 3px; }
+  /* the entrances play once the section is on screen (.is-seen), then on every switch of level */
+  .is-seen .promo__pane[data-state='on'] .promo__feats li { animation: promo-rise .7s var(--ease-out) both; }
+  .is-seen .promo__pane[data-state='on'] .promo__feats li:nth-child(2) { animation-delay: .06s; }
+  .is-seen .promo__pane[data-state='on'] .promo__feats li:nth-child(3) { animation-delay: .12s; }
+  .is-seen .promo__pane[data-state='on'] .promo__feats li:nth-child(4) { animation-delay: .18s; }
+  .is-seen .promo__pane[data-state='on'] .promo__feats li:nth-child(5) { animation-delay: .24s; }
+  @keyframes promo-rise { from { opacity: 0; translate: 0 10px; } }
+  /* the illustration slides in from the right, the rightmost piece first */
+  .promo__body:not(.is-seen) .promo__art > * { opacity: 0; }
+  .is-seen .promo__pane[data-state='on'] .promo__art > * { animation: promo-from-right .9s cubic-bezier(.22, 1, .36, 1) both; }
+  .is-seen .promo__pane[data-state='on'] .promo__float { animation: promo-from-right 1s cubic-bezier(.22, 1, .36, 1) .14s both; }
+  .is-seen .promo__pane[data-state='on'] .promo__3d--pen { animation-name: promo-from-below; animation-delay: .24s; }   /* the pen rises in from below */
+  .is-seen .promo__pane[data-state='on'] .promo__bar i { animation: promo-bar 1.2s var(--ease-out) .5s both; }
+  @keyframes promo-from-right { from { opacity: 0; translate: 64px 0; } }
+  @keyframes promo-from-below { from { opacity: 0; translate: 0 90px; } }
+  @keyframes promo-bar { from { width: 0; } }
+  .promo__ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  @media (max-width: 1023px) {
+    .promo__list { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
+    .promo__row { padding: 14px 12px; }
+    .promo__row-top, .promo__text { display: none; }
+    .promo__name { font-size: 20px; text-align: center; }
+  }
+  @media (min-width: 1024px) {
+    .promo__body { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: stretch; }
+    /* details on the left, the illustration on the right */
+    .promo__pane { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); grid-template-rows: 1fr auto; gap: 0 32px; padding: 36px; align-items: stretch; }
+    .promo__art { grid-area: 1 / 2 / 3 / 3; }
+    .promo__info { grid-area: 1 / 1; }
+    .promo__foot { grid-area: 2 / 1; }
+    .promo__art { height: 100%; min-height: 420px; }
+    /* the illustration is bigger than its column and breaks out of the white panel (top, right, bottom); the panel
+       stops clipping, and the photo cards get a soft drop shadow to read as lifted off the page */
+    .promo__panel { overflow: visible; }
+    .promo__stage, .promo__flat { inset: -84px -64px -84px -12px; }
+    /* the photos of «Стандарт» and VIP a little smaller than the lesson card */
+    .promo__art--standard .promo__flat, .promo__art--vip .promo__flat { inset: -56px -40px -56px 8px; }
+    .promo__photo { box-shadow: 0 50px 90px -40px rgb(40 24 20 / .38); }
+  }
+  @media (prefers-reduced-motion: reduce) { .promo__pane, .promo__row { transition: none !important; } .promo__feats li, .promo__art > *, .promo__float, .promo__bar i { animation: none !important; opacity: 1 !important; } .promo__stage { transform: none; } }
+</style>
