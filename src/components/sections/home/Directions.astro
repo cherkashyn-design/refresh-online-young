@@ -10,6 +10,8 @@ import Lu from '../../site/Lu.astro';
 import { useContent } from '../../../data/i18n';
 const { directionsSection: s } = useContent(Astro.currentLocale).home;
 const dirIcons: Record<string, string> = { 'weight-loss': 'scale', beauty: 'sparkles', hair: 'feather', women: 'flower-2', hormones: 'activity', energy: 'zap' };
+import { renderOn } from '../../../data/renders';
+const dirImg = (slug: string, image: string) => renderOn(Astro.url, `dir-${slug}`) ?? image;
 ---
 <section class="sec dirs" id={s.id} data-rail>
   <div class="sec__head">
@@ -29,7 +31,7 @@ const dirIcons: Record<string, string> = { 'weight-loss': 'scale', beauty: 'spar
     {s.items.map((d) => (
       <li data-reveal>
         <a class="dir" href={d.href} data-water-area data-tint-card>
-          <div class="water dir__media" data-water><img src={d.image} alt="" loading="lazy" style={`object-position:${d.focus}`} /></div>
+          <div class="water dir__media" data-water><img src={dirImg(d.slug, d.image)} alt="" loading="lazy" style={`object-position:${dirImg(d.slug, d.image) === d.image ? d.focus : '50% 50%'}`} /></div>
           <span class="dir__ic"><Lu name={dirIcons[d.slug] ?? 'sparkles'} size={22} /></span>
           <span class="dir__veil" aria-hidden="true"></span>
           <span class="dir__body">
@@ -83,10 +85,10 @@ const dirIcons: Record<string, string> = { 'weight-loss': 'scale', beauty: 'spar
   .dir__ic { position: absolute; top: 12px; left: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; /* = card 20 − inset 12 */ background: var(--palette-sky); color: var(--palette-burgundy); /* same as the primary buttons */ pointer-events: none; transition: transform .5s var(--ease-out); }
   .dir:hover .dir__ic { transform: rotate(-8deg) scale(1.06); }
   .dir__body { position: absolute; inset: auto 0 0 0; display: grid; gap: 6px; padding: 20px; pointer-events: none; }
-  .dir__title { font-size: 24px; line-height: 28px; letter-spacing: -0.03em; }
-  .dir__text { font-size: 16px; line-height: 22px; color: var(--text-reverse-secondary); max-width: 30ch; }
+  .dir__title { font-size: calc(24px * var(--type-title-scale, 1)); line-height: calc(28px * var(--type-title-scale, 1)); letter-spacing: -0.03em; }
+  .dir__text { font-size: calc(16px * var(--type-body-scale, 1)); line-height: calc(22px * var(--type-body-scale, 1)); color: var(--text-reverse-secondary); max-width: 30ch; }
   .dir__more-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease-out); }
-  .dir__more { overflow: hidden; display: inline-flex; align-items: center; gap: 6px; font-size: 16px; opacity: 0; transition: opacity .4s ease; }
+  .dir__more { overflow: hidden; display: inline-flex; align-items: center; gap: 6px; font-size: calc(16px * var(--type-body-scale, 1)); opacity: 0; transition: opacity .4s ease; }
   .dir:hover .dir__more-wrap, .dir:focus-visible .dir__more-wrap { grid-template-rows: 1fr; }
   .dir:hover .dir__more, .dir:focus-visible .dir__more { opacity: 1; padding-top: 8px; }
   :global(.flip) { transform: scaleX(-1); }

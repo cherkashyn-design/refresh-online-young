@@ -34,13 +34,13 @@ const { reviews: s } = useContent(Astro.currentLocale).home;
   .rev--0 { background: var(--palette-cream); }
   .rev--1 { background: var(--palette-sky-300); }
   .rev--2 { background: var(--palette-tile); }
-  .rev__tag { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.7); font-size: 16px; line-height: 20px; }
-  .rev__q { flex: 1; font-size: 22px; line-height: 30px; letter-spacing: -0.02em; }
+  .rev__tag { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.7); font-size: calc(16px * var(--type-body-scale, 1)); line-height: calc(20px * var(--type-body-scale, 1)); }
+  .rev__q { flex: 1; font-size: calc(22px * var(--type-title-scale, 1)); line-height: calc(30px * var(--type-title-scale, 1)); letter-spacing: -0.02em; }
   .rev__who { display: flex; align-items: center; gap: 12px; }
   .rev__who strong { display: block; font-weight: 500; }
-  .rev__plan { display: block; color: var(--text-secondary); font-size: 16px; }
+  .rev__plan { display: block; color: var(--text-secondary); font-size: calc(16px * var(--type-body-scale, 1)); }
   .rev__avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--bg-main); }
-  @media (max-width: 767px) { .rev { min-height: 340px; padding: 24px; } .rev__q { font-size: 20px; line-height: 28px; } }
+  @media (max-width: 767px) { .rev { min-height: 340px; padding: 24px; } .rev__q { font-size: calc(20px * var(--type-title-scale, 1)); line-height: calc(28px * var(--type-title-scale, 1)); } }
   @media (min-width: 768px) and (max-width: 1023px) { .revs__row { grid-auto-columns: calc((100% - 2 * var(--gutter) - 12px) / 2); } }
   @media (min-width: 1024px) { .revs__row { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; gap: 12px; } }
 </style>

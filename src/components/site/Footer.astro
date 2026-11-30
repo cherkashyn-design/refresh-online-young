@@ -13,6 +13,7 @@ import Lu from './Lu.astro';
 import { useContent } from '../../data/i18n';
 import { isCards, lookHref } from '../../data/look';
 import { catalogue, product3d } from '../../data/products';
+import { renderOn } from '../../data/renders';
 import wordmark from '../../assets/icons/logo-long.svg?raw';
 const c = useContent(Astro.currentLocale);
 // the giant wordmark is an <img> (the logo in --palette-mist, drawn large so it stays sharp at 2x) so the cursor
@@ -42,9 +43,10 @@ const fan = [
         <a class="btn ftr__btn-ghost" href={cta.secondary.href}>{cta.secondary.label}</a>
       </div>
     </div>
+    {renderOn(Astro.url, 'cta-fan') ? <div class="ftr__fan ftr__fan--render" aria-hidden="true"><img src={renderOn(Astro.url, 'cta-fan')!} alt="" loading="lazy" /></div> :
     <div class="ftr__fan" aria-hidden="true" data-ftr-3d>
       {fan.map(({ p, a }, n) => <span class="ftr__3d" style={`--a:${a}deg;--n:${n}`}><img src={p.image} alt="" loading="lazy" /><canvas class="prd__3d" data-product={JSON.stringify(product3d(p))} data-follow="turn"></canvas></span>)}
-    </div>
+    </div>}
   </div>
 
   <div class="ftr__grid">
@@ -147,6 +149,9 @@ const fan = [
   /* cards look: no hairlines on the footer's top, sides and above the bottom bar */
   :global([data-look='cards']) .ftr::before, :global([data-look='cards']) .ftr__bottom::before { display: none; }
   @media (min-width: 1024px) { :global([data-look='cards']) .ftr { border-inline: 0; } }
+  .ftr__fan--render img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%;
+    /* the render's set is lighter than the card: fade its left edge into the burgundy so it reads as one scene */
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 45%); mask-image: linear-gradient(to right, transparent 0%, #000 45%); }
 </style>
 
 <script>

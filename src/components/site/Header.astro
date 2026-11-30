@@ -98,7 +98,7 @@ const cards = isCards(Astro.url);
   .hdr__main { flex: 0 1 auto; gap: 28px; padding-right: 12px; }
   .hdr__logo { color: var(--text-main); }
   .hdr__nav { display: none; align-items: center; gap: 2px; }
-  .hdr__link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 6px; /* 36px link in a 56px panel: 16 − 10 */ font-size: 16px; line-height: 20px; color: var(--text-main); white-space: nowrap; transition: background-color .25s ease, color .25s ease; }
+  .hdr__link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 6px; /* 36px link in a 56px panel: 16 − 10 */ font-size: calc(16px * var(--type-body-scale, 1)); line-height: calc(20px * var(--type-body-scale, 1)); color: var(--text-main); white-space: nowrap; transition: background-color .25s ease, color .25s ease; }
   .hdr__link:hover, .hdr__trigger[aria-expanded="true"] { background: var(--bg-secondary); }
   .hdr__trigger svg { transition: transform .35s var(--ease-out); }
   .hdr__trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -118,9 +118,9 @@ const cards = isCards(Astro.url);
   .hdr__menu[hidden] { display: none; }
   .hdr__menu.is-open { opacity: 1; transform: none; }
   .hdr__menu-list { padding: 8px 0 8px 12px; }
-  .hdr__menu-eyebrow { font-size: 16px; color: var(--text-secondary); margin: 4px 4px 28px; }
+  .hdr__menu-eyebrow { font-size: calc(16px * var(--type-body-scale, 1)); color: var(--text-secondary); margin: 4px 4px 28px; }
   .hdr__menu-list ul { display: grid; }
-  .hdr__menu-list a { position: relative; display: block; padding: 10px 4px 10px 4px; border-bottom: 1px solid var(--line-main); font-size: 22px; line-height: 28px; letter-spacing: -0.02em; color: var(--text-tertiary); transition: color .3s ease, padding .35s var(--ease-out); }
+  .hdr__menu-list a { position: relative; display: block; padding: 10px 4px 10px 4px; border-bottom: 1px solid var(--line-main); font-size: calc(22px * var(--type-title-scale, 1)); line-height: calc(28px * var(--type-title-scale, 1)); letter-spacing: -0.02em; color: var(--text-tertiary); transition: color .3s ease, padding .35s var(--ease-out); }
   .hdr__menu-list li:last-child a { border-bottom: 0; }
   .hdr__menu-list a.is-active { color: var(--text-main); padding-left: 20px; }
   .hdr__menu-list a::before { content: ""; position: absolute; left: 4px; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--text-main); translate: 0 -50%; opacity: 0; transition: opacity .3s ease; }
@@ -129,7 +129,7 @@ const cards = isCards(Astro.url);
   .hdr__menu-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .16s ease, transform 1.2s var(--ease-out); }
   .hdr__menu-card img.is-swap { opacity: 0; }
   .hdr__menu-card:hover img { transform: scale(1.03); }
-  .hdr__menu-cta { position: absolute; left: 20px; bottom: 18px; display: inline-flex; align-items: center; gap: 8px; color: var(--text-reverse); font-size: 18px; text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+  .hdr__menu-cta { position: absolute; left: 20px; bottom: 18px; display: inline-flex; align-items: center; gap: 8px; color: var(--text-reverse); font-size: calc(18px * var(--type-body-scale, 1)); text-shadow: 0 1px 12px rgba(0,0,0,.25); }
 
   @media (min-width: 1024px) {
     .hdr__nav, .hdr__book { display: flex; }
@@ -143,7 +143,7 @@ const cards = isCards(Astro.url);
     /* phones/tablets: one centred plate — short logo + «Начать»; nav lives in the bottom bar */
     .hdr__bar, .hdr__menu { display: none; }
     .hdr__mob { display: flex; gap: 20px; height: 52px; padding: 0 6px 0 16px; border-radius: 14px; }
-    .hdr__mob-book { height: 40px; min-height: 40px; padding: 0 18px; font-size: 16px; border-radius: 8px; }
+    .hdr__mob-book { height: 40px; min-height: 40px; padding: 0 18px; font-size: calc(16px * var(--type-body-scale, 1)); border-radius: 8px; }
   }
   @media (prefers-reduced-motion: reduce) { .hdr__menu, .hdr__menu-card img { transition: none; } }
 </style>
@@ -159,5 +159,5 @@ const cards = isCards(Astro.url);
 
 <style>
   /* «Войти» and «Начать»: same height and type; width hugs the label */
-  .hdr__login, .hdr__book { box-sizing: border-box; height: 40px !important; min-height: 40px !important; width: auto; padding: 0 18px !important; display: inline-flex !important; align-items: center; justify-content: center; font-size: 16px !important; line-height: 20px; font-weight: 500; border-radius: 8px !important; }
+  .hdr__login, .hdr__book { box-sizing: border-box; height: 40px !important; min-height: 40px !important; width: auto; padding: 0 18px !important; display: inline-flex !important; align-items: center; justify-content: center; font-size: calc(16px * var(--type-body-scale, 1)) !important; line-height: calc(20px * var(--type-body-scale, 1)); font-weight: 500; border-radius: 8px !important; }
 </style>

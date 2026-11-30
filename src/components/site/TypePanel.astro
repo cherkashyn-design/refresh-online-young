@@ -1,0 +1,104 @@
+---
+/**
+ * Review tool: «Текст» widget. Live type settings shared by all three looks (/, /cards/, /gradients/ and /en/…):
+ * the values are CSS variables on <html> (theme.css «Text settings» block) and persist in localStorage
+ * ('type-params'), which is per-site, so a change made on one look shows on the others.
+ * «Скопировать» puts the values on the clipboard as CSS so they can become the defaults in theme.css.
+ */
+const en = Astro.currentLocale === 'en';
+const T = en
+  ? { btn: 'Text', title: 'Typography', reset: 'Reset', copy: 'Copy values', copied: 'Copied', titleFont: 'Headings font', bodyFont: 'Text font' }
+  : { btn: 'Текст', title: 'Типографика', reset: 'Сбросить', copy: 'Скопировать', copied: 'Скопировано', titleFont: 'Шрифт заголовков', bodyFont: 'Шрифт текста' };
+const families = ['Geologica', 'Inter Tight', 'Manrope', 'Cormorant Garamond'];
+const sliders = [
+  { v: '--type-title-scale', label: en ? 'Headings size' : 'Размер заголовков', min: 0.7, max: 1.4, step: 0.01, def: 1, unit: '×' },
+  { v: '--type-body-scale', label: en ? 'Text size' : 'Размер текста', min: 0.85, max: 1.25, step: 0.01, def: 1, unit: '×' },
+  { v: '--font-display-weight', label: en ? 'Headings weight' : 'Жирность заголовков', min: 300, max: 700, step: 50, def: 400, unit: '' },
+  { v: '--font-body-weight', label: en ? 'Text weight' : 'Жирность текста', min: 300, max: 600, step: 50, def: 300, unit: '' },
+  { v: '--title-tracking', label: en ? 'Headings tracking, em' : 'Трекинг заголовков, em', min: -0.08, max: 0.04, step: 0.005, def: -0.02, unit: 'em' },
+  { v: '--type-title-lh', label: en ? 'Headings line height' : 'Межстрочный заголовков', min: 0.8, max: 1.4, step: 0.01, def: 0.88, unit: '×' },
+  { v: '--type-body-lh', label: en ? 'Text line height' : 'Межстрочный текста', min: 0.8, max: 1.4, step: 0.01, def: 1, unit: '×' },
+];
+---
+<div class="tp" data-tp hidden>
+  <div class="tp__panel" data-tp-panel hidden>
+    <p class="tp__title">{T.title}</p>
+    <label class="tp__row"><span class="tp__label">{T.titleFont}</span>
+      <select data-font="--font-display">{families.map((f) => <option value={f}>{f}</option>)}</select></label>
+    <label class="tp__row"><span class="tp__label">{T.bodyFont}</span>
+      <select data-font="--font-body">{families.slice(0, 3).map((f) => <option value={f}>{f}</option>)}</select></label>
+    {sliders.map((s) => (
+      <label class="tp__row">
+        <span class="tp__label">{s.label}<output data-out={s.v}></output></span>
+        <input type="range" min={s.min} max={s.max} step={s.step} data-var={s.v} data-def={s.def} data-unit={s.unit} />
+      </label>
+    ))}
+    <div class="tp__actions">
+      <button type="button" class="tp__btn" data-tp-reset>{T.reset}</button>
+      <button type="button" class="tp__btn tp__btn--main" data-tp-copy data-copied={T.copied}>{T.copy}</button>
+    </div>
+  </div>
+  <button class="tp__toggle" type="button" aria-expanded="false" data-tp-toggle>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M9 19h6" /></svg>
+    {T.btn}
+  </button>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-tp]');
+  if (root) {
+    root.hidden = false;
+    const doc = document.documentElement;
+    const panel = root.querySelector<HTMLElement>('[data-tp-panel]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-tp-toggle]')!;
+    const inputs = [...root.querySelectorAll<HTMLInputElement>('input[data-var]')];
+    const selects = [...root.querySelectorAll<HTMLSelectElement>('select[data-font]')];
+    const FALLBACK = ', "Helvetica Neue", Arial, sans-serif';
+    const DEF_FONT = 'Geologica';
+    let saved: Record<string, string> = {};
+    try { saved = JSON.parse(localStorage.getItem('type-params') || '{}'); } catch { /* none */ }
+    const state = (): Record<string, string> => ({
+      ...Object.fromEntries(inputs.map((i) => [i.dataset.var!, i.value])),
+      ...Object.fromEntries(selects.map((s) => [s.dataset.font!, s.value])),
+    });
+    const save = () => { try { localStorage.setItem('type-params', JSON.stringify(state())); } catch { /* ignore */ } };
+    const show = (i: HTMLInputElement) => { root.querySelector(`[data-out="${i.dataset.var}"]`)!.textContent = `${i.value}${i.dataset.unit === 'em' ? ' em' : i.dataset.unit === '×' ? '×' : ''}`; };
+    const applyInput = (i: HTMLInputElement) => { doc.style.setProperty(i.dataset.var!, i.value + (i.dataset.unit === 'em' ? 'em' : '')); show(i); };
+    const applyFont = (s: HTMLSelectElement) => doc.style.setProperty(s.dataset.font!, `"${s.value}"${FALLBACK}`);
+    inputs.forEach((i) => { i.value = saved[i.dataset.var!] ?? i.dataset.def!; applyInput(i); i.addEventListener('input', () => { applyInput(i); save(); }); });
+    selects.forEach((s) => { s.value = saved[s.dataset.font!] ?? DEF_FONT; applyFont(s); s.addEventListener('change', () => { applyFont(s); save(); }); });
+    toggle.addEventListener('click', () => { const open = panel.hidden; panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); });
+    root.querySelector('[data-tp-reset]')!.addEventListener('click', () => {
+      inputs.forEach((i) => { i.value = i.dataset.def!; applyInput(i); });
+      selects.forEach((s) => { s.value = DEF_FONT; applyFont(s); });
+      save();
+    });
+    const copy = root.querySelector<HTMLButtonElement>('[data-tp-copy]')!;
+    const label = copy.textContent;
+    copy.addEventListener('click', async () => {
+      const lines = [
+        ...selects.map((s) => `  ${s.dataset.font}: "${s.value}"${FALLBACK};`),
+        ...inputs.map((i) => `  ${i.dataset.var}: ${i.value}${i.dataset.unit === 'em' ? 'em' : ''};`),
+      ];
+      try { await navigator.clipboard.writeText(`:root {\n${lines.join('\n')}\n}`); copy.textContent = copy.dataset.copied!; setTimeout(() => (copy.textContent = label), 1400); } catch { /* ignore */ }
+    });
+  }
+</script>
+
+<style>
+  .tp { position: fixed; left: 16px; bottom: 16px; z-index: 70; display: grid; justify-items: start; gap: 8px; font-size: 16px; line-height: 20px; font-weight: 400; letter-spacing: 0; font-family: "Geologica", "Helvetica Neue", Arial, sans-serif; }
+  .tp[hidden], .tp__panel[hidden] { display: none; }
+  .tp__toggle { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 8px; background: #fff; color: #121112; box-shadow: 0 0 0 1px rgba(18,17,18,.08), 0 10px 30px rgba(18,17,18,.1); }
+  .tp__toggle[aria-expanded="true"] { background: var(--palette-sky); color: var(--palette-burgundy); }
+  .tp__panel { width: 300px; max-height: calc(100vh - 100px); overflow: auto; display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: rgba(255,255,255,.97); box-shadow: 0 0 0 1px rgba(18,17,18,.08), 0 24px 60px rgba(18,17,18,.12); }
+  .tp__title { font-weight: 500; }
+  .tp__row { display: grid; gap: 4px; }
+  .tp__label { display: flex; justify-content: space-between; gap: 8px; color: #77726f; }
+  .tp__label output { color: #121112; font-variant-numeric: tabular-nums; }
+  .tp__row input { width: 100%; accent-color: var(--palette-burgundy); }
+  .tp__row select { height: 36px; padding: 0 8px; border-radius: 8px; border: 1px solid #e4e2de; background: #fff; }
+  .tp__actions { display: flex; gap: 8px; margin-top: 4px; }
+  .tp__btn { flex: 1; height: 40px; border-radius: 8px; border: 1px solid #e4e2de; }
+  .tp__btn--main { background: var(--palette-sky); color: var(--palette-burgundy); border-color: transparent; }
+  @media (max-width: 1023px) { .tp { bottom: calc(var(--bottom-nav-height) + 28px); } }
+</style>

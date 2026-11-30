@@ -60,7 +60,7 @@
   /* ---- Type ---- */
   --font-body: "Geologica", "Helvetica Neue", Arial, sans-serif;
   --font-display: "Geologica", "Helvetica Neue", Arial, sans-serif;
-  --font-display-weight: 500;   /* titles: a little bolder than the 400 text */
+  --font-display-weight: 400;   /* titles 400 over 300 text (user picks, 2026-11-30) */
   --font-display-accent-style: normal;
   --font-eyebrow-tracking: 0.06em;
 
@@ -89,26 +89,39 @@
 
 /* ---- Type scale: light grotesk, tight tracking ---- */
 :root {
-  --font-body-m-size: 16px; --font-body-m-line-height: 24px;
-  --font-body-l-size: 18px; --font-body-l-line-height: 27px;
-  --font-body-s-size: 16px; --font-body-s-line-height: 22px;
-  --font-titles-h1-size: 44px; --font-titles-h1-line-height: 46px;
-  --font-titles-h2-size: 32px; --font-titles-h2-line-height: 36px;
-  --font-titles-h3-size: 22px; --font-titles-h3-line-height: 28px;
-  --font-titles-h4-size: 18px; --font-titles-h4-line-height: 24px;
+  --body-m-size-base: 16px; --body-m-line-height-base: 24px;
+  --body-l-size-base: 18px; --body-l-line-height-base: 27px;
+  --body-s-size-base: 16px; --body-s-line-height-base: 22px;
+  --titles-h1-size-base: 44px; --titles-h1-line-height-base: 46px;
+  --titles-h2-size-base: 32px; --titles-h2-line-height-base: 36px;
+  --titles-h3-size-base: 22px; --titles-h3-line-height-base: 28px;
+  --titles-h4-size-base: 18px; --titles-h4-line-height-base: 24px;
 }
 @media (min-width: 768px) {
   :root {
     --gutter: 32px; --frame: 12px; --section-gap: 112px;
-    --font-titles-h1-size: 64px; --font-titles-h1-line-height: 64px;
-    --font-titles-h2-size: 44px; --font-titles-h2-line-height: 48px;
+    --titles-h1-size-base: 64px; --titles-h1-line-height-base: 64px;
+    --titles-h2-size-base: 44px; --titles-h2-line-height-base: 48px;
   }
 }
 @media (min-width: 1280px) {
   :root {
     --gutter: 48px; --frame: 16px; --section-gap: 144px;
-    --font-titles-h1-size: 84px; --font-titles-h1-line-height: 84px;
-    --font-titles-h2-size: 56px; --font-titles-h2-line-height: 60px;
-    --font-titles-h3-size: 26px; --font-titles-h3-line-height: 32px;
+    --titles-h1-size-base: 84px; --titles-h1-line-height-base: 84px;
+    --titles-h2-size-base: 56px; --titles-h2-line-height-base: 60px;
+    --titles-h3-size-base: 26px; --titles-h3-line-height-base: 32px;
   }
+}
+
+/* ---- Text settings (the «Текст» widget writes these; shared by all three looks) ---- */
+:root {
+  --type-title-scale: 1; --type-body-scale: 1; --type-title-lh: 0.88; --type-body-lh: 1; /* user picks, 2026-11-30 */
+  --font-body-weight: 300; --title-tracking: -0.02em;
+  --font-titles-h1-size: calc(var(--titles-h1-size-base) * var(--type-title-scale)); --font-titles-h1-line-height: calc(var(--titles-h1-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
+  --font-titles-h2-size: calc(var(--titles-h2-size-base) * var(--type-title-scale)); --font-titles-h2-line-height: calc(var(--titles-h2-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
+  --font-titles-h3-size: calc(var(--titles-h3-size-base) * var(--type-title-scale)); --font-titles-h3-line-height: calc(var(--titles-h3-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
+  --font-titles-h4-size: calc(var(--titles-h4-size-base) * var(--type-title-scale)); --font-titles-h4-line-height: calc(var(--titles-h4-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
+  --font-body-m-size: calc(var(--body-m-size-base) * var(--type-body-scale)); --font-body-m-line-height: calc(var(--body-m-line-height-base) * var(--type-body-scale) * var(--type-body-lh));
+  --font-body-l-size: calc(var(--body-l-size-base) * var(--type-body-scale)); --font-body-l-line-height: calc(var(--body-l-line-height-base) * var(--type-body-scale) * var(--type-body-lh));
+  --font-body-s-size: calc(var(--body-s-size-base) * var(--type-body-scale)); --font-body-s-line-height: calc(var(--body-s-line-height-base) * var(--type-body-scale) * var(--type-body-lh));
 }

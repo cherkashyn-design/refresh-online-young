@@ -244,3 +244,8 @@ a.logo:hover { opacity: .7; }
 /* cards looks: one ground for the whole screen — the page outside the container is the same white as inside it, so
    nothing marks the container's edges */
 [data-look='cards'] body { background: var(--bg-main); }
+
+/* Text settings hooks */
+body { font-weight: var(--font-body-weight); }
+.h1, .h2, .h3, .h4 { letter-spacing: var(--title-tracking) !important; }
+.hero__title { line-height: calc(1.02 * var(--type-title-lh)) !important; }

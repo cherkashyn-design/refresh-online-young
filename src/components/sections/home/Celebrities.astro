@@ -90,7 +90,7 @@ const { celebrities: s } = useContent(Astro.currentLocale).home;
   .star img { transition: transform .5s var(--ease-out), opacity .9s var(--ease-out), filter .9s var(--ease-out); }
   .star:hover img { transform: translateY(-10px); }
   .star img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-card); box-shadow: 0 30px 60px rgba(18,17,18,.12); }
-  .star__name { position: absolute; left: 0; right: 0; top: calc(100% + 16px); text-align: center; font-size: 20px; line-height: 24px; letter-spacing: -0.02em; opacity: 0; transform: translateY(8px); transition: opacity .5s var(--ease-out), transform .5s var(--ease-out); }
+  .star__name { position: absolute; left: 0; right: 0; top: calc(100% + 16px); text-align: center; font-size: calc(20px * var(--type-title-scale, 1)); line-height: calc(24px * var(--type-title-scale, 1)); letter-spacing: -0.02em; opacity: 0; transform: translateY(8px); transition: opacity .5s var(--ease-out), transform .5s var(--ease-out); }
   .star.is-active .star__name { opacity: 1; transform: none; transition-delay: .25s; }
   .star:focus-visible img { outline: 2px solid var(--text-main); outline-offset: 4px; }
   @media (max-width: 767px) {
