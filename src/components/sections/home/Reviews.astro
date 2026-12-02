@@ -29,7 +29,7 @@ const { reviews: s } = useContent(Astro.currentLocale).home;
 
 <style>
   .revs__row { grid-auto-columns: 84%; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
-  .rev { display: flex; flex-direction: column; gap: 24px; min-height: 380px; padding: 28px; border-radius: var(--radius-card); transition: transform .5s var(--ease-out); }
+  .rev { display: flex; flex-direction: column; gap: 24px; padding: 28px; border-radius: var(--radius-card); transition: transform .5s var(--ease-out); }
   .rev:hover { transform: translateY(-4px); }
   .rev--0 { background: var(--palette-cream); }
   .rev--1 { background: var(--palette-sky-300); }
@@ -40,7 +40,8 @@ const { reviews: s } = useContent(Astro.currentLocale).home;
   .rev__who strong { display: block; font-weight: 500; }
   .rev__plan { display: block; color: var(--text-secondary); font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
   .rev__avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--bg-main); }
-  @media (max-width: 767px) { .rev { min-height: 340px; padding: 24px; } }
+  /* no fixed height: the cards in a row stretch to the longest review, and its text decides (user, 2026-12-02) */
+  @media (max-width: 767px) { .rev { padding: 24px; } }
   @media (min-width: 768px) and (max-width: 1023px) { .revs__row { grid-auto-columns: calc((100% - 2 * var(--gutter) - 12px) / 2); } }
   @media (min-width: 1024px) { .revs__row { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; gap: 12px; } }
 </style>
