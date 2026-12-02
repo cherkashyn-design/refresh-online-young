@@ -86,12 +86,14 @@ const dirImg = (slug: string, image: string) => renderOn(Astro.url, `dir-${slug}
   .dir:hover .dir__ic { transform: rotate(-8deg) scale(1.06); }
   .dir__body { position: absolute; inset: auto 0 0 0; display: grid; gap: 6px; padding: 20px; pointer-events: none; }
   .dir__title { font-size: calc(24px * var(--type-title-scale, 1)); line-height: calc(28px * var(--type-title-scale, 1)); letter-spacing: -0.03em; }
-  .dir__text { font-size: calc(16px * var(--type-body-scale, 1)); line-height: calc(22px * var(--type-body-scale, 1)); color: var(--text-reverse-secondary); max-width: 30ch; }
+  .dir__text { font-size: calc(16px * var(--tb, 1)); line-height: calc(22px * var(--tb, 1)); color: var(--text-reverse-secondary); max-width: 30ch; }
   .dir__more-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease-out); }
-  .dir__more { overflow: hidden; display: inline-flex; align-items: center; gap: 6px; font-size: calc(16px * var(--type-body-scale, 1)); opacity: 0; transition: opacity .4s ease; }
+  .dir__more { overflow: hidden; display: inline-flex; align-items: center; gap: 6px; font-size: calc(16px * var(--tb, 1)); opacity: 0; transition: opacity .4s ease; }
   .dir:hover .dir__more-wrap, .dir:focus-visible .dir__more-wrap { grid-template-rows: 1fr; }
   .dir:hover .dir__more, .dir:focus-visible .dir__more { opacity: 1; padding-top: 8px; }
   :global(.flip) { transform: scaleX(-1); }
+  /* phones: card titles a step under the section's H2 (user, 2026-12-02) */
+  @media (max-width: 767px) { .dir__title { font-size: var(--font-titles-h4-size); line-height: var(--font-titles-h4-line-height); } }
   @media (min-width: 768px) { .dirs__rail { grid-auto-columns: calc((100% - 2 * var(--gutter) - 12px) / 2); } }
   @media (min-width: 1024px) { .dirs__rail { grid-auto-columns: calc((100% - 2 * var(--gutter) - 36px) / 4); } }
   @media (hover: none) { .dir__more-wrap { grid-template-rows: 1fr; } .dir__more { opacity: 1; padding-top: 8px; } }

@@ -40,7 +40,7 @@ const { peptides: s } = useContent(Astro.currentLocale).home;
   .pep__cell { display: grid; align-content: start; gap: 12px; padding: 32px var(--gutter) 40px; border-bottom: 1px solid var(--line-main); }
   .pep__cell:last-child { border-bottom: 0; }
   .pep__art { height: 200px; margin-bottom: 12px; max-width: 320px; }
-  .pep__n { font-size: calc(16px * var(--type-body-scale, 1)); color: var(--text-tertiary); }
+  .pep__n { font-size: calc(16px * var(--tb, 1)); color: var(--text-tertiary); }
   .pep__h { max-width: 22ch; }
   .pep__p { color: var(--text-secondary); max-width: 38ch; }
   .pep__art canvas { width: 100%; height: 100%; display: block; color: var(--palette-sky-600); }

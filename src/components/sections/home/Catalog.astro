@@ -62,6 +62,8 @@ const items = [...Array(Math.max(pens.length, vials.length)).keys()].flatMap((i)
   </ul>
   <span class="rail-fade rail-fade--l" aria-hidden="true"></span><span class="rail-fade rail-fade--r" aria-hidden="true"></span>
   </div>
+  {/* phones: «Весь каталог» under the cards instead of above them (user, 2026-12-02) */}
+  <div class="cat__more"><a class="btn btn--outline btn--small" href={s.allHref}>{s.allLabel} <Icon name="arrow" size={16} /></a></div>
 </section>
 
 
@@ -89,15 +91,17 @@ const items = [...Array(Math.max(pens.length, vials.length)).keys()].flatMap((i)
   .prd:hover .prd__img img, .prd:hover .prd__3d { transform: scale(1.05) translateY(-4px); }
   .prd__3d { transition: opacity .7s var(--ease-out), transform .9s var(--ease-out); }
   .prd__info { display: grid; gap: 4px; padding: 0 16px 16px; }
-  .prd__row { display: flex; justify-content: space-between; gap: 12px; font-size: calc(18px * var(--type-body-scale, 1)); line-height: calc(24px * var(--type-body-scale, 1)); letter-spacing: -0.02em; }
+  .prd__row { display: flex; justify-content: space-between; gap: 12px; font-size: calc(18px * var(--tb, 1)); line-height: calc(24px * var(--tb, 1)); letter-spacing: -0.02em; }
   .prd__price { white-space: nowrap; }
-  .prd__meta { color: var(--text-secondary); font-size: calc(16px * var(--type-body-scale, 1)); line-height: calc(20px * var(--type-body-scale, 1)); }
+  .prd__meta { color: var(--text-secondary); font-size: calc(16px * var(--tb, 1)); line-height: calc(20px * var(--tb, 1)); }
   /* doses: white pills pinned to the bottom of the card (cards in a row share a height, so the tags line up) */
   .prd__tags { align-self: end; display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 16px 16px; }
-  .prd__tag { padding: 4px 10px; border-radius: 999px; background: var(--bg-main); font-size: calc(14px * var(--type-body-scale, 1)); line-height: calc(18px * var(--type-body-scale, 1)); white-space: nowrap; }
+  .prd__tag { padding: 4px 10px; border-radius: 999px; background: var(--bg-main); font-size: calc(14px * var(--tb, 1)); line-height: calc(18px * var(--tb, 1)); white-space: nowrap; }
   @media (min-width: 768px) { .cat__rail { grid-auto-columns: calc((100% - 2 * var(--gutter) - 24px) / 3); } }
   @media (min-width: 1024px) { .cat__rail { grid-auto-columns: calc((100% - 2 * var(--gutter) - 36px) / 4); } }
   @media (max-width: 1023px) { .cat__actions .arrow-link { order: 2; } }
+  .cat__more { display: none; padding: 24px var(--gutter) 0; }
+  @media (max-width: 767px) { .cat .sec__aside { display: none; } .cat__more { display: block; } }
   @media (prefers-reduced-motion: reduce) { .prd__img img, .prd__img[data-pen] { transition: none !important; } }
   /* «renders» look: the themed render fills the tile edge to edge */
   .prd__img--render img { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; margin: 0 !important; rotate: none !important; translate: none !important; transition: transform 1.1s var(--ease-out) !important; }

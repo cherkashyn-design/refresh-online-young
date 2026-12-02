@@ -93,11 +93,12 @@
   --body-m-size-base: 16px; --body-m-line-height-base: 24px;
   --body-l-size-base: 18px; --body-l-line-height-base: 27px;
   --body-s-size-base: 16px; --body-s-line-height-base: 22px;
-  /* H1–H3 follow metabolic.health (mobile 24/28 · 20/27 · 20/22, desktop 53/61 · 40/52 · 30/36), 2026-12-02 */
-  --titles-h1-size-base: 24px; --titles-h1-line-height-base: 28px;
-  --titles-h2-size-base: 20px; --titles-h2-line-height-base: 27px;
-  --titles-h3-size-base: 20px; --titles-h3-line-height-base: 22px;
-  --titles-h4-size-base: 18px; --titles-h4-line-height-base: 24px;
+  /* H1–H3 follow metabolic.health (desktop 53/61 · 40/52 · 30/36), 2026-12-02; on phones 1.3× their
+     24/28 · 20/27 · 20/22 (user, 2026-12-02) */
+  --titles-h1-size-base: 31px; --titles-h1-line-height-base: 36px;
+  --titles-h2-size-base: 26px; --titles-h2-line-height-base: 35px;
+  --titles-h3-size-base: 26px; --titles-h3-line-height-base: 29px;
+  --titles-h4-size-base: 20px; --titles-h4-line-height-base: 24px;   /* phones: in-section titles (cards, facts, prices), a step under H2/H3 */
 }
 @media (min-width: 768px) {
   :root {
@@ -105,6 +106,7 @@
     --titles-h1-size-base: 40px; --titles-h1-line-height-base: 46px;
     --titles-h2-size-base: 32px; --titles-h2-line-height-base: 42px;
     --titles-h3-size-base: 24px; --titles-h3-line-height-base: 30px;
+    --titles-h4-size-base: 18px; --titles-h4-line-height-base: 24px;
   }
 }
 @media (min-width: 1280px) {
@@ -120,11 +122,15 @@
 :root {
   --type-title-scale: 1; --type-body-scale: 1; --type-title-lh: 1; --type-body-lh: 1; /* title line heights are metabolic's exact values since 2026-12-02 (was 0.88×) */
   --font-body-weight: 300; --title-tracking: -0.02em;
+  /* body text factor: the widget's «Размер текста» × a phone factor (0.8 below 768px, user 2026-12-02) */
+  --m-body: 1; --tb: calc(var(--type-body-scale) * var(--m-body));
   --font-titles-h1-size: calc(var(--titles-h1-size-base) * var(--type-title-scale)); --font-titles-h1-line-height: calc(var(--titles-h1-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
   --font-titles-h2-size: calc(var(--titles-h2-size-base) * var(--type-title-scale)); --font-titles-h2-line-height: calc(var(--titles-h2-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
   --font-titles-h3-size: calc(var(--titles-h3-size-base) * var(--type-title-scale)); --font-titles-h3-line-height: calc(var(--titles-h3-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
   --font-titles-h4-size: calc(var(--titles-h4-size-base) * var(--type-title-scale)); --font-titles-h4-line-height: calc(var(--titles-h4-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
-  --font-body-m-size: calc(var(--body-m-size-base) * var(--type-body-scale)); --font-body-m-line-height: calc(var(--body-m-line-height-base) * var(--type-body-scale) * var(--type-body-lh));
-  --font-body-l-size: calc(var(--body-l-size-base) * var(--type-body-scale)); --font-body-l-line-height: calc(var(--body-l-line-height-base) * var(--type-body-scale) * var(--type-body-lh));
-  --font-body-s-size: calc(var(--body-s-size-base) * var(--type-body-scale)); --font-body-s-line-height: calc(var(--body-s-line-height-base) * var(--type-body-scale) * var(--type-body-lh));
+  --font-body-m-size: calc(var(--body-m-size-base) * var(--tb)); --font-body-m-line-height: calc(var(--body-m-line-height-base) * var(--tb) * var(--type-body-lh));
+  --font-body-l-size: calc(var(--body-l-size-base) * var(--tb)); --font-body-l-line-height: calc(var(--body-l-line-height-base) * var(--tb) * var(--type-body-lh));
+  --font-body-s-size: calc(var(--body-s-size-base) * var(--tb)); --font-body-s-line-height: calc(var(--body-s-line-height-base) * var(--tb) * var(--type-body-lh));
 }
+
+@media (max-width: 767px) { :root { --m-body: 0.8; } }
