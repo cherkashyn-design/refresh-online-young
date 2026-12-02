@@ -38,7 +38,8 @@ const lesson = en
   ? { k: 'Lesson 3 of 12', t: 'How peptides work', p: 25 }
   : { k: 'Урок 3 из 12', t: 'Как работают пептиды', p: 25 };
 // Lines look: the three levels side by side as a comparison table — one shared list of conditions, a check or a dash
-// under each level (each level includes everything of the one below it). Cards look keeps the tabs + panel.
+// under each level (each level includes everything of the one below it). Cards look: the same table on desktop
+// (≥1024px), the tabs + panel on tablets and phones (user, 2026-12-02).
 const cards = isCards(Astro.url);
 const promoRender = renderOn(Astro.url, 'promo');
 const keys = ['lessons', 'library', 'community', 'delivery', 'guides', 'progress', 'consult', 'support', 'priority'] as const;
@@ -72,9 +73,9 @@ const ill = en
       priority: { badge: 'Приоритетный ответ', msg: 'Посмотрела ваши результаты — всё идёт по плану.', time: 'Ответ через 12 мин' },
     };
 ---
-<section class="sec promo" id="programs">
+<section class:list={['sec promo', { 'promo--split': cards }]} id="programs">
   {cards && (
-  <div class="sec__head">
+  <div class="sec__head promo__head">
     <div class="sec__titles">
       <p class="eyebrow" data-reveal><Lu name="layers" size={16} />{c.eyebrow}</p>
       <h2 class="h2" data-reveal style="--i:1">{c.title}</h2>
@@ -82,7 +83,7 @@ const ill = en
   </div>
   )}
 
-  {!cards && (
+  {(
     <div class="cmp" role="table" aria-label={c.title} data-cmp>
       {/* pinned while the table scrolls under the site header: only each level's name and price */}
       <div class="cmp__bar" aria-hidden="true" data-cmp-bar>
@@ -126,7 +127,7 @@ const ill = en
     </div>
   )}
 
-  {!cards && (
+  {(
     /* what's inside a condition: a small picture that follows the pointer while a row is hovered (mouse only) */
     <div class="cmp__tip" aria-hidden="true" data-cmp-tip>
       <figure class="ill ill--photo" data-for="lessons">
@@ -459,6 +460,9 @@ const ill = en
 </script>
 
 <style>
+  /* cards look: comparison table on desktop, tabs + panel below 1024px */
+  @media (max-width: 1023px) { .promo--split .cmp, .promo--split .cmp__tip { display: none; } }
+  @media (min-width: 1024px) { .promo--split .promo__head, .promo--split .promo__body { display: none; } }
   /* ── lines look: comparison table. The section title is its top-left cell; rows are split by hairlines; the
      popular level is a soft grey column band. Desktop/tablet: conditions on the left, a column per level.
      Phones: the title on top, each condition spans the row above its three marks. */
