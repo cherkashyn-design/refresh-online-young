@@ -78,7 +78,7 @@ const heroImgM = rm ? { ...s.imageMobile, src: rm, width: 1000, height: 1786 } :
   .hero__head { display: grid; justify-items: start; gap: 16px; max-width: 720px; }
   .hero__badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--bg-glass-dark); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: calc(16px * var(--type-body-scale, 1)); line-height: calc(20px * var(--type-body-scale, 1)); }
   .hero__badge :global(.lu) { color: var(--palette-sky); }
-  .hero__title { max-width: 15ch; font-size: calc(clamp(40px, 5.4vw, 76px) * var(--type-title-scale, 1)); line-height: 1.02; }
+  .hero__title { max-width: 15ch; } /* size from the H1 tokens */
   .hero__text { max-width: 520px; font-size: var(--font-body-l-size); line-height: var(--font-body-l-line-height); color: var(--text-reverse-secondary); }
   .hero__ctas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .hero__stats { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -90,6 +90,7 @@ const heroImgM = rm ? { ...s.imageMobile, src: rm, width: 1000, height: 1786 } :
   @media (min-width: 1024px) {
     .hero__content { grid-template-columns: 1fr auto; align-items: end; padding: 0 max(48px, calc((100vw - var(--container)) / 2 + 48px)) 48px; }
     .hero__stats { flex-direction: column; }
+    .hero__text { line-height: calc(24px * var(--type-body-lh, 1)); } /* lead 18/24 on desktop (2026-12-02) */
   }
   @media (max-width: 767px) {
     .hero { min-height: 100svh; }

@@ -60,7 +60,8 @@
   /* ---- Type ---- */
   --font-body: "Geologica", "Helvetica Neue", Arial, sans-serif;
   --font-display: "Geologica", "Helvetica Neue", Arial, sans-serif;
-  --font-display-weight: 400;   /* titles 400 over 300 text (user picks, 2026-11-30) */
+  --font-display-weight: 400;   /* plan names, prices, small display bits (user picks, 2026-11-30) */
+  --font-heading-weight: 700;   /* H1–H3: bold like metabolic.health (2026-12-02); the «Текст» widget changes it */
   --font-display-accent-style: normal;
   --font-eyebrow-tracking: 0.06em;
 
@@ -92,30 +93,32 @@
   --body-m-size-base: 16px; --body-m-line-height-base: 24px;
   --body-l-size-base: 18px; --body-l-line-height-base: 27px;
   --body-s-size-base: 16px; --body-s-line-height-base: 22px;
-  --titles-h1-size-base: 44px; --titles-h1-line-height-base: 46px;
-  --titles-h2-size-base: 32px; --titles-h2-line-height-base: 36px;
-  --titles-h3-size-base: 22px; --titles-h3-line-height-base: 28px;
+  /* H1–H3 follow metabolic.health (mobile 24/28 · 20/27 · 20/22, desktop 53/61 · 40/52 · 30/36), 2026-12-02 */
+  --titles-h1-size-base: 24px; --titles-h1-line-height-base: 28px;
+  --titles-h2-size-base: 20px; --titles-h2-line-height-base: 27px;
+  --titles-h3-size-base: 20px; --titles-h3-line-height-base: 22px;
   --titles-h4-size-base: 18px; --titles-h4-line-height-base: 24px;
 }
 @media (min-width: 768px) {
   :root {
     --gutter: 32px; --frame: 12px; --section-gap: 112px;
-    --titles-h1-size-base: 64px; --titles-h1-line-height-base: 64px;
-    --titles-h2-size-base: 44px; --titles-h2-line-height-base: 48px;
+    --titles-h1-size-base: 40px; --titles-h1-line-height-base: 46px;
+    --titles-h2-size-base: 32px; --titles-h2-line-height-base: 42px;
+    --titles-h3-size-base: 24px; --titles-h3-line-height-base: 30px;
   }
 }
 @media (min-width: 1280px) {
   :root {
     --gutter: 48px; --frame: 16px; --section-gap: 144px;
-    --titles-h1-size-base: 84px; --titles-h1-line-height-base: 84px;
-    --titles-h2-size-base: 56px; --titles-h2-line-height-base: 60px;
-    --titles-h3-size-base: 26px; --titles-h3-line-height-base: 32px;
+    --titles-h1-size-base: 53px; --titles-h1-line-height-base: 61px;
+    --titles-h2-size-base: 40px; --titles-h2-line-height-base: 52px;
+    --titles-h3-size-base: 30px; --titles-h3-line-height-base: 36px;
   }
 }
 
 /* ---- Text settings (the «Текст» widget writes these; shared by all three looks) ---- */
 :root {
-  --type-title-scale: 1; --type-body-scale: 1; --type-title-lh: 0.88; --type-body-lh: 1; /* user picks, 2026-11-30 */
+  --type-title-scale: 1; --type-body-scale: 1; --type-title-lh: 1; --type-body-lh: 1; /* title line heights are metabolic's exact values since 2026-12-02 (was 0.88×) */
   --font-body-weight: 300; --title-tracking: -0.02em;
   --font-titles-h1-size: calc(var(--titles-h1-size-base) * var(--type-title-scale)); --font-titles-h1-line-height: calc(var(--titles-h1-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
   --font-titles-h2-size: calc(var(--titles-h2-size-base) * var(--type-title-scale)); --font-titles-h2-line-height: calc(var(--titles-h2-line-height-base) * var(--type-title-scale) * var(--type-title-lh));

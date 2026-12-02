@@ -18,7 +18,7 @@ import wordmark from '../../assets/icons/logo-long.svg?raw';
 const c = useContent(Astro.currentLocale);
 // the giant wordmark is an <img> (the logo in --palette-mist, drawn large so it stays sharp at 2x) so the cursor
 // water ripples (src/scripts/water.ts) can run over it like over the photos
-const giant = `data:image/svg+xml,${encodeURIComponent(wordmark.replace('<svg', '<svg width="2760" height="320"').replaceAll('currentColor', '#eeedea'))}`;
+const giant = `data:image/svg+xml,${encodeURIComponent(wordmark.replace('<svg', '<svg width="2784" height="264"').replaceAll('currentColor', '#eeedea'))}`;
 const { brand, franchise, footer, company, mainNav } = c.site;
 const cta = c.home.footerCta;
 const cards = isCards(Astro.url);
@@ -77,7 +77,7 @@ const fan = [
     <span>{brand.copyright}</span>
     <LangSwitch />
   </div>
-  <div class="ftr__giant" aria-hidden="true" data-water-area><span class="water ftr__giant-logo" data-water><img src={giant} alt="" width="2760" height="320" loading="lazy" /></span></div>
+  <div class="ftr__giant" aria-hidden="true" data-water-area><span class="water ftr__giant-logo" data-water><img src={giant} alt="" width="2784" height="264" loading="lazy" /></span></div>
 </footer>
 
 <style>

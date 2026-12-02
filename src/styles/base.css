@@ -94,7 +94,7 @@ body { background: var(--bg-secondary); }
 .panel { background: var(--bg-main); border-radius: var(--radius-panel); margin-inline: var(--frame); }
 .eyebrow { color: var(--text-secondary); font-size: 16px; line-height: 20px; font-weight: 400; letter-spacing: 0; text-transform: none; display: inline-flex; align-items: center; gap: 8px; }
 .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--bg-accent-secondary); }
-.h1, .h2, .h3 { letter-spacing: -0.02em; font-weight: var(--font-display-weight); } /* −2% (was −3.5%, H1 −4.5%) */
+.h1, .h2, .h3 { letter-spacing: -0.02em; font-weight: var(--font-heading-weight); } /* −2% (was −3.5%, H1 −4.5%) */
 .btn { font-weight: 500; letter-spacing: -0.01em; min-height: 48px; padding-inline: 22px; transition: background-color .3s var(--ease-out), color .3s var(--ease-out), border-color .3s var(--ease-out), transform .3s var(--ease-out); }
 .btn--primary:hover { transform: translateY(-1px); }
 .btn--glass { background: var(--bg-glass); color: var(--text-main); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
@@ -248,4 +248,3 @@ a.logo:hover { opacity: .7; }
 /* Text settings hooks */
 body { font-weight: var(--font-body-weight); }
 .h1, .h2, .h3, .h4 { letter-spacing: var(--title-tracking) !important; }
-.hero__title { line-height: calc(1.02 * var(--type-title-lh)) !important; }
