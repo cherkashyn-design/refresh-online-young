@@ -39,7 +39,7 @@ const { title = brand.name, description = brand.description } = Astro.props;
     <script is:inline>document.documentElement.classList.remove('no-js');</script>
     <script is:inline>
       // «Текст» widget values, applied before first paint (shared by all looks via localStorage).
-      try { var tp = JSON.parse(localStorage.getItem('type-params') || '{}'); for (var k in tp) { var v = tp[k]; if (k.indexOf('--font-display') === 0 && k === '--font-display' || k === '--font-body') v = '"' + v + '", "Geologica", "Helvetica Neue", Arial, sans-serif'; else if (k === '--title-tracking') v = v + 'em'; document.documentElement.style.setProperty(k, v); } } catch (e) {}
+      try { var tp = JSON.parse(localStorage.getItem('type-params-2026-12-02') || '{}'); for (var k in tp) { var v = tp[k]; if (k.indexOf('--font-display') === 0 && k === '--font-display' || k === '--font-body') v = '"' + v + '", "Geologica", "Helvetica Neue", Arial, sans-serif'; else if (k === '--title-tracking') v = v + 'em'; document.documentElement.style.setProperty(k, v); } } catch (e) {}
     </script>
   </head>
   <body class="has-bottom-nav">
