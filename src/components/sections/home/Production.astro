@@ -68,12 +68,12 @@ const { production: s } = useContent(Astro.currentLocale).home;
   .prod__play:hover .prod__play-dot { transform: scale(1.08); }
   .prod__play-dot { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 4px; background: var(--palette-sky); color: var(--palette-burgundy); padding-left: 3px; }
   .prod__media.is-playing .prod__play { display: none; }
-  .prod__text { display: grid; align-content: center; gap: 20px; padding: 48px var(--gutter); }
+  .prod__text { display: grid; align-content: center; gap: 16px; padding: 48px var(--gutter); }
   .prod__p { color: var(--text-secondary); max-width: 44ch; }
   .prod__facts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; border-top: 1px solid var(--line-main); }
   .prod__fact { padding: 16px 12px 0 0; }
-  .prod__fact dt { font-size: calc(28px * var(--type-title-scale, 1)); line-height: calc(32px * var(--type-title-scale, 1)); letter-spacing: -0.03em; }
-  .prod__fact dd { margin: 4px 0 0; color: var(--text-secondary); font-size: calc(16px * var(--tb, 1)); line-height: calc(20px * var(--tb, 1)); }
+  .prod__fact dt { font-size: var(--font-number-size); line-height: var(--font-number-line-height); font-weight: var(--font-number-weight); letter-spacing: var(--font-number-tracking); font-variant-numeric: tabular-nums; }
+  .prod__fact dd { margin: 4px 0 0; color: var(--text-secondary); font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
   /* < 1024px: title and text first, then the video — inset from the screen edges, in its own 16:9 */
   @media (max-width: 1023px) {
     .prod__text { order: -1; padding: 64px var(--gutter) 28px; }
@@ -89,6 +89,7 @@ const { production: s } = useContent(Astro.currentLocale).home;
   /* cards look: the video and the text are two cards side by side (no full-bleed edge, no vertical hairline); the
      facts are white cards inside the grey text card */
   :global([data-look='cards']) .prod { padding: calc(var(--section-gap) / 2) var(--gutter); }
+  @media (max-width: 767px) { :global([data-look='cards']) .prod { padding-top: 64px; } } /* same top as the other sections (.sec) */
   :global([data-look='cards']) .prod__row { gap: 12px; }
   :global([data-look='cards']) .prod__media { margin: 0; border-radius: var(--radius-card-l); isolation: isolate; }
   :global([data-look='cards']) .prod__text { border-left: 0; border-radius: var(--radius-card-l); background: var(--palette-tile); padding: 28px 20px; }
@@ -97,10 +98,8 @@ const { production: s } = useContent(Astro.currentLocale).home;
   :global([data-look='cards']) .prod__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* phones: three cards don't fit side by side — one per row, the value and its label on one line */
   @media (max-width: 767px) {
-    .prod__fact dt { font-size: var(--font-titles-h4-size); line-height: var(--font-titles-h4-line-height); }
     :global([data-look='cards']) .prod__facts { grid-template-columns: minmax(0, 1fr); }
     :global([data-look='cards']) .prod__fact { display: flex; align-items: baseline; gap: 12px; padding: 12px 16px; }
-    :global([data-look='cards']) .prod__fact dt { font-size: var(--font-titles-h4-size); line-height: var(--font-titles-h4-line-height); }
     :global([data-look='cards']) .prod__fact dd { margin: 0; }
   }
   /* desktop: both cards are as tall as the row (the video fills the text card's height instead of staying square) */

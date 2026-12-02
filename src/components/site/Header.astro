@@ -143,7 +143,7 @@ const cards = isCards(Astro.url);
     /* phones/tablets: one centred plate — short logo + «Начать»; nav lives in the bottom bar */
     .hdr__bar, .hdr__menu { display: none; }
     .hdr__mob { display: flex; gap: 20px; height: 52px; padding: 0 6px 0 16px; border-radius: 14px; }
-    .hdr__mob-book { height: 40px; min-height: 40px; padding: 0 18px; font-size: calc(16px * var(--type-body-scale, 1)); border-radius: 8px; }
+    .hdr__mob-book { height: 40px; min-height: 40px; padding: 0 18px; font-size: var(--font-button-size); border-radius: 8px; }
   }
   @media (prefers-reduced-motion: reduce) { .hdr__menu, .hdr__menu-card img { transition: none; } }
 </style>
@@ -159,5 +159,5 @@ const cards = isCards(Astro.url);
 
 <style>
   /* «Войти» and «Начать»: same height and type; width hugs the label */
-  .hdr__login, .hdr__book { box-sizing: border-box; height: 40px !important; min-height: 40px !important; width: auto; padding: 0 18px !important; display: inline-flex !important; align-items: center; justify-content: center; font-size: calc(16px * var(--type-body-scale, 1)) !important; line-height: calc(20px * var(--type-body-scale, 1)); font-weight: 500; border-radius: 8px !important; }
+  .hdr__login, .hdr__book { box-sizing: border-box; height: 40px !important; min-height: 40px !important; width: auto; padding: 0 18px !important; display: inline-flex !important; align-items: center; justify-content: center; font-size: var(--font-button-size) !important; line-height: var(--font-button-line-height); font-weight: 500; border-radius: 8px !important; }
 </style>

@@ -8,7 +8,7 @@ import Lu from '../../site/Lu.astro';
 import { useContent } from '../../../data/i18n';
 const { peptides: s } = useContent(Astro.currentLocale).home;
 ---
-<section class="sec pep" id={s.id} data-rail>
+<section class="sec sec--cta-end pep" id={s.id} data-rail>
   <div class="sec__head">
     <div class="sec__titles">
       <p class="eyebrow" data-reveal><Lu name="flask-conical" size={16} />{s.eyebrow}</p>
@@ -40,7 +40,7 @@ const { peptides: s } = useContent(Astro.currentLocale).home;
   .pep__cell { display: grid; align-content: start; gap: 12px; padding: 32px var(--gutter) 40px; border-bottom: 1px solid var(--line-main); }
   .pep__cell:last-child { border-bottom: 0; }
   .pep__art { height: 200px; margin-bottom: 12px; max-width: 320px; }
-  .pep__n { font-size: calc(16px * var(--tb, 1)); color: var(--text-tertiary); }
+  .pep__n { color: var(--text-tertiary); font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
   .pep__h { max-width: 22ch; }
   .pep__p { color: var(--text-secondary); max-width: 38ch; }
   .pep__art canvas { width: 100%; height: 100%; display: block; color: var(--palette-sky-600); }

@@ -10,7 +10,7 @@ import articles from '../../../data/generated/articles.json';
 const { journalTeaser: s } = useContent(Astro.currentLocale).home;
 const [big, ...small] = articles;
 ---
-<section class="sec jrnl" data-rail>
+<section class="sec sec--cta-end jrnl" data-rail>
   <div class="sec__head">
     <div class="sec__titles">
       <p class="eyebrow" data-reveal><Lu name="book-open" size={16} />{s.eyebrow}</p>
@@ -49,9 +49,9 @@ const [big, ...small] = articles;
   .post__read :global(svg) { transition: transform .35s var(--ease-out); }
   .post:hover .post__read :global(svg) { transform: translateX(4px); }
   .post__body { display: grid; gap: 8px; }
-  .post__meta { color: var(--text-secondary); font-size: calc(16px * var(--tb, 1)); }
-  .post__title { font-size: calc(22px * var(--type-title-scale, 1)); line-height: calc(28px * var(--type-title-scale, 1)); letter-spacing: -0.025em; max-width: 28ch; }
-  .post__read { margin-top: 4px; font-size: calc(16px * var(--tb, 1)); }
+  .post__meta { color: var(--text-secondary); font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); }
+  .post__title { max-width: 28ch; font-size: var(--font-titles-h3-size); line-height: var(--font-titles-h3-line-height); font-weight: var(--font-heading-weight); letter-spacing: var(--title-tracking); }
+  .post__read { margin-top: 4px; font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
   @media (min-width: 1024px) {
     .jrnl__grid { grid-auto-flow: row; overflow: visible; grid-template-columns: 1.6fr 1fr; grid-template-rows: min-content 1fr; column-gap: 24px; row-gap: 32px; }
     .post--big { grid-row: span 2; }
@@ -59,7 +59,6 @@ const [big, ...small] = articles;
     .post--big { grid-template-rows: 1fr auto; }
     .post:not(.post--big) { grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; align-self: start; }
     .post:not(.post--big) .post__img { aspect-ratio: 1; }
-    .post--big .post__title { font-size: calc(34px * var(--type-title-scale, 1)); line-height: calc(40px * var(--type-title-scale, 1)); }
+    .post--big .post__title { font-size: var(--font-titles-h3-size); line-height: var(--font-titles-h3-line-height); font-weight: var(--font-heading-weight); letter-spacing: var(--title-tracking); }
   }
-  @media (max-width: 767px) { .post__title { font-size: var(--font-titles-h4-size); line-height: var(--font-titles-h4-line-height); } }
-</style>
+  </style>

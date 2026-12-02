@@ -92,21 +92,19 @@
 :root {
   --body-m-size-base: 16px; --body-m-line-height-base: 24px;
   --body-l-size-base: 18px; --body-l-line-height-base: 27px;
-  --body-s-size-base: 16px; --body-s-line-height-base: 22px;
-  /* H1–H3 follow metabolic.health (desktop 53/61 · 40/52 · 30/36), 2026-12-02; on phones 1.3× their
-     24/28 · 20/27 · 20/22 (user, 2026-12-02) */
+  --body-s-size-base: 14px; --body-s-line-height-base: 20px;   /* small: tags, meta, captions */
+  /* H1–H3 follow metabolic.health (desktop 53/61 · 40/52 · 30/36), 2026-12-02; H1/H2 on phones 1.3× their
+     24/28 · 20/27 (user, 2026-12-02) */
   --titles-h1-size-base: 31px; --titles-h1-line-height-base: 36px;
   --titles-h2-size-base: 26px; --titles-h2-line-height-base: 35px;
-  --titles-h3-size-base: 26px; --titles-h3-line-height-base: 29px;
-  --titles-h4-size-base: 20px; --titles-h4-line-height-base: 24px;   /* phones: in-section titles (cards, facts, prices), a step under H2/H3 */
+  --titles-h3-size-base: 20px; --titles-h3-line-height-base: 24px;
 }
 @media (min-width: 768px) {
   :root {
     --gutter: 32px; --frame: 12px; --section-gap: 112px;
     --titles-h1-size-base: 40px; --titles-h1-line-height-base: 46px;
     --titles-h2-size-base: 32px; --titles-h2-line-height-base: 42px;
-    --titles-h3-size-base: 24px; --titles-h3-line-height-base: 30px;
-    --titles-h4-size-base: 18px; --titles-h4-line-height-base: 24px;
+    --titles-h3-size-base: 22px; --titles-h3-line-height-base: 28px;
   }
 }
 @media (min-width: 1280px) {
@@ -114,7 +112,7 @@
     --gutter: 48px; --frame: 16px; --section-gap: 144px;
     --titles-h1-size-base: 53px; --titles-h1-line-height-base: 61px;
     --titles-h2-size-base: 40px; --titles-h2-line-height-base: 52px;
-    --titles-h3-size-base: 30px; --titles-h3-line-height-base: 36px;
+    --titles-h3-size-base: 24px; --titles-h3-line-height-base: 30px;   /* H3: card titles, 24 desktop / 20 phones (user, 2026-12-02) */
   }
 }
 
@@ -127,10 +125,25 @@
   --font-titles-h1-size: calc(var(--titles-h1-size-base) * var(--type-title-scale)); --font-titles-h1-line-height: calc(var(--titles-h1-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
   --font-titles-h2-size: calc(var(--titles-h2-size-base) * var(--type-title-scale)); --font-titles-h2-line-height: calc(var(--titles-h2-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
   --font-titles-h3-size: calc(var(--titles-h3-size-base) * var(--type-title-scale)); --font-titles-h3-line-height: calc(var(--titles-h3-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
-  --font-titles-h4-size: calc(var(--titles-h4-size-base) * var(--type-title-scale)); --font-titles-h4-line-height: calc(var(--titles-h4-line-height-base) * var(--type-title-scale) * var(--type-title-lh));
+  --font-titles-h4-size: var(--font-body-l-size); --font-titles-h4-line-height: var(--font-body-l-line-height); /* H4 = text L in size (user, 2026-12-02); bold like the other titles */
   --font-body-m-size: calc(var(--body-m-size-base) * var(--tb)); --font-body-m-line-height: calc(var(--body-m-line-height-base) * var(--tb) * var(--type-body-lh));
   --font-body-l-size: calc(var(--body-l-size-base) * var(--tb)); --font-body-l-line-height: calc(var(--body-l-line-height-base) * var(--tb) * var(--type-body-lh));
   --font-body-s-size: calc(var(--body-s-size-base) * var(--tb)); --font-body-s-line-height: calc(var(--body-s-line-height-base) * var(--tb) * var(--type-body-lh));
 }
 
 @media (max-width: 767px) { :root { --m-body: 0.8; } }
+
+/* ---- Buttons and numbers: their own text styles (user, 2026-12-02) ----
+   Buttons (and other controls: plan tabs, header buttons) don't shrink with the phone body factor; numbers in
+   metrics (hero stats, production facts) are bold tabular figures, a size between H3 and H2. */
+:root {
+  --button-size-base: 16px; --button-line-height-base: 20px;
+  --number-size-base: 24px; --number-line-height-base: 28px;
+  --font-button-size: calc(var(--button-size-base) * var(--type-body-scale)); --font-button-line-height: calc(var(--button-line-height-base) * var(--type-body-scale));
+  --font-button-weight: 500; --font-button-tracking: -0.01em;
+  --font-number-size: calc(var(--number-size-base) * var(--type-title-scale)); --font-number-line-height: calc(var(--number-line-height-base) * var(--type-title-scale));
+  --font-number-weight: var(--font-heading-weight); --font-number-tracking: -0.02em;
+}
+@media (max-width: 767px) { :root { --button-size-base: 14px; --button-line-height-base: 18px; } }
+@media (min-width: 768px) { :root { --number-size-base: 28px; --number-line-height-base: 32px; } }
+@media (min-width: 1280px) { :root { --number-size-base: 32px; --number-line-height-base: 36px; } }

@@ -74,7 +74,7 @@ img, svg, video { display: block; max-width: 100%; }
 .btn--ghost-reverse:hover { background: rgba(255,255,255,.08); }
 .btn--gradient { background: var(--bg-gradient-cta); color: var(--text-reverse); }
 .btn--block { width: 100%; }
-.btn--small { min-height: 36px; padding: var(--space-6) var(--space-16); font-size: var(--font-body-s-size); }
+.btn--small { min-height: 36px; padding: var(--space-6) var(--space-16); font-size: var(--font-body-m-size); }
 .link { text-decoration: underline; text-underline-offset: 3px; }
 .link:hover { color: var(--text-accent); }
 
@@ -145,6 +145,18 @@ main { position: relative; max-width: calc(var(--container) + 2px); margin-inlin
 @media (max-width: 1023px) { .rail-nav { display: none; } }
 /* phones/tablets: divider → title ≥ 2× title block → content (64 / 56 vs 28) */
 @media (max-width: 1023px) { .sec__head { margin-bottom: 28px; } }
+/* an aside that only holds the slider arrows is empty below 1024px (the arrows hide): drop it, or the head's 24px gap
+   still pushes the cards down (it made «С чем помогают пептиды» 52px from its cards instead of 28) */
+@media (max-width: 1023px) { .sec__aside:has(> .rail-nav:only-child) { display: none; } }
+/* .sec--cta-end: below 1024px the section's button (its .sec__aside) goes under the cards. The head opens up
+   (display: contents) and the section stacks titles → cards → button; it is the same one button (user, 2026-12-02). */
+@media (max-width: 1023px) {
+  .sec--cta-end { display: flex; flex-direction: column; }
+  .sec--cta-end > * { order: 2; min-width: 0; }
+  .sec--cta-end > .sec__head { display: contents; }
+  .sec--cta-end > .sec__head > .sec__titles { order: 1; padding-inline: var(--gutter); margin-bottom: 28px; }
+  .sec--cta-end > .sec__head > .sec__aside { order: 3; padding: 24px var(--gutter) 0; }
+}
 @media (max-width: 767px) { .sec { padding-top: 64px; } }
 
 /* ---- Buttons: Young 4EVER sky background + burgundy label (client, 2026-11-27) ---- */
@@ -248,3 +260,7 @@ a.logo:hover { opacity: .7; }
 /* Text settings hooks */
 body { font-weight: var(--font-body-weight); }
 .h1, .h2, .h3, .h4 { letter-spacing: var(--title-tracking) !important; }
+
+/* Text styles for controls and numbers (theme.css «Buttons and numbers») */
+.btn, .btn--small { font-size: var(--font-button-size); line-height: var(--font-button-line-height); font-weight: var(--font-button-weight); letter-spacing: var(--font-button-tracking); }
+.num { font-size: var(--font-number-size); line-height: var(--font-number-line-height); font-weight: var(--font-number-weight); letter-spacing: var(--font-number-tracking); font-variant-numeric: tabular-nums; }
