@@ -288,3 +288,11 @@ html[data-iter='v2'] { --glass-blur: 8px; --glass-saturate: 130%; --glass-sheen:
    clip made a hard line at the very edge (user, 2026-12-04) */
 html[data-iter='v2'] .rail-fade--r { background: linear-gradient(to right, rgb(255 255 255 / 0), rgb(255 255 255 / .85) 70%, rgb(255 255 255) 100%); }
 html[data-iter='v2'] .rail-fade--l { background: linear-gradient(to left, rgb(255 255 255 / 0), rgb(255 255 255 / .85) 70%, rgb(255 255 255) 100%); }
+
+/* v2: primary buttons in brown — burgundy fill, white label (user, 2026-12-08: «праймари кнопки коричневыми где
+   возможно»); the hover wave a step lighter. Where a button sits on a burgundy surface it stays sky (see .btn--on-wine). */
+[data-iter="v2"] .btn--primary { background: var(--palette-burgundy); color: #fff; }
+[data-iter="v2"] .btn--primary:hover { background: var(--palette-burgundy); }
+[data-iter="v2"] .btn--primary::before { background: #74414c; }
+[data-iter="v2"] .btn--primary.btn--on-wine { background: var(--palette-sky); color: var(--palette-burgundy); }
+[data-iter="v2"] .btn--primary.btn--on-wine::before { background: #e4f0fb; }
