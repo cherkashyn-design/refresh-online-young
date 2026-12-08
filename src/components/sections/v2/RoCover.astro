@@ -80,7 +80,7 @@ const courses = [...s.protocol.courses].sort((a, b) => Number(b.slug === FIRST) 
       {/* the fan: one Blender layer per product (tool/mocks/hero.py franchise-fan-<k>, k = 0 front), stacked back to
           front; each turns about the point its bottom meets the others' (4.2% 92.3% of the frame), so it spreads on hover */}
       <span class="ro__fan" aria-hidden="true">{[3, 2, 1, 0].map((k) => <img src={`/img/v2/ro/renders/franchise-fan-${k}.png`} alt="" loading="eager" width="1000" height="1000" style={`--k:${k}`} />)}</span>
-      <span class="btn btn--primary ro__go"><Icon name="arrow" size={16} /></span>
+      <span class="btn btn--primary btn--on-wine ro__go"><Icon name="arrow" size={16} /></span>
     </a>
   </div>
 </section>
