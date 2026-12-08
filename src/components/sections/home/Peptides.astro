@@ -6,22 +6,26 @@
 import Icon from '../../site/Icon.astro';
 import Lu from '../../site/Lu.astro';
 import { useContent } from '../../../data/i18n';
+import { isV2 } from '../../../data/look';
 const { peptides: s } = useContent(Astro.currentLocale).home;
+// v2: no consultation button here (client, 2026-12-07)
+const cta = !isV2(Astro.url);
 ---
-<section class="sec sec--cta-end pep" id={s.id} data-rail>
+<section class:list={['sec pep', { 'sec--cta-end': cta }]} id={s.id} data-rail>
   <div class="sec__head">
     <div class="sec__titles">
       <p class="eyebrow" data-reveal><Lu name="flask-conical" size={16} />{s.eyebrow}</p>
       <h2 class="h2 pep__title" data-reveal style="--i:1">{s.title}</h2>
     </div>
-    <div class="sec__aside" data-reveal style="--i:2">
+    {cta && <div class="sec__aside" data-reveal style="--i:2">
       <a class="btn btn--primary" href={s.cta.href}>{s.cta.label} <Icon name="arrow" size={16} /></a>
-    </div>
+    </div>}
   </div>
   <div class="rail-wrap">
   <ol class="rail pep__grid" data-reveal-group>
     {s.items.map((it, i) => (
       <li class="pep__cell" data-reveal>
+        {/* the moving line drawing on every page (v2 had still PNGs for a day — user, 2026-12-08: «анимации не работают») */}
         <div class="pep__art" aria-hidden="true"><canvas data-lines3d={['helix', 'ring', 'sphere'][i]}></canvas></div>
         <span class="pep__n">{it.n}</span>
         <h3 class="h3 pep__h">{it.title}</h3>
@@ -68,6 +72,8 @@ const { peptides: s } = useContent(Astro.currentLocale).home;
   :global([data-look='cards']) .pep__cell:nth-child(1) { background: var(--palette-cream); }
   :global([data-look='cards']) .pep__cell:nth-child(2) { background: var(--palette-sky-300); }
   :global([data-look='cards']) .pep__cell:nth-child(3) { background: var(--palette-tile); }
+  /* v2: one colour for all three (client, 2026-12-07), the grey of the product tiles, not the sand (user, 2026-12-08) */
+  :global(html[data-iter='v2']) .pep__cell:nth-child(n) { background: var(--palette-tile); }
   @media (min-width: 1024px) {
     :global([data-look='cards']) .pep__grid { padding-inline: var(--gutter); }
     :global([data-look='cards']) .pep__cell, :global([data-look='cards']) .pep__cell:first-child { padding: 36px 36px 44px; }

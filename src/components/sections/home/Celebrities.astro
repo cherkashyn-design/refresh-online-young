@@ -8,6 +8,9 @@ import Icon from '../../site/Icon.astro';
 import Lu from '../../site/Lu.astro';
 import { useContent } from '../../../data/i18n';
 const { celebrities: s } = useContent(Astro.currentLocale).home;
+import { isV2 } from '../../../data/look';
+// v2: each photo ripples under the pointer like the site's other photos (user, 2026-12-04)
+const water = isV2(Astro.url);
 ---
 <section class="sec stars">
   <div class="sec__head sec__head--center">
@@ -19,7 +22,9 @@ const { celebrities: s } = useContent(Astro.currentLocale).home;
   <ul class="stars__row" data-stars data-reveal="fade">
     {s.items.map((c, i) => (
       <li class:list={['star', { 'is-active': i === 2 }]} style={`--d:${i - 2}`} tabindex="0" data-star>
-        <img src={c.image} alt={c.name} loading="lazy" width="745" height="853" />
+        {water
+          ? <span class="water star__media" data-water><img src={c.image} alt={c.name} loading="lazy" width="745" height="853" /></span>
+          : <img src={c.image} alt={c.name} loading="lazy" width="745" height="853" />}
         <span class="star__name">{c.name}</span>
       </li>
     ))}
@@ -98,4 +103,10 @@ const { celebrities: s } = useContent(Astro.currentLocale).home;
     .star { transform: translateX(calc(var(--d) * 150px + var(--dx, 0px))) translateZ(calc(-1 * max(var(--d), -1 * var(--d)) * 120px)) rotateY(calc(var(--d) * -14deg)); }
   }
   @media (prefers-reduced-motion: reduce) { .star, .star__name { transition: none; } }
+  /* v2: the water wrapper takes over the photo's look (rounding, shadow, dimming, lift, saturation — the canvas
+     ignores styles on the <img>), the <img> inside just fills it */
+  .star__media { display: block; position: relative; border-radius: var(--radius-card); box-shadow: 0 30px 60px rgba(18,17,18,.12); opacity: calc(1 - max(var(--d), -1 * var(--d)) * .32); filter: saturate(.7); transition: transform .5s var(--ease-out), opacity .9s var(--ease-out), filter .9s var(--ease-out); }
+  .star.is-active .star__media, .star:hover .star__media { filter: none; }
+  .star:hover .star__media { opacity: 1; transform: translateY(-10px); }
+  .star .star__media img { opacity: 1; transform: none; filter: none; box-shadow: none; transition: none; }
 </style>

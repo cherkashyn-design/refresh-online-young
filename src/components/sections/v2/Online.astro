@@ -1,0 +1,232 @@
+---
+/**
+ * v2 · «100% онлайн, 100% удобно» (client, 2026-12-03: Ro «100% online, 100% convenient», «полностью слизать можно»).
+ * A rail of tall cards, each a title over a small picture of the service: a chat with the specialist on a photo,
+ * the AI assistant in the account (it lives here, not in the trust cards), daily tracking, delivery.
+ * There is no app yet (client): everything is shown as the web account.
+ * Pictures: chat — a woman texting on a sofa (prompt in tool/prompts/online-cards.md), AI — a «3D of lines» network
+ * on the sky (2026-12-08), tracking — a woman stretching, delivery — the open burgundy box (both Midjourney, 2026-12-08). Micro-animations (user, 2026-12-04):
+ *  · appearance — each card's photo settles in from a slight zoom, then its UI arrives in order: the specialist's
+ *    message rises, the two chat bubbles pop one after the other, the chart bars grow left to right, the delivery
+ *    pill slides up and the truck drives in;
+ *  · desktop (a mouse) — the photo answers the pointer with the site's water ripples, the UI drifts a little with it;
+ *    each card adds its own touch (bars re-grow, the truck drives on, the sparkle turns, the
+ *    message lifts);
+ *  · touch screens — no pointer, so small loops instead: the photo breathes, the avatar's online ring pulses, the AI
+ *    is «typing», the newest bar breathes, the truck rocks along.
+ *  Everything is off under prefers-reduced-motion.
+ */
+import Icon from '../../site/Icon.astro';
+import Lu from '../../site/Lu.astro';
+import { useContent } from '../../../data/i18n';
+const { online: s } = useContent(Astro.currentLocale).home.v2;
+/** bare (user, 2026-12-06): the cards go right under the personal account, without a section title of their own */
+interface Props { bare?: boolean }
+const { bare = false } = Astro.props;
+const bars = [38, 46, 44, 58, 64, 72, 86];
+---
+<section class:list={['sec onl', { 'onl--bare': bare }]} data-rail data-onl aria-label={bare ? s.title : undefined}>
+  <div class="sec__head">
+    {!bare && <div class="sec__titles">
+      <p class="eyebrow" data-reveal><Lu name="monitor-smartphone" size={16} />{s.eyebrow}</p>
+      <h2 class="h2" data-reveal style="--i:1">{s.title}</h2>
+    </div>}
+    <div class="sec__aside">
+      <div class="rail-nav">
+        <button type="button" data-rail-prev aria-label={s.prev}><Icon name="arrow" size={16} class="flip" /></button>
+        <button type="button" data-rail-next aria-label={s.next}><Icon name="arrow" size={16} /></button>
+      </div>
+    </div>
+  </div>
+  <div class="rail-wrap">
+    <ul class="rail onl__rail" data-reveal-group>
+      <li class="onl__card onl__card--photo onl__card--chat" data-reveal data-water-area>
+        <div class="water onl__media" data-water><img class="onl__photo" src={s.chat.image} alt="" loading="lazy" width="928" height="1232" /></div>
+        <p class="h3 onl__title">{s.chat.title}</p>
+        <div class="onl__msg glass-dark">
+          <span class="onl__from"><span class="onl__ava-w"><img class="onl__ava" src="/img/v2/specialist.webp" alt="" width="160" height="160" loading="lazy" /></span>{s.chat.from}</span>
+          <span>{s.chat.text}</span>
+        </div>
+      </li>
+      {/* the AI: no photo — a «3D of lines» network on the brand sky, as in «Как работают пептиды» (user, 2026-12-08) */}
+      <li class="onl__card onl__card--ai" data-reveal>
+        <div class="onl__art" aria-hidden="true"><canvas data-lines3d="mind"></canvas></div>
+        <p class="h3 onl__title">{s.ai.title}</p>
+        <div class="onl__chat">
+          <span class="onl__bubble onl__bubble--me">{s.ai.ask}</span>
+          <span class="onl__bubble onl__bubble--ai"><span class="onl__ai-ic"><Lu name="sparkles" size={14} /></span>{s.ai.answer}</span>
+          <span class="onl__typing" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+      </li>
+      <li class="onl__card onl__card--photo onl__card--track" data-reveal data-water-area>
+        <div class="water onl__media" data-water><img class="onl__photo" src="/img/v2/online-track.webp" alt="" loading="lazy" width="928" height="1232" /></div>
+        <p class="h3 onl__title">{s.track.title}</p>
+        <div class="onl__panel glass-dark">
+          <span class="onl__panel-l"><Lu name="activity" size={16} />{s.track.label}</span>
+          <span class="onl__bars" aria-hidden="true">{bars.map((h, i) => <span style={`height:${h}%;--b:${i}`}></span>)}</span>
+          <span class="onl__weeks" aria-hidden="true">{[1, 2, 3, 4].map((w) => <span>{w} {s.track.week}</span>)}</span>
+        </div>
+      </li>
+      <li class="onl__card onl__card--photo onl__card--delivery" data-reveal data-water-area>
+        <div class="water onl__media" data-water><img class="onl__photo" src={s.delivery.image} alt="" loading="lazy" width="928" height="1232" /></div>
+        <p class="h3 onl__title">{s.delivery.title}</p>
+        <div class="onl__status glass-dark"><span class="onl__status-ic"><Lu name="truck" size={16} /></span><span>{s.delivery.status}</span><b>{s.delivery.eta}</b></div>
+      </li>
+    </ul>
+    <span class="rail-fade rail-fade--l" aria-hidden="true"></span><span class="rail-fade rail-fade--r" aria-hidden="true"></span>
+  </div>
+</section>
+
+<script>
+  // Desktop pointer reaction: each card gets --mx / --my (−0.5…0.5) from the pointer; CSS turns them into a parallax.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-onl] .onl__card').forEach((card) => {
+      let raf = 0, x = 0, y = 0;
+      const set = () => { raf = 0; card.style.setProperty('--mx', x.toFixed(3)); card.style.setProperty('--my', y.toFixed(3)); };
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        x = (e.clientX - r.left) / r.width - 0.5; y = (e.clientY - r.top) / r.height - 0.5;
+        if (!raf) raf = requestAnimationFrame(set);
+      });
+      // is-hover drops the entrance delays, so the UI follows the pointer at once
+      card.addEventListener('pointerenter', () => card.classList.add('is-hover'));
+      card.addEventListener('pointerleave', () => { card.classList.remove('is-hover'); x = 0; y = 0; if (!raf) raf = requestAnimationFrame(set); });
+    });
+  }
+</script>
+
+<style>
+  /* bare: the cards continue the personal account block — no title, no gap of a new section; the rail is swiped/scrolled */
+  .onl--bare { padding-top: 0 !important; }
+  .onl--bare .sec__head { display: none; }
+  :global(.cab:has(+ .onl--bare)) { padding-bottom: 12px !important; }
+  .onl__rail { grid-auto-columns: 78%; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  .onl__card { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 20px; aspect-ratio: 3 / 4; padding: 24px; border-radius: var(--radius-card-l); }
+  .onl__title { max-width: 14ch; }
+  .onl__card--photo { color: var(--text-reverse); background: var(--bg-tertiary); }
+  .onl__card--sky { background: var(--palette-sky-300); }
+  .onl__card--cream { background: var(--palette-cream); }
+  .onl__card--tile { background: var(--palette-tile); }
+  .onl__media { position: absolute; inset: 0; z-index: -2; }
+  .onl__photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  .onl__card--photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgba(18,17,18,.35), rgba(18,17,18,.125) 30%, rgba(18,17,18,0) 50%); } /* half as dark as before (user, 2026-12-08) */
+  .onl__card--photo .onl__title { text-shadow: 0 1px 12px rgba(0,0,0,.2); }
+
+  /* the specialist's message: a white bubble at the bottom of the photo */
+  /* the specialist's message: dark glass (the shared .glass-dark tokens — blur, opacity, rim) with white text over the
+     photo (user, 2026-12-03) */
+  .onl__msg { margin-top: auto; display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px 16px 16px 4px; color: #fff; font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); }
+  .onl__from { display: inline-flex; align-items: center; gap: 8px; color: rgb(255 255 255 / .7); }
+  /* the specialist's photo (Unsplash stand-in, photo-1559839734) instead of an icon (user, 2026-12-04) */
+  .onl__ava { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .5); }
+
+  /* AI: the brand sky, dark text, the line network as the card's background, behind the chat */
+  /* a deep, muted blue in the photos' value range, white title, as the cards beside it (user, 2026-12-08: «сбалансируем
+     с другими карточками»); the network in light sky lines */
+  /* the gradient of the «Отслеживайте результат» photo (sampled from it, user 2026-12-08): night navy on top, a lit blue below, light from the right */
+  .onl__card--ai { color: var(--text-reverse);
+    background: radial-gradient(75% 55% at 100% 58%, rgb(150 180 206 / .5) 0%, rgb(150 180 206 / 0) 100%),
+      linear-gradient(180deg, #1d282f 0%, #253642 16%, #3a5d77 52%, #33566c 100%); }
+  .onl__card--ai .onl__bubble--me { background: var(--palette-sky); color: var(--text-main); }
+  /* a background the chat sits over (user: «на фон»): larger than the card, its lower edge on the card's bottom (user,
+     2026-12-08: «увеличь … прибита к нижней грани»); a square, so the network stays round */
+  .onl__art { position: absolute; left: -30%; bottom: -78%; width: 160%; aspect-ratio: 1; z-index: -1; pointer-events: none; }
+  .onl__art canvas { display: block; width: 100%; height: 100%; color: rgb(199 223 245 / .55); --lines-accent: rgb(199 223 245 / .95); } /* the signals in the lines' own sky (user, 2026-12-08) */
+  /* AI chat */
+  .onl__chat { margin-top: auto; display: grid; gap: 8px; }
+  .onl__bubble { max-width: 88%; padding: 10px 14px; border-radius: 16px; font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); }
+  .onl__bubble--me { justify-self: end; background: var(--palette-ink); color: #fff; border-bottom-right-radius: 4px; }
+  .onl__bubble--ai { justify-self: start; display: flex; gap: 8px; align-items: flex-start; background: #fff; color: var(--text-main); border-bottom-left-radius: 4px; }
+  .onl__ai-ic { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 6px; background: var(--palette-sky); color: var(--palette-sky-800); }
+
+  /* tracking: a small chart panel */
+  .onl__panel { margin-top: auto; display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: #fff; }
+  .onl__panel-l { display: inline-flex; align-items: center; gap: 8px; font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); color: var(--text-secondary); }
+  .onl__panel-l :global(.lu) { color: var(--palette-burgundy); }
+  .onl__bars { display: flex; align-items: flex-end; gap: 6px; height: 96px; }
+  .onl__bars span { flex: 1; border-radius: 4px 4px 2px 2px; background: var(--palette-sky); }
+  .onl__bars span:last-child { background: var(--palette-burgundy); }
+  .onl__weeks { display: flex; justify-content: space-between; color: var(--text-tertiary); font-size: 11px; line-height: 14px; }
+
+  /* delivery: the Midjourney box photo (user's pick, 2026-12-04) as the card, the status pill at its bottom */
+  .onl__product { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  .onl__card--photo .onl__status { margin-top: auto; }
+  .onl__status { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 14px; background: #fff; font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); }
+  .onl__status b { margin-left: auto; font-weight: 500; }
+  .onl__status-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--palette-sky-300); color: var(--palette-sky-800); }
+
+  @media (min-width: 768px) { .onl__rail { grid-auto-columns: calc((100% - 2 * var(--gutter) - 12px) / 2.3); } }
+  /* desktop: all four cards fit, so the rail fills the row and needs no arrows */
+  @media (min-width: 1024px) { .onl__rail { grid-auto-columns: minmax(0, 1fr); } .onl__card { padding: 28px; } .onl .sec__aside { display: none; } }
+
+  /* ── micro-animations (user, 2026-12-04) ── */
+  .onl__card { --mx: 0; --my: 0; }
+  .onl__card--track .onl__photo { object-position: 45% 40%; }
+  /* the panels on the photos: our dark glass with white text, as the specialist's message (user, 2026-12-08: the light
+     glass had too little contrast) */
+  .onl__card--photo .onl__panel, .onl__card--photo .onl__status { color: #fff; }
+  .onl__card--photo .onl__panel-l, .onl__card--photo .onl__weeks { color: rgb(255 255 255 / .72); }
+  .onl__card--photo .onl__panel-l :global(.lu) { color: var(--palette-sky); }
+
+  /* typing indicator under the AI answer */
+  .onl__typing { justify-self: start; display: inline-flex; gap: 4px; padding: 8px 12px; border-radius: 12px; background: rgb(255 255 255 / .9); }
+  .onl__typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--palette-sky-800); opacity: .35; animation: onl-type 1.2s infinite ease-in-out; }
+  .onl__typing i:nth-child(2) { animation-delay: .15s; } .onl__typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes onl-type { 0%, 60%, 100% { opacity: .35; translate: 0 0; } 30% { opacity: 1; translate: 0 -3px; } }
+
+  /* 1 · appearance: the photo settles from a slight zoom; the UI arrives in order once the card is in */
+  .onl__media { transform: scale(1.14); transition: transform 1.6s var(--ease-out); }
+  .onl__card.is-in .onl__media { transform: none; }
+  .onl__msg, .onl__bubble, .onl__typing, .onl__panel, .onl__status { opacity: 0; translate: 0 14px; transition: opacity .6s ease, translate .7s var(--ease-out), scale .6s var(--ease-out); }
+  .onl__card.is-in :is(.onl__msg, .onl__bubble, .onl__typing, .onl__panel, .onl__status) { opacity: 1; translate: calc(var(--mx) * 8px) calc(var(--my) * 8px); }
+  .onl__card.is-in .onl__msg { transition-delay: .45s; }
+  .onl__card.is-in .onl__bubble--me { transition-delay: .45s; }
+  .onl__card.is-in .onl__bubble--ai { transition-delay: .85s; }
+  .onl__card.is-in .onl__typing { transition-delay: 1.2s; }
+  .onl__card.is-in .onl__panel, .onl__card.is-in .onl__status { transition-delay: .45s; }
+  .onl__bubble { transform-origin: 100% 100%; scale: .92; } .onl__bubble--ai { transform-origin: 0 100%; }
+  .onl__card.is-in .onl__bubble { scale: 1; }
+  .onl__bars span { transform: scaleY(0); transform-origin: 50% 100%; transition: transform .8s var(--ease-out) calc(.6s + var(--b) * 70ms); }
+  .onl__card.is-in .onl__bars span { transform: none; }
+  .onl__status-ic :global(.lu) { translate: -26px 0; opacity: 0; transition: translate .8s var(--ease-out) .9s, opacity .4s ease .9s; }
+  .onl__card.is-in .onl__status-ic :global(.lu) { translate: 0 0; opacity: 1; }
+  .onl__status-ic { overflow: hidden; }
+  /* once in, the UI follows the pointer without the entrance delays */
+  .onl__card.is-in.is-hover :is(.onl__msg, .onl__bubble, .onl__typing, .onl__panel, .onl__status) { transition-delay: 0s; }
+
+  /* 2 · desktop: the photo answers the pointer with the site's water ripples (data-water, src/scripts/water.ts) instead
+     of moving (user, 2026-12-04); the UI drifts a little with the pointer; plus each card's own touch */
+  @media (hover: hover) and (pointer: fine) {
+    .onl__card { transition: box-shadow .5s ease; }
+    .onl__card:hover { box-shadow: 0 18px 40px rgb(18 17 18 / .14); }
+    .onl__card--chat:hover .onl__msg { translate: calc(var(--mx) * 8px) calc(var(--my) * 8px - 4px); }
+    .onl__card--ai:hover .onl__ai-ic { animation: onl-spin 1.2s var(--ease-out); }
+    .onl__card--track:hover .onl__bars span { animation: onl-regrow .9s var(--ease-out) calc(var(--b) * 50ms) both; }
+    .onl__card--delivery:hover .onl__status-ic :global(.lu) { animation: onl-drive 1.1s var(--ease-out); }
+  }
+  @keyframes onl-spin { from { rotate: 0deg; scale: 1; } 50% { scale: 1.2; } to { rotate: 180deg; scale: 1; } }
+  @keyframes onl-regrow { 0% { scale: 1 .35; } 100% { scale: 1 1; } }
+  @keyframes onl-drive { 0% { translate: 0 0; } 45% { translate: 30px 0; opacity: 0; } 50% { translate: -30px 0; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
+
+  /* 3 · touch screens: no pointer, so small loops */
+  @media (hover: none) {
+    .onl__card.is-in .onl__media { animation: onl-breathe 9s ease-in-out 1.6s infinite alternate; }
+    .onl__ava-w { position: relative; display: inline-grid; }
+    .onl__ava-w::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 1.5px #9fe3a5; animation: onl-ring 2.2s ease-out infinite; }
+    .onl__card.is-in .onl__ai-ic { animation: onl-spark 3s ease-in-out 1.5s infinite; }
+    .onl__card.is-in .onl__bars span:last-child { animation: onl-bar 2.4s ease-in-out 1.6s infinite; }
+    .onl__card.is-in .onl__status-ic :global(.lu) { animation: onl-rock 1.4s ease-in-out 1.8s infinite; }
+  }
+  @keyframes onl-breathe { from { scale: 1; } to { scale: 1.07; } }
+  @keyframes onl-ring { 0% { opacity: .9; scale: .9; } 100% { opacity: 0; scale: 1.5; } }
+  @keyframes onl-spark { 0%, 70%, 100% { rotate: 0deg; scale: 1; } 80% { rotate: 20deg; scale: 1.18; } 90% { rotate: -10deg; scale: 1; } }
+  @keyframes onl-bar { 0%, 100% { scale: 1 1; } 50% { scale: 1 1.12; } }
+  @keyframes onl-rock { 0%, 100% { translate: 0 0; rotate: 0deg; } 25% { translate: 1px -1.5px; rotate: -3deg; } 75% { translate: -1px 0; rotate: 2deg; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .onl__media, .onl__msg, .onl__bubble, .onl__typing, .onl__panel, .onl__status, .onl__bars span, .onl__status-ic :global(.lu) { transition: none !important; animation: none !important; transform: none !important; opacity: 1 !important; translate: none !important; scale: none !important; }
+    .onl__typing i, .onl__ava-w::after { animation: none !important; }
+  }
+  :global(.no-js) .onl__card :is(.onl__msg, .onl__bubble, .onl__typing, .onl__panel, .onl__status) { opacity: 1; translate: none; scale: none; }
+  :global(.no-js) .onl__bars span, :global(.no-js) .onl__media { transform: none; }
+</style>

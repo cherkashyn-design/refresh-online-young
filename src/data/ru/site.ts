@@ -25,18 +25,24 @@ export const mainNav = [
 export const navMenu = {
   eyebrow: 'Направления',
   feature: { label: 'Подобрать программу', href: '/onboarding/program', image: '/img/young/hero-mobile-y4e.webp' },
+  /** v2: no programs / plans any more (2026-12-06) — the card leads to the catalogue */
+  featureV2: { label: 'Перейти в каталог', href: '/app/pharmacy' },
 };
 
 export const authNav = {
   login: { label: 'Войти', href: '/login' },
   register: { label: 'Создать аккаунт', href: '/register' },
   book: { label: 'Начать', href: '/app/contacts' },
+  cabinet: { label: 'Кабинет', href: '/app' },
 };
 
 export const languages = [
   { code: "RU", locale: "ru", href: "/" },
   { code: "EN", locale: "en", href: "/en/" },
 ];
+
+/** v2 (user, 2026-12-06): the directions are called courses everywhere — the header link, its menu, the bottom bar */
+export const v2Nav = { courses: 'Курсы', coursesShort: 'Курсы' };
 
 /** Mobile bottom bar (the original shows it below 1024px). */
 export const bottomNav = [

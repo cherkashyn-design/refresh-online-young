@@ -13,16 +13,15 @@ import '../styles/gradients.css';
 import Header from '../components/site/Header.astro';
 import Footer from '../components/site/Footer.astro';
 import BottomNav from '../components/site/BottomNav.astro';
-import TypePanel from '../components/site/TypePanel.astro';
 import { useContent } from '../data/i18n';
-import { isCards, lookOf } from '../data/look';
+import { isCards, isV2, lookOf } from '../data/look';
 const { brand } = useContent(Astro.currentLocale).site;
 
 interface Props { title?: string; description?: string }
 const { title = brand.name, description = brand.description } = Astro.props;
 ---
 <!doctype html>
-<html lang={Astro.currentLocale ?? 'ru'} class="no-js" data-look={isCards(Astro.url) ? 'cards' : 'lines'} data-tone={lookOf(Astro.url) === 'gradients' ? 'grad' : lookOf(Astro.url) === 'renders' ? 'renders' : undefined}>
+<html lang={Astro.currentLocale ?? 'ru'} class="no-js" data-look={isCards(Astro.url) ? 'cards' : 'lines'} data-tone={lookOf(Astro.url) === 'gradients' ? 'grad' : lookOf(Astro.url) === 'renders' ? 'renders' : undefined} data-iter={isV2(Astro.url) ? 'v2' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,10 +36,6 @@ const { title = brand.name, description = brand.description } = Astro.props;
     <link rel="preload" href="/fonts/geologica-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>document.documentElement.classList.remove('no-js');</script>
-    <script is:inline>
-      // «Текст» widget values, applied before first paint (shared by all looks via localStorage).
-      try { var tp = JSON.parse(localStorage.getItem('type-params-2026-12-02') || '{}'); for (var k in tp) { var v = tp[k]; if (k.indexOf('--font-display') === 0 && k === '--font-display' || k === '--font-body') v = '"' + v + '", "Geologica", "Helvetica Neue", Arial, sans-serif'; else if (k === '--title-tracking') v = v + 'em'; document.documentElement.style.setProperty(k, v); } } catch (e) {}
-    </script>
   </head>
   <body class="has-bottom-nav">
     <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -54,8 +49,21 @@ const { title = brand.name, description = brand.description } = Astro.props;
     <Header />
     <main><slot /></main>
     <Footer />
+    {isV2(Astro.url) && (
+      <script is:inline>
+        // v2 titles: correct line breaks (client, 2026-12-03) — a non-breaking space after one- and two-letter words,
+        // «для» and numbers («100% онлайн», «со специалистом»), and before a dash, so none of them is left hanging at
+        // a line end. Runs before first paint, right after the content; text-wrap: balance does the rest (base.css).
+        (function () {
+          var re = /(?<=^|[\s\u00a0(«"])([А-Яа-яЁёA-Za-z]{1,2}|для|Для|\d+[%₽]?)\s+/g;
+          document.querySelectorAll('h1, h2, h3, .h1, .h2, .h3').forEach(function (el) {
+            var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+            while ((n = w.nextNode())) n.nodeValue = n.nodeValue.replace(re, '$1\u00a0').replace(/\s+—/g, '\u00a0—');
+          });
+        })();
+      </script>
+    )}
     <BottomNav />
-    <TypePanel />
     <script>
       import { initReveal, initRails, initButtonWaves } from '../scripts/reveal';
       import { initWater } from '../scripts/water';

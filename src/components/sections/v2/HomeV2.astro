@@ -1,0 +1,57 @@
+---
+/**
+ * Homepage, v2 iteration (client feedback 2026-12-03; references ro.co / forhers.com). The cards look, two states:
+ *  · guest (/v2/, /en/v2/): a simple hero with one action, the plan choice;
+ *  · signed-in member (/v2/member/, /en/v2/member/): «С возвращением, Имя», the plan / assistant / directions
+ *    progress cards, then only the catalogue as selections: recently bought, most popular, categories.
+ * Guest order (client, 2026-12-06): hero → what peptides do → how → popular → the app → production → celebrities →
+ * video stories → journal → the catalogue band. New blocks: products as Ro cards (raised above production), «100% онлайн», the personal account, trust cards in the
+ * production block, video reviews (placeholders). Every other block is kept as is. /cards/ stays the previous version.
+ */
+import Base from '../../../layouts/Base.astro';
+import Hero from '../home/Hero.astro';
+import Directions from '../home/Directions.astro';
+import Peptides from '../home/Peptides.astro';
+import Production from '../home/Production.astro';
+import Celebrities from '../home/Celebrities.astro';
+import JournalTeaser from '../home/JournalTeaser.astro';
+import MemberCover from './MemberCover.astro';
+import Products from './Products.astro';
+import Online from './Online.astro';
+import VideoReviews from './VideoReviews.astro';
+import Categories from './Categories.astro';
+import Cabinet from './Cabinet.astro';
+import RoCover from './RoCover.astro';
+import { isMember, isRo } from '../../../data/look';
+const member = isMember(Astro.url);
+// /v2/ro/: the guest page with Ro-style cards in place of the hero (user, 2026-12-04)
+const ro = isRo(Astro.url);
+---
+<Base>
+  {member ? (
+    <>
+      {/* signed in: the account's cards, then only the catalogue — nothing to sell or explain (user, 2026-12-03) */}
+      <MemberCover />
+      <Products set="recent" />
+      <Products set="popular" />
+      <Categories />
+    </>
+  ) : (
+    <>
+      {/* the guest page in the client's structure of 2026-12-06; the final CTA is the course choice */}
+      {ro ? <RoCover /> : <Hero single />}   {/* 1 · hero: catalogue, courses, AI assistant, B2B (the /v2/ hero is the simple variant, for an A/B test) */}
+      <Peptides />                           {/* 2 · how peptides work — before the courses (user, 2026-12-06) */}
+      <Products />                           {/* 4 · popular peptides */}
+      <Cabinet />                            {/* 5 · our app: the account… */}
+      <Online bare />                        {/*     …and its key features, right under it: no section of their own (user, 2026-12-06) */}
+      <Production trust />                   {/* 6 · our own production: trust */}
+      <Celebrities />                        {/* 7 · celebrities trust us */}
+      <VideoReviews />                       {/* 8 · client stories on video (the text reviews are dropped: they doubled it) */}
+      {/* 9–10 · the journal slides up off the final CTA; the wrapper keeps the CTA's sticking to this stretch only */}
+      <div class="v2-end">
+        <JournalTeaser />                    {/* 9 · journal */}
+        <Directions />                       {/* 10 · «Выберите свой курс» — the final CTA (user, 2026-12-06; the footer band is off on v2) */}
+      </div>
+    </>
+  )}
+</Base>

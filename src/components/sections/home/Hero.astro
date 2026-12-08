@@ -8,16 +8,25 @@
 import Icon from '../../site/Icon.astro';
 import Lu from '../../site/Lu.astro';
 import { useContent } from '../../../data/i18n';
-const { hero: s } = useContent(Astro.currentLocale).home;
+const home = useContent(Astro.currentLocale).home;
+// v2: its own text and one action, the catalogue (no plans since 2026-12-06)
+const s = isV2(Astro.url) ? { ...home.hero, ...home.v2.hero } : home.hero;
+/** single: one action only — the catalogue (v2 guest homepage; «в hero одно действие», 2026-12-03). */
+interface Props { single?: boolean }
+const { single = false } = Astro.props;
 import { renderOn } from '../../../data/renders';
 const rd = renderOn(Astro.url, 'hero-desktop'), rm = renderOn(Astro.url, 'hero-mobile');
-const heroImg = rd ? { ...s.image, src: rd, width: 2400, height: 1344 } : s.image;
-const heroImgM = rm ? { ...s.imageMobile, src: rm, width: 1000, height: 1786 } : s.imageMobile;
+import { isV2 } from '../../../data/look';
+import { v2Hero } from '../../../data/v2images';
+const v2 = isV2(Astro.url); // v2 pages: the new reference-style hero (src/data/v2images.ts)
+const heroImg = v2 ? { ...s.image, ...v2Hero.desktop } : rd ? { ...s.image, src: rd, width: 2400, height: 1344 } : s.image;
+const heroImgM = v2 ? { ...s.imageMobile, ...v2Hero.mobile } : rm ? { ...s.imageMobile, src: rm, width: 1000, height: 1786 } : s.imageMobile;
 ---
 <section class="hero" data-water-area>
   <div class="water hero__media" data-water>
     <picture>
-      <source media="(max-width: 767px)" srcset={heroImgM.src} width={heroImgM.width} height={heroImgM.height} />
+      {/* v2: the portrait frame also on tablets — the landscape one, cropped to a portrait screen, hid the vial */}
+      <source media={v2 ? '(max-width: 1023px)' : '(max-width: 767px)'} srcset={heroImgM.src} width={heroImgM.width} height={heroImgM.height} />
       <img src={heroImg.src} width={heroImg.width} height={heroImg.height} alt={heroImg.alt} fetchpriority="high" />
     </picture>
   </div>
@@ -30,7 +39,7 @@ const heroImgM = rm ? { ...s.imageMobile, src: rm, width: 1000, height: 1786 } :
       <p class="hero__text" data-reveal style="--i:2">{s.text}</p>
       <div class="hero__ctas" data-reveal style="--i:3">
         <a class="btn btn--primary" href={s.primary.href}>{s.primary.label} <Icon name="arrow" size={16} /></a>
-        <a class="btn btn--glass-dark" href={s.secondary.href}>{s.secondary.label}</a>
+        {!single && <a class="btn btn--glass-dark" href={s.secondary.href}>{s.secondary.label}</a>}
       </div>
     </div>
     <ul class="hero__stats">
@@ -72,6 +81,8 @@ const heroImgM = rm ? { ...s.imageMobile, src: rm, width: 1000, height: 1786 } :
   .hero { width: 100vw; margin-left: calc(50% - 50vw); position: relative; min-height: max(640px, 100svh); display: flex; align-items: flex-end; overflow: hidden; background: var(--bg-tertiary); color: var(--text-reverse); }
   .hero__media { position: absolute; inset: -12% 0 0 0; will-change: transform; } /* taller than the hero: room for the parallax */
   .hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
+  /* v2 tablets (portrait frame): keep its lower part, so her face and the vial sit above the headline */
+  @media (min-width: 768px) and (max-width: 1023px) { :global(html[data-iter='v2']) .hero__media img { object-position: 50% 100%; } }
   .hero__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(18,17,18,.62) 0%, rgba(18,17,18,.28) 34%, rgba(18,17,18,0) 62%), linear-gradient(to right, rgba(18,17,18,.25), rgba(18,17,18,0) 55%); }
   .hero__content { position: relative; width: 100%; display: grid; gap: 32px; padding: 0 var(--gutter) var(--gutter); pointer-events: none; }
   .hero__content a { pointer-events: auto; }

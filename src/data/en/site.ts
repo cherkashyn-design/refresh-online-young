@@ -26,18 +26,22 @@ export const mainNav = [
 export const navMenu = {
   eyebrow: 'Directions',
   feature: { label: 'Find your program', href: '/onboarding/program', image: '/img/young/hero-mobile-y4e.webp' },
+  featureV2: { label: 'Go to the catalogue', href: '/app/pharmacy' },
 };
 
 export const authNav = {
   login: { label: 'Sign in', href: '/login' },
   register: { label: 'Create account', href: '/register' },
   book: { label: 'Get started', href: '/app/contacts' },
+  cabinet: { label: 'My account', href: '/app' },
 };
 
 export const languages = [
   { code: 'RU', locale: 'ru', href: '/' },
   { code: 'EN', locale: 'en', href: '/en/' },
 ];
+
+export const v2Nav = { courses: 'Courses', coursesShort: 'Courses' };
 
 export const bottomNav = [
   { label: 'Home', href: '/en/', icon: 'house' },

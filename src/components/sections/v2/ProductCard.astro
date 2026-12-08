@@ -1,0 +1,66 @@
+---
+/**
+ * v2 · One Ro-style product card (Products.astro rails, Categories.astro groups): the product on its tile with the
+ * task's icon top left (the courses' animated icons on the sky, as on the course cards — user, 2026-12-08; it was a
+ * text tag), name, what it is, the price. No dose plates (user, 2026-12-08).
+ * No buttons (user, 2026-12-04): the tile and the name open the product page; on hover the grey tile grows to 105%.
+ */
+import Lu from '../../site/Lu.astro';
+import products from '../../../data/generated/products.json';
+import { useContent } from '../../../data/i18n';
+import { isPen, localized, productHref } from '../../../data/products';
+import { existsSync } from 'node:fs';
+import { courseIcons } from '../../../data/ro-courses';
+type Item = ReturnType<typeof localized> & { date?: string };
+interface Props { p: Item; bought?: string }
+const { p, bought } = Astro.props;
+const { v2 } = useContent(Astro.currentLocale).home;
+const s = v2.products;
+const en = Astro.currentLocale === 'en';
+// the catalogue render (tool/mocks/catalog.py → public/img/products-3d, PNG with alpha, matted on the tile colour)
+// first, then the older 2D still, then the site's cut-out
+const still = (img: string) => {
+  const n = img.split('/').pop()!.replace(/[.][a-z0-9]+$/i, '');
+  if (existsSync(`public/img/products-3d/${n}.png`)) return `/img/products-3d/${n}.png`;
+  return existsSync(`public/img/products-2d/${n}.webp`) ? `/img/products-2d/${n}.webp` : img;
+};
+const info = s.info[p.name] ?? s.info[products.find((x) => x.id === p.id)!.name];
+// the task → the icon of the course it belongs to: weight and fat — weight loss, energy — energy, recovery — beauty
+const icon = info && courseIcons[{ weight: 'weight-loss', fat: 'weight-loss', energy: 'energy', recovery: 'beauty' }[info.tone]];
+const type = isPen(p) ? s.types.pen : p.image.includes('bacterostatic') ? s.types.water : s.types.vial;
+---
+<article class="pc__card">
+  <a class="pc__img" href={productHref(p, en)} tabindex="-1" aria-hidden="true" data-pen={isPen(p) ? '' : undefined}>
+    <img src={still(p.image)} alt="" loading="lazy" />
+    {icon && <span class="pc__tag"><Lu name={icon} size={20} /><span class="pc__tag-t">{info!.tag}</span></span>}
+  </a>
+  <div class="pc__info">
+    <h3 class="h3 pc__name"><a href={productHref(p, en)}>{p.name}</a></h3>
+    <p class="pc__meta">{type}{info && <> · {info.what}</>}</p>
+    <p class="pc__price">{p.doses.length > 1 && <>{s.from} </>}{p.price}</p>
+    {bought && p.date && <p class="pc__bought"><Lu name="check" size={14} />{bought} {p.date}</p>}
+  </div>
+</article>
+
+<style>
+  /* Ro card: the product photo is its own rounded tile; the text and buttons sit under it on the page */
+  .pc__card { display: flex; flex-direction: column; width: 100%; }
+  .pc__img { position: relative; display: block; aspect-ratio: 1; border-radius: var(--radius-card-l); background: var(--palette-tile); overflow: hidden; transition: transform .6s var(--ease-out); }
+  .pc__img img { position: absolute; inset: 10%; width: 80%; height: 80%; object-fit: contain; }
+  /* vials 20% larger than the old 80% box (user, 2026-12-07): 96% of the tile height */
+  .pc__img:not([data-pen]) img { inset: 2% 10%; height: 96%; }
+  .pc__img[data-pen] img { inset: 4% 10%; height: 92%; }
+  /* hover: the grey tile (with its product and tag) grows to 105%; the rails leave room for it (Products / Categories) */
+  .pc__card:hover .pc__img { transform: scale(1.05); }
+  .pc__info { display: grid; justify-items: start; gap: 4px; padding: 16px 2px 0; }
+  .pc__name a { color: inherit; }
+  .pc__meta { color: var(--text-secondary); font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
+  .pc__price { margin-top: 4px; font-size: var(--font-body-l-size); line-height: var(--font-body-l-line-height); font-weight: 500; }
+  /* the task the peptide serves: its course's icon on a sky plate, top left (as .dir__ic on the course cards) */
+  .pc__tag { position: absolute; top: 12px; left: 12px; z-index: 1; display: flex; align-items: center; height: 40px; padding-inline: 10px; border-radius: 8px; background: var(--palette-sky); color: var(--palette-burgundy); }
+  /* on hover the plate opens to the right with what the product is for (user, 2026-12-08) */
+  .pc__tag-t { display: block; max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); font-weight: 500; transition: max-width .45s var(--ease-out), margin .45s var(--ease-out), opacity .3s ease; }
+  .pc__tag:hover .pc__tag-t { max-width: 22ch; margin-left: 8px; opacity: 1; }
+  .pc__bought { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--text-secondary); font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); }
+  .pc__bought :global(.lu) { color: #2e6140; }
+</style>

@@ -1,0 +1,257 @@
+---
+/**
+ * v2 · Ro-style cover for guests (/v2/ro/, user, 2026-12-04 — reference: ro.co «Healthier on Ro»). The four entries of
+ * the platform as a bento (user, 2026-12-06):
+ *  · the catalogue (top right on desktop, left under the courses on phones — swapped with the courses, client 2026-12-07) — popular products peeking up from the card's bottom,
+ *    «В каталог»; nothing moves (user: «без сложной анимации»);
+ *  · the courses — a photo on the whole card; the title is the course's icon and name, sliding in and fading one
+ *    after another; the photo and the course's key products (bottom left, src/data/ro-courses.ts) change with it;
+ *    «Все курсы» (user, 2026-12-06: no section title, no «новинка»);
+ *  · «AI-ассистент и лекции в кабинете» — the hands-and-phone cut-out of the account, a round arrow;
+ *  · «Станьте частью франшизы Refresh» — burgundy, our products fanned out of the bottom-left corner, spreading on hover (user, 2026-12-08), a round
+ *    arrow to the franchise site.
+ * The page h1 is the catalogue card's title (user, 2026-12-06; «Здоровее с Refresh» is gone).
+ */
+import Icon from '../../site/Icon.astro';
+import Lu from '../../site/Lu.astro';
+import { useContent } from '../../../data/i18n';
+import { courseIcons, courseLook } from '../../../data/ro-courses';
+const { ro: s } = useContent(Astro.currentLocale).home.v2;
+const lang = Astro.currentLocale === 'en' ? 'en' : 'ru';
+// RU: the user's hand holding the phone with the AI screen (Artboard, 2026-12-08); EN keeps its picture (English UI)
+const phone = lang === 'ru';
+// the hero opens on a course with a woman in the photo (client, 2026-12-07); the rest keep their order
+const FIRST = 'beauty';
+const courses = [...s.protocol.courses].sort((a, b) => Number(b.slug === FIRST) - Number(a.slug === FIRST));
+---
+<section class="ro">
+  <div class="ro__grid" data-reveal-group>
+    <a class="ro__card ro__cat" href={s.href} data-reveal>
+      <h1 class="ro__card-t ro__cat-t">{s.catalog.title}</h1> {/* still the page's h1, but sized as the other cards' h3 (client, 2026-12-07) */}
+      <span class="ro__cat-row"><span class="btn btn--primary">{s.start} <Icon name="arrow" size={16} /></span></span>
+      {/* products floating close up, one in focus, the others soft and cut by the frame (user's reference, 2026-12-08);
+          one Blender render (tool/mocks/hero.py catalog-float); phones get the two-vial crop */}
+      <picture class="ro__pop" aria-hidden="true">
+        <source media="(min-width: 768px)" srcset="/img/v2/ro/renders/catalog-float.png" width="2400" height="1300" />
+        <img src="/img/v2/ro/renders/catalog-float-m.png" alt="" loading="eager" width="1200" height="1600" />
+      </picture>
+    </a>
+
+    <a class="ro__card ro__proto" href={s.protocol.href} data-reveal data-water-area aria-label={s.protocol.title}>
+      {courses.map((c, i) => {
+        const look = courseLook[c.slug];
+        return (
+          <span class:list={['ro__course', { 'is-on': i === 0 }]} data-course={i} aria-hidden="true">
+            {/* the photo ripples under the pointer like the site's other photos (user, 2026-12-08) */}
+            <span class="water ro__course-face" data-water data-water-off={i === 0 ? undefined : ''}><img src={look.image} alt="" loading={i === 0 ? 'eager' : 'lazy'} style={`object-position:${look.focus}`} /></span>
+            {/* the course's products peek out of the card's corner: a Blender render per course (tool/mocks/hero.py) */}
+            <img class="ro__course-peek" src={`/img/v2/ro/renders/course-${c.slug}.png`} alt="" loading={i === 0 ? 'eager' : 'lazy'} width="1500" height="1500" />
+          </span>
+        );
+      })}
+      {/* the slider: arrows and a bar per course, top right, as tall as the icon (user, 2026-12-08); the current bar fills
+          while its course shows. Spans, not buttons: the whole card is a link (the script stops the click) */}
+      <span class="ro__nav glass-dark">
+        <span class="ro__arr" role="button" tabindex="0" aria-label={lang === 'en' ? 'Previous course' : 'Предыдущий курс'} data-step="-1"><Lu name="chevron-left" size={18} /></span>
+        <span class="ro__dots" aria-hidden="true">{courses.map((_, i) => <span class:list={['ro__dot', { 'is-on': i === 0 }]} data-dot={i}></span>)}</span>
+        <span class="ro__arr" role="button" tabindex="0" aria-label={lang === 'en' ? 'Next course' : 'Следующий курс'} data-step="1"><Lu name="chevron-right" size={18} /></span>
+      </span>
+      <span class="ro__plans" data-ro-plans>
+        {courses.map((c, i) => (
+          <span class:list={['ro__plan', { 'is-on': i === 0 }]} data-plan={i}>
+            <span class="ro__plan-ic"><Lu name={courseIcons[c.slug] ?? 'sparkles'} size={22} /></span>
+            <span class="h1 ro__plan-t">{c.name.replace(/-/g, '\u2011')}</span>
+          </span>
+        ))}
+      </span>
+      <span class="btn btn--primary ro__pill">{s.protocol.cta} <Icon name="arrow" size={16} /></span>
+    </a>
+
+    <a class="ro__card ro__small ro__ai" href={s.ai.href} data-reveal aria-label={s.ai.go}>
+      <p class="ro__card-t">{s.ai.title}</p>
+      {phone
+        ? <img class="ro__ai-img ro__ai-img--phone" src="/img/v2/ro/ai-phone.webp" alt="" loading="eager" width="900" height="1633" />
+        : <img class="ro__ai-img" src={s.ai.image} alt="" loading="eager" width="1400" height="1169" />}
+      <span class="btn btn--primary ro__go"><Icon name="arrow" size={16} /></span>
+    </a>
+
+    <a class="ro__card ro__small ro__coa" href={s.b2b.href} target="_blank" rel="noopener" data-reveal aria-label={s.b2b.go}>
+      <p class="ro__card-t">{s.b2b.title}</p>
+      {/* the fan: one Blender layer per product (tool/mocks/hero.py franchise-fan-<k>, k = 0 front), stacked back to
+          front; each turns about the point its bottom meets the others' (4.2% 92.3% of the frame), so it spreads on hover */}
+      <span class="ro__fan" aria-hidden="true">{[3, 2, 1, 0].map((k) => <img src={`/img/v2/ro/renders/franchise-fan-${k}.png`} alt="" loading="eager" width="1000" height="1000" style={`--k:${k}`} />)}</span>
+      <span class="btn btn--primary ro__go"><Icon name="arrow" size={16} /></span>
+    </a>
+  </div>
+</section>
+
+<script>
+  import { waterSync } from '../../../scripts/water';
+  // The courses: every 3.5 s the next course's plate slides in (the current one slides up and fades away) and the
+  // photo with its products crossfades with it.
+  document.querySelectorAll<HTMLElement>('[data-ro-plans]').forEach((box) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const card = box.parentElement!;
+    const plans = [...box.querySelectorAll<HTMLElement>('[data-plan]')];
+    const looks = [...card.querySelectorAll<HTMLElement>('[data-course]')];
+    const dots = [...card.querySelectorAll<HTMLElement>('[data-dot]')];
+    let i = 0, visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(card);
+    const go = (step: number) => {
+      const prev = plans[i];
+      i = (i + step + plans.length) % plans.length;
+      prev.classList.remove('is-on'); prev.classList.add('is-out');
+      setTimeout(() => prev.classList.remove('is-out'), 700);
+      plans[i].classList.add('is-on');
+      looks.forEach((l, k) => l.classList.toggle('is-on', k === i));
+      // only the shown photo keeps a water canvas (one WebGL context, not six): the new one gets it now, the old one
+      // gives it back once it has faded out
+      const face = (k: number) => looks[k].querySelector<HTMLElement>('[data-water]');
+      const was = looks.findIndex((l, k) => k !== i && face(k) && !face(k)!.hasAttribute('data-water-off'));
+      const now = face(i);
+      if (now) { now.removeAttribute('data-water-off'); waterSync(now); }
+      if (was >= 0) setTimeout(() => { const f = face(was)!; if (!looks[was].classList.contains('is-on')) { f.setAttribute('data-water-off', ''); waterSync(f); } }, 1000);
+      dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+    };
+    // the arrows: a step back or forward, and the 3.5 s count starts again (so does the bar's fill)
+    let timer = 0;
+    const run = () => { clearInterval(timer); timer = window.setInterval(() => { if (visible && !document.hidden) go(1); }, 3500); };
+    card.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => {
+      const act = (e: Event) => { e.preventDefault(); e.stopPropagation(); go(+b.dataset.step!); run(); };
+      b.addEventListener('click', act);
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') act(e); });
+    });
+    run();
+  });
+</script>
+
+<style>
+  /* clears the floating header; same gutter as the sections */
+  .ro { padding: 92px var(--gutter) calc(var(--section-gap) / 2); }
+
+  .ro__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ro__card { position: relative; isolation: isolate; overflow: hidden; clip-path: inset(0 round var(--radius-card-l)); display: flex; flex-direction: column; border-radius: var(--radius-card-l); padding: 15px; color: var(--text-main); }
+  .ro__card-t { position: relative; z-index: 1; max-width: 16ch; font-size: var(--font-titles-h3-size); line-height: var(--font-titles-h3-line-height); font-weight: var(--font-heading-weight); letter-spacing: var(--title-tracking); }
+  /* our buttons (.btn--primary: sky, burgundy label, 8px corners — user, 2026-12-04); only their place here */
+  .ro__pill { position: relative; z-index: 1; align-self: flex-end; margin-top: auto; }
+  .ro__go { position: absolute; right: 15px; bottom: 15px; z-index: 1; width: 48px; min-width: 0; padding: 0; transition: transform .35s var(--ease-out); }
+
+  /* the catalogue: popular products standing in a row and peeking up from the bottom edge; nothing moves but a lift
+     on hover */
+  .ro__cat { grid-column: 1; grid-row: 2 / span 2; min-height: 420px; background: linear-gradient(180deg, #f4f2ee, #e9e4dc); }
+  .ro__cat-t { position: relative; z-index: 1; max-width: 12ch; }
+  .ro__cat-text { position: relative; z-index: 1; margin-top: 8px; max-width: 26ch; color: rgb(18 17 18 / .7); font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
+  .ro__cat-row { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+  /* the render fills the card behind the title (desktop) / the card's lower part (phones); a slow drift on hover */
+  .ro__pop { position: absolute; right: 0; bottom: 0; z-index: 0; width: 120%; pointer-events: none; }
+  .ro__pop img { display: block; width: 100%; height: auto; transform-origin: 70% 100%; transition: transform 1.2s var(--ease-out); }
+  .ro__cat:hover .ro__pop img { transform: scale(1.03); }
+
+  /* the courses: the photo, the course name as the title, its products, «Все курсы» */
+  .ro__proto { grid-column: 1 / -1; grid-row: 1; min-height: 380px; background: #eceae6; }
+  /* the preview of the current course: a face on the whole card and the course's key products standing in front of it */
+  .ro__course { position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .9s ease; }
+  .ro__course::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgb(18 17 18 / .5), rgb(18 17 18 / 0) 42%), linear-gradient(to top, rgb(18 17 18 / .25), rgb(18 17 18 / 0) 30%); }
+  .ro__course.is-on { opacity: 1; }
+  .ro__course-face { position: absolute; inset: 0; transform: scale(1.04); transition: transform 3.2s ease; }
+  .ro__course-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ro__course.is-on .ro__course-face { transform: scale(1); }
+  /* the course's products stand bottom left (phones: over the full-width button) */
+  /* the course's products lean out of the bottom-right corner, cut by the card's edge; they slide in with the course */
+  /* 2.5× the first size (user, 2026-12-08): the render (every course at one scale, its group in the middle of the
+     square) is pinned by its centre near the card's bottom-right corner, so only the group's upper-left part shows */
+  .ro__course-peek { position: absolute; right: 0; bottom: 0; width: 140%; height: auto; max-width: none; filter: drop-shadow(0 16px 22px rgb(18 17 18 / .3)); transform: translate(34%, 26%); opacity: 0; transition: opacity .6s ease .3s, transform .8s var(--ease-out) .3s; }
+  /* hover: the products come a little closer (user, 2026-12-08) */
+  .ro__proto:hover .ro__course.is-on .ro__course-peek { transform: translate(28%, 20%) scale(1.05); transition-delay: 0s; }
+  .ro__course.is-on .ro__course-peek { transform: translate(28%, 20%); opacity: 1; }   /* 13% higher: the vial's label was cut (user, 2026-12-08) */
+  /* one transform, no separate translate/scale: the CSS minifier dropped `translate` when they were mixed (live 2026-12-08) */
+  /* the button moves to the left: the corner on the right is the products' */
+  .ro__proto .ro__pill { align-self: flex-start; }
+  /* phones: the catalogue card is narrow, so its button takes the full width */
+  @media (max-width: 767px) {
+    .ro__cat .btn { min-width: 0; padding-inline: 12px; }
+    .ro__cat-row, .ro__cat-row .btn { width: 100%; }
+    /* half a phone wide: its own render (catalog-float-m: TIRZ large, its pen whole) in the card's middle, the button
+       at the bottom (user, 2026-12-08) */
+    .ro__pop { left: 50%; top: 50%; right: auto; bottom: auto; width: 125%; translate: -50% -46%; }
+    .ro__cat-row { margin-top: auto; }
+  }
+  /* the course name is the card's title (user, 2026-12-06): an icon and the name in one line when they fit, top left; the next one slides in
+     from below as the old one slides up and fades */
+  .ro__plans { position: relative; z-index: 1; display: grid; }
+  /* align-self/align-content start: the names share one cell as tall as the longest (two-line) name, and a short one
+     must stay in the corner, not centred in that height (user, 2026-12-08) */
+  /* the name always under the icon (user, 2026-12-08) */
+  .ro__plan { grid-area: 1 / 1; align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; opacity: 0; translate: 0 18px; transition: opacity .6s ease, translate .7s var(--ease-out); }
+  .ro__plan.is-on { opacity: 1; translate: 0 0; transition-delay: .15s; }
+  .ro__plan.is-out { opacity: 0; translate: 0 -18px; }
+  /* the icon as on the CTA's course cards (.dir__ic: 44px, sky plate, burgundy line — user, 2026-12-08); it draws itself
+     again each time its course comes in: hidden while the plate is off, the Lu transition runs when it turns on */
+  .ro__plan-ic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: var(--palette-sky); color: var(--palette-burgundy); }
+  .ro__plan:not(.is-on):not(.is-out) .ro__plan-ic :global(svg > *) { stroke-dashoffset: 1; transition: none; }
+  .ro__plan-t { position: relative; z-index: 1; color: #fff; }
+  /* the slider: top right, its top edge on the icon's (user, 2026-12-08), on our dark glass (.glass-dark); the others
+     are dots, the current one opens into a bar that fills while its course shows */
+  .ro__nav { position: absolute; z-index: 2; top: 15px; right: 15px; display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 4px; border-radius: 8px; } /* the icon plate's corners (user, 2026-12-08) */
+  .ro__dots { display: flex; align-items: center; gap: 6px; padding: 0 4px; }
+  .ro__arr { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; color: #fff; cursor: pointer; transition: background-color .3s ease; }
+  .ro__arr:hover, .ro__arr:focus-visible { background: rgb(255 255 255 / .18); outline: none; }
+  .ro__dot { position: relative; width: 6px; height: 6px; border-radius: 3px; overflow: hidden; background: rgb(255 255 255 / .5); transition: width .5s var(--ease-out), background-color .4s ease; }
+  .ro__dot.is-on { width: 28px; background: rgb(255 255 255 / .35); }
+  .ro__dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+  .ro__dot.is-on::after { animation: ro-fill 3.5s linear forwards; }
+  @keyframes ro-fill { to { transform: scaleX(1); } }   /* the course name is the hero's big title (h1 size, client 2026-12-07) */
+
+  /* the two small cards: a light tile, the picture low, a round arrow */
+  .ro__small { min-height: 206px; background: var(--palette-tile); padding-bottom: 64px; }
+  .ro__ai-img { position: absolute; left: 0; bottom: -6%; width: 118%; height: auto; transition: transform .8s var(--ease-out); }
+  .ro__coa { background: var(--palette-burgundy); color: #fff; }
+  /* the fan rises from the bottom-left corner (its pivot just past the corner), leaning right, clear of the title */
+  .ro__fan { position: absolute; left: 0; bottom: 0; height: 92%; aspect-ratio: 1; translate: -22% 26%; pointer-events: none; filter: drop-shadow(0 14px 20px rgb(0 0 0 / .3)); }
+  /* closed up by default, so the vials overlap the pens (user, 2026-12-08: «поплотнее»), opening out on hover */
+  .ro__fan img { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 4.2% 92.3%; rotate: calc((var(--k) - 1.5) * -7deg); transition: rotate .8s var(--ease-out); }
+  .ro__coa:hover .ro__fan img { rotate: calc((var(--k) - 1.5) * 3deg); }
+  .ro__small:hover .ro__ai-img { transform: translateY(-6px); }
+  /* the hand and phone: standing up from the bottom edge in the middle, cut by it, under the title */
+  /* turned like the fan beside it (user, 2026-12-08); one transform, so the minifier keeps it (see the peek) */
+  /* nearer the bottom-right corner and turned further (user, 2026-12-08) */
+  .ro__ai-img.ro__ai-img--phone { left: 54%; top: 52%; bottom: auto; width: 62%; transform: translateX(-50%) rotate(28deg); }
+  .ro__small:hover .ro__ai-img.ro__ai-img--phone { transform: translate(-50%, -6px) rotate(28deg); }
+  /* the catalogue card's warm beige (user, 2026-12-08) */
+  .ro__ai { background: linear-gradient(180deg, #f4f2ee, #e9e4dc); }
+
+  @media (min-width: 768px) {
+    .ro { padding-top: 104px; }
+    .ro__grid { gap: 12px; }
+    .ro__cat { min-height: 480px; padding: 21px; }
+    .ro__proto { min-height: 480px; padding: 21px; }
+    .ro__nav { top: 21px; right: 21px; }
+    .ro__course-peek { width: 130%; }
+    .ro__small { min-height: 234px; padding: 21px 21px 76px; }   /* every hero card the same padding, halved (user, 2026-12-08) */
+    .ro__go { right: 21px; bottom: 21px; }
+    .ro__ai-img { left: 12%; bottom: -10%; width: 64%; }
+    .ro__fan { height: 98%; }
+  }
+  /* desktop: the courses down the left; the catalogue on the right over the AI and B2B cards (swapped, client 2026-12-07) */
+  @media (min-width: 1024px) {
+    .ro { padding-top: 112px; }
+    .ro__grid { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: minmax(0, 1.6fr) minmax(0, 1fr); height: min(780px, calc(100svh - 120px)); min-height: 640px; }
+    .ro__cat { grid-column: 2 / 4; grid-row: 1; min-height: 0; padding: 30px; }
+    .ro__proto { grid-column: 1; grid-row: 1 / 3; min-height: 0; padding: 30px; }
+    .ro__nav { top: 30px; right: 30px; }
+    .ro__ai { grid-column: 2; }
+    .ro__coa { grid-column: 3; }
+    .ro__small { grid-row: 2; min-height: 0; padding: 30px 30px 90px; }
+    .ro__card-t { max-width: 18ch; }
+    .ro__go { right: 30px; bottom: 30px; }
+    /* sized by the card height, not width: the card is shorter in low windows, and the phone must stay clear of the title (user, 2026-12-04) */
+    .ro__ai-img { left: 60%; bottom: -10%; width: auto; height: 66%; max-width: none; transform: translateX(-50%); }   /* not `translate`: the minifier drops it next to transform */
+    .ro__small:hover .ro__ai-img { transform: translate(-50%, -6px); }
+    .ro__fan { height: 96%; }
+    .ro__ai-img.ro__ai-img--phone { left: 68%; top: 36%; bottom: auto; width: 50%; height: auto; }
+    .ro__course-peek { width: 160%; }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) { .ro__dot.is-on::after { animation: none; transform: none; } .ro__plan, .ro__course, .ro__course-face, .ro__course-peek, .ro__pop { transition: none; animation: none; } }
+</style>

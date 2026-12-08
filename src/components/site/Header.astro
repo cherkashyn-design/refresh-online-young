@@ -2,7 +2,7 @@
 /**
  * Header (client reference: Figma 15:110, corelab): two floating white panels.
  * Left: logo + nav (+ a quiet franchise link after a small divider). Right: RU/EN, «Войти», «Консультация».
- * «Направления» opens a white dropdown panel: the list of directions with dividers + a photo card.
+ * «Направления» (v2: «Курсы») opens a white dropdown panel: the list of directions with dividers + a photo card.
  * Below 1024px: logo panel + «Войти»; navigation lives in the bottom bar.
  */
 import Logo from './Logo.astro';
@@ -10,26 +10,31 @@ import Icon from './Icon.astro';
 import Lu from './Lu.astro';
 import LangSwitch from './LangSwitch.astro';
 import { useContent } from '../../data/i18n';
-import { isCards, lookHref } from '../../data/look';
+import { isCards, isMember, isV2, lookHref } from '../../data/look';
 const c = useContent(Astro.currentLocale);
-const { mainNav, franchise, authNav, navMenu } = c.site;
+const { mainNav, franchise, authNav, navMenu, v2Nav } = c.site;
 const dirs = c.home.directionsSection.items;
 const en = Astro.currentLocale === 'en';
 const cards = isCards(Astro.url);
+// signed-in member (/v2/member/): no «Войти», the button opens the account
+const member = isMember(Astro.url);
+const book = member ? authNav.cabinet : authNav.book;
+const v2 = isV2(Astro.url);
+const feature = v2 ? navMenu.featureV2 : navMenu.feature;
 ---
 <header class="hdr" data-hdr>
  <div class="hdr__wrap">
-  <div class="hdr__panel hdr__mob">
-    <Logo class="hdr__logo" variant="short" height={26} /> {/* +20% (was 22) */}
-    <a class="btn btn--primary btn--small hdr__mob-book" href={authNav.book.href}>{authNav.book.label}</a>
+  <div class:list={['hdr__panel hdr__mob', { 'hdr__mob--logo': v2 }]}>
+    <Logo class="hdr__logo" height={36} /> {/* the new lockup (2026-12-06) */}
+    {!v2 && <a class="btn btn--primary btn--small hdr__mob-book" href={book.href}>{book.label}</a>} {/* v2: the logo only (user, 2026-12-06) */}
   </div>
   <div class="hdr__bar">
     <div class="hdr__panel hdr__main">
-      <Logo class="hdr__logo" height={15} />
+      <Logo class="hdr__logo" height={34} />
       <nav class="hdr__nav" aria-label={en ? 'Main navigation' : 'Основная навигация'}>
         {mainNav.map((l) => l.menu ? (
           <button class="hdr__link hdr__trigger" type="button" aria-expanded="false" aria-controls="hdr-menu" data-menu-trigger>
-            {l.label}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+            {v2 ? v2Nav.courses : l.label}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
           </button>
         ) : (
           <a class="hdr__link" href={lookHref(l.href, Astro.url)}>{l.label}</a>
@@ -40,23 +45,23 @@ const cards = isCards(Astro.url);
     </div>
     <div class="hdr__panel hdr__side">
       <LangSwitch />
-      <a class="hdr__link hdr__login" href={authNav.login.href}>{authNav.login.label}</a>
-      <a class="btn btn--primary btn--small hdr__book" href={authNav.book.href}>{authNav.book.label}</a>
+      {!member && <a class="hdr__link hdr__login" href={authNav.login.href}>{authNav.login.label}</a>}
+      <a class="btn btn--primary btn--small hdr__book" href={book.href}>{book.label}</a>
     </div>
   </div>
 
   <div class="hdr__menu" id="hdr-menu" data-menu hidden>
     <div class="hdr__menu-list">
-      <p class="hdr__menu-eyebrow">{navMenu.eyebrow}</p>
+      <p class="hdr__menu-eyebrow">{v2 ? v2Nav.courses : navMenu.eyebrow}</p>
       <ul>
         {dirs.map((d, i) => (
           <li><a href={d.href} data-menu-item data-img={d.image} data-pos={d.focus} class:list={{ 'is-active': i === 0 }}>{d.title}</a></li>
         ))}
       </ul>
     </div>
-    <a class="hdr__menu-card" href={navMenu.feature.href}>
+    <a class="hdr__menu-card" href={feature.href}>
       <img src={dirs[0].image} alt="" data-menu-img loading="lazy" style={`object-position:${dirs[0].focus}`} />
-      <span class="hdr__menu-cta">{navMenu.feature.label} <Icon name="arrow" size={16} /></span>
+      <span class="hdr__menu-cta">{feature.label} <Icon name="arrow" size={16} /></span>
     </a>
   </div>
  </div>
@@ -87,6 +92,64 @@ const cards = isCards(Astro.url);
   });
   const onScroll = () => hdr.classList.toggle('is-scrolled', scrollY > 24);
   onScroll(); addEventListener('scroll', onScroll, { passive: true });
+
+  // The logo's rose «online» and dot turn burgundy (the logo's main colour) when the glass behind them gets too dark or
+  // grey for the rose to read (user, 2026-12-08: over dark photos the glass turns grey). What lies under the logo: the
+  // photo's pixel there (a 24×24 copy of each image, sampled once) or the nearest set background colour; the glass's
+  // white is mixed over it (its alpha from the glass tokens); the rose's contrast against that decides.
+  {
+    const ROSE = [0xc9, 0x8b, 0xa1];
+    const lum = (c: number[]) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const contrast = (a: number[], b: number[]) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const rgb = (s: string) => { const m = s.match(/[\d.]+/g); return m ? m.map(Number) : null; };   // [r, g, b, a?]
+    const thumbs = new WeakMap<HTMLImageElement, Uint8ClampedArray | null>();
+    const imgPixel = (im: HTMLImageElement, x: number, y: number) => {
+      if (!im.complete || !im.naturalWidth) return null;
+      if (!thumbs.has(im)) {
+        try { const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(im, 0, 0, 24, 24); thumbs.set(im, g.getImageData(0, 0, 24, 24).data); }
+        catch { thumbs.set(im, null); }
+      }
+      const d = thumbs.get(im); if (!d) return null;
+      const r = im.getBoundingClientRect();
+      const i = (Math.min(23, Math.max(0, Math.floor(((y - r.top) / r.height) * 24))) * 24 + Math.min(23, Math.max(0, Math.floor(((x - r.left) / r.width) * 24)))) * 4;
+      return [d[i], d[i + 1], d[i + 2]];
+    };
+    // the hit stack, top first: a photo wins unless something unrelated and opaque lies above it — an element's own
+    // background paints under its descendants (a card's dark ::before hits as the card itself), canvases (the water
+    // effect) are skipped
+    const under = (x: number, y: number): number[] => {
+      let above: { el: Element; c: number[] } | null = null;
+      for (const el of document.elementsFromPoint(x, y)) {
+        if (hdr.contains(el) || el instanceof HTMLCanvasElement) continue;
+        if (el instanceof HTMLImageElement) {
+          if (above && !above.el.contains(el)) return above.c;
+          const p = imgPixel(el, x, y); if (p) return p;
+          continue;
+        }
+        if (!above) { const c = rgb(getComputedStyle(el).backgroundColor); if (c && (c[3] ?? 1) > 0.5) above = { el, c: c.slice(0, 3) }; }
+      }
+      return above?.c ?? [255, 255, 255];
+    };
+    const root = getComputedStyle(document.documentElement);
+    const glassA = () => (parseFloat(root.getPropertyValue('--glass-light')) || 0.6) * (1 - (parseFloat(root.getPropertyValue('--glass-transparency')) || 0));
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const a = glassA();
+      hdr.querySelectorAll<HTMLElement>('.hdr__logo').forEach((logo) => {
+        const r = logo.getBoundingClientRect();
+        if (!r.width) return;
+        // under «online» (bottom right) and under the dot (top right)
+        const pts = [[r.right - r.width * 0.15, r.bottom - r.height * 0.2], [r.right - 2, r.top + r.height * 0.3]];
+        const worst = Math.min(...pts.map(([x, y]) => { const b = under(x, y); return contrast(ROSE, b.map((v) => v * (1 - a) + 255 * a)); }));
+        logo.classList.toggle('is-low', worst < 2.1);
+      });
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(check); };
+    addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); addEventListener('load', queue);
+    setInterval(queue, 1200);   // slides and photo swaps under a still header
+    queue();
+  }
 </script>
 
 <style>
@@ -97,6 +160,9 @@ const cards = isCards(Astro.url);
   .hdr.is-scrolled .hdr__panel { box-shadow: 0 0 0 1px var(--line-secondary), 0 12px 32px rgba(18,17,18,.08); }
   .hdr__main { flex: 0 1 auto; gap: 28px; padding-right: 12px; }
   .hdr__logo { color: var(--text-main); }
+  /* the rose «online» and dot turn burgundy where the glass behind them is too dark for the rose (script above) */
+  :global(.hdr__logo.is-low) { --logo-accent: var(--logo-main, #4e2238); }
+  :global(.hdr__logo path) { transition: fill .35s ease; }
   .hdr__nav { display: none; align-items: center; gap: 2px; }
   .hdr__link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 6px; /* 36px link in a 56px panel: 16 − 10 */ font-size: calc(16px * var(--type-body-scale, 1)); line-height: calc(20px * var(--type-body-scale, 1)); color: var(--text-main); white-space: nowrap; transition: background-color .25s ease, color .25s ease; }
   .hdr__link:hover, .hdr__trigger[aria-expanded="true"] { background: var(--bg-secondary); }
@@ -143,6 +209,7 @@ const cards = isCards(Astro.url);
     /* phones/tablets: one centred plate — short logo + «Начать»; nav lives in the bottom bar */
     .hdr__bar, .hdr__menu { display: none; }
     .hdr__mob { display: flex; gap: 20px; height: 52px; padding: 0 6px 0 16px; border-radius: 14px; }
+    .hdr__mob--logo { padding: 0 20px; }
     .hdr__mob-book { height: 40px; min-height: 40px; padding: 0 18px; font-size: var(--font-button-size); border-radius: 8px; }
   }
   @media (prefers-reduced-motion: reduce) { .hdr__menu, .hdr__menu-card img { transition: none; } }

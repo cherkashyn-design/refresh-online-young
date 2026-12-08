@@ -8,12 +8,23 @@
  * On <html> (Base.astro): data-look is 'lines' or 'cards' (gradients is a cards look too, so every component's
  * cards styles apply), and data-tone="grad" marks the gradients look (src/styles/gradients.css).
  */
-export type Look = 'lines' | 'cards' | 'gradients' | 'renders';
+export type Look = 'lines' | 'cards' | 'gradients' | 'renders' | 'v2';
 
-const segment = (url: URL) => url.pathname.match(/^\/(?:en\/)?(cards|gradients|renders)(?:\/|$)/)?.[1] as Look | undefined;
+/** URL segment of a look: 'cards', 'gradients', 'renders', 'v2', 'v2/member' or 'v2/ro'. */
+const segment = (url: URL) => url.pathname.match(/^\/(?:en\/)?(cards|gradients|renders|v2(?:\/member|\/ro)?)(?:\/|$)/)?.[1];
 
-/** Which look a page is in, from its URL. */
-export const lookOf = (url: URL): Look => segment(url) ?? 'lines';
+/** Which look a page is in, from its URL. «v2» (/v2/, /v2/member/) is the 2026-12-03 iteration of the cards look:
+ *  the guest homepage at /v2/, the signed-in member's homepage at /v2/member/. */
+export const lookOf = (url: URL): Look => (segment(url)?.startsWith('v2') ? 'v2' : (segment(url) as Look | undefined) ?? 'lines');
+
+/** True on the 2026-12-03 iteration (guest and member homepages). */
+export const isV2 = (url: URL) => lookOf(url) === 'v2';
+
+/** True on the signed-in member's homepage of the iteration (/v2/member/). */
+export const isMember = (url: URL) => segment(url) === 'v2/member';
+
+/** True on the guest homepage variant with Ro-style cards instead of the hero (/v2/ro/, user, 2026-12-04). */
+export const isRo = (url: URL) => segment(url) === 'v2/ro';
 
 /** True on a page built as cards (the cards and the gradients looks). */
 export const isCards = (url: URL) => lookOf(url) !== 'lines';

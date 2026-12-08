@@ -64,6 +64,9 @@ img, svg, video { display: block; max-width: 100%; }
   transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
 }
 .btn svg { width: 14px; height: 14px; }
+/* the arrow at a button's end nudges right when its card (or the button) is hovered (user, 2026-12-08) */
+.btn > .icon:last-child { transition: transform .35s var(--ease-out); }
+:is(a, li, article):hover .btn > .icon:last-child, .btn:hover > .icon:last-child { transform: translateX(4px); }
 .btn--primary { background: var(--bg-accent); color: var(--text-reverse); }
 .btn--primary:hover { background: var(--bg-accent--hover); }
 .btn--light { background: var(--bg-card); color: var(--text-main); border-color: var(--line-secondary); }
@@ -264,3 +267,24 @@ body { font-weight: var(--font-body-weight); }
 /* Text styles for controls and numbers (theme.css «Buttons and numbers») */
 .btn, .btn--small { font-size: var(--font-button-size); line-height: var(--font-button-line-height); font-weight: var(--font-button-weight); letter-spacing: var(--font-button-tracking); }
 .num { font-size: var(--font-number-size); line-height: var(--font-number-line-height); font-weight: var(--font-number-weight); letter-spacing: var(--font-number-tracking); font-variant-numeric: tabular-nums; }
+
+/* ---- v2 iteration (/v2/, /v2/member/, 2026-12-03): the client asked for lighter titles («текст по жирности поменьше»).
+   Only this iteration; /cards/ keeps 700. ---- */
+html[data-iter='v2'] { --font-heading-weight: 400; --type-title-scale: 0.9; --type-title-lh: 0.9; } /* the user's «Текст» values, 2026-12-03 (was weight 500, scale 1, line height 1) */
+
+/* v2: tighter title leading (client, 2026-12-03: «межстрочный поуже в заголовке») — H1 ×1.1, H2 ×1.15, H3 ×1.2 of
+   the size (was ×1.16 / ×1.35 / ×1.2 on phones), and balanced lines with no orphan short words (see the inline
+   typographer in Base.astro: a non-breaking space after one- and two-letter words and numbers). */
+html[data-iter='v2'] { --titles-h1-line-height-base: 34px; --titles-h2-line-height-base: 30px; --titles-h3-line-height-base: 24px; }
+@media (min-width: 768px) { html[data-iter='v2'] { --titles-h1-line-height-base: 44px; --titles-h2-line-height-base: 37px; --titles-h3-line-height-base: 26px; } }
+@media (min-width: 1280px) { html[data-iter='v2'] { --titles-h1-line-height-base: 58px; --titles-h2-line-height-base: 46px; --titles-h3-line-height-base: 28px; } }
+html[data-iter='v2'] :is(.h1, .h2, .h3, h1, h2) { text-wrap: balance; }
+
+/* v2: the user's «Стекло» values (2026-12-03) — lighter, clearer glass: less blur, almost no dark tint. /cards/ keeps
+   the defaults above. */
+html[data-iter='v2'] { --glass-blur: 8px; --glass-saturate: 130%; --glass-sheen: 0; --glass-highlight: 0.2; --glass-edge: 0.2; --glass-shadow: 0.02; --glass-transparency: 0; --glass-light: 0.56; --glass-dark: 0.06; }
+
+/* v2: the rails' edge fades end in full white — at .85 the last 15% of the cut-off card still showed and the rail's
+   clip made a hard line at the very edge (user, 2026-12-04) */
+html[data-iter='v2'] .rail-fade--r { background: linear-gradient(to right, rgb(255 255 255 / 0), rgb(255 255 255 / .85) 70%, rgb(255 255 255) 100%); }
+html[data-iter='v2'] .rail-fade--l { background: linear-gradient(to left, rgb(255 255 255 / 0), rgb(255 255 255 / .85) 70%, rgb(255 255 255) 100%); }
