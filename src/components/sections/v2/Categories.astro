@@ -1,0 +1,81 @@
+---
+/**
+ * v2 · Catalogue by category on the member's home (user, 2026-12-03: «товары из категорий должны быть сразу
+ * выведены»). Every product, grouped by the task it serves: a group title in that task's tag colour with its count,
+ * then the group's product cards (ProductCard.astro) in a rail. The whole range is on the page, so there is no link
+ * to the full catalogue.
+ */
+import Icon from '../../site/Icon.astro';
+import Lu from '../../site/Lu.astro';
+import products from '../../../data/generated/products.json';
+import { useContent } from '../../../data/i18n';
+import { isPen, localized } from '../../../data/products';
+import ProductCard from './ProductCard.astro';
+const { v2 } = useContent(Astro.currentLocale).home;
+const s = v2.memberShop.categories;
+const p = v2.products;
+// a product's category: its task (the tag colour) or, for the diluent, «extra»; pens first inside a group
+const toneOf = (x: (typeof products)[number]) => p.info[x.name]?.tone ?? 'extra';
+const groups = s.items
+  .map((c) => ({ ...c, list: products.filter((x) => toneOf(x) === c.tone).sort((a, b) => Number(isPen(b)) - Number(isPen(a))).map((x) => localized(x, Astro.currentLocale)) }))
+  .filter((g) => g.list.length > 0);
+---
+<section class="sec cg" id={s.id}>
+  <div class="sec__head">
+    <div class="sec__titles">
+      <p class="eyebrow" data-reveal><Lu name={s.icon} size={16} />{s.eyebrow}</p>
+      <h2 class="h2" data-reveal style="--i:1">{s.title}</h2>
+    </div>
+  </div>
+  <div class="cg__groups">
+  {groups.map((g) => (
+    <div class="cg__group" data-rail style={`--n:${Math.min(g.list.length, 4)}`}>
+      <div class="cg__head" data-reveal>
+        <h3 class="cg__name" data-tone={g.tone}>{g.name}</h3>
+        <span class="cg__n">{s.count(g.list.length)}</span>
+        {g.list.length > 4 && (
+          <div class="rail-nav cg__nav">
+            <button type="button" data-rail-prev aria-label={p.prev}><Icon name="arrow" size={16} class="flip" /></button>
+            <button type="button" data-rail-next aria-label={p.next}><Icon name="arrow" size={16} /></button>
+          </div>
+        )}
+      </div>
+      <div class="rail-wrap">
+        <ul class="rail cg__rail" data-reveal-group>
+          {g.list.map((x) => <li class="cg__item" data-reveal><ProductCard p={x} /></li>)}
+        </ul>
+        <span class="rail-fade rail-fade--l" aria-hidden="true"></span><span class="rail-fade rail-fade--r" aria-hidden="true"></span>
+      </div>
+    </div>
+  ))}
+  </div>
+</section>
+
+<style>
+  .cg__group + .cg__group { margin-top: 48px; }
+  .cg__head { display: flex; align-items: center; gap: 12px; padding-inline: var(--gutter); margin-bottom: 16px; }
+  /* the group's name as a large tag in its task colour — the same colours as the tags on the cards */
+  .cg__name { padding: 6px 14px; border-radius: 10px; font-size: var(--font-body-l-size); line-height: var(--font-body-l-line-height); font-weight: 500; }
+  /* two colours (client, 2026-12-07): sky and beige, burgundy the accent */
+  .cg__name[data-tone='weight'], .cg__name[data-tone='fat'] { background: var(--palette-sky); color: var(--palette-sky-800); }
+  .cg__name[data-tone='energy'], .cg__name[data-tone='recovery'] { background: var(--palette-cream); color: var(--palette-burgundy); }
+  .cg__name[data-tone='extra'] { background: var(--palette-tile); color: var(--text-secondary); }
+  .cg__n { color: var(--text-secondary); font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
+  .cg__nav { margin-left: auto; }
+  .cg__rail { grid-auto-columns: 72%; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  .cg__item { display: flex; }
+  @media (min-width: 768px) { .cg__rail { grid-auto-columns: calc((100% - 2 * var(--gutter) - 24px) / 3); } .cg__group + .cg__group { margin-top: 56px; } }
+  /* desktop: groups share rows on a 4-column grid, each as wide as its cards (max 4, the rest scroll), so small
+     categories sit side by side instead of leaving empty rows */
+  @media (min-width: 1024px) {
+    .cg__groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row dense; column-gap: 12px; row-gap: 80px; padding-inline: var(--gutter); }
+    .cg__group { grid-column: span var(--n); min-width: 0; }
+    .cg__group + .cg__group { margin-top: 0; }
+    .cg__head { padding-inline: 0; }
+    .cg__rail { padding-inline: 0; scroll-padding-inline: 0; grid-auto-columns: calc((100% - (var(--n) - 1) * 12px) / var(--n)); }
+  }
+  /* desktop with a mouse: hide-until-hover buttons keep a blank 56px row; give back 40 of it so a group's prices sit
+     80px above the next group (= «Ваши направления» above its cards) and a shown button row still clears it by 24 */
+  /* room above the cards for the tile's 105% hover (the rail clips vertically) */
+  .cg__rail { padding-top: 12px; margin-top: -12px; }
+</style>

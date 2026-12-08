@@ -1,0 +1,154 @@
+---
+/**
+ * v2 · Member home (signed-in, /v2/member/; user, 2026-12-03): «С возвращением, Имя», then the account's cards —
+ * the current plan with the next order on it, the AI assistant, and every direction with its progress (in progress,
+ * completed, not started). Only the catalogue follows (HomeV2.astro): a member needs no selling or explaining.
+ * Name, plan and progress are demo data (src/data/ru/home.ts → v2.memberCover) until the page reads the account.
+ */
+import Lu from '../../site/Lu.astro';
+import { useContent } from '../../../data/i18n';
+const c = useContent(Astro.currentLocale).home;
+const s = c.v2.memberCover;
+import { dirPhoto } from '../../../data/v2images';
+const dirs = c.directionsSection.items.map((d) => ({ ...d, ...dirPhoto(Astro.url, d.slug, d.image, d.focus), p: s.progress[d.slug] ?? { state: 'none' as const } }));
+---
+<section class="mc">
+  <h1 class="h1 mc__title" data-reveal>{s.title}</h1>
+
+  <div class="mc__top" data-reveal-group>
+    <a class="mc__card mc__plan" href={s.plan.href} data-reveal>
+      <span class="mc__label"><Lu name="package" size={16} />{s.plan.label}</span>
+      <span class="mc__plan-row">
+        <span class="h3">{s.plan.name}</span>
+        <span class="mc__price">{s.plan.price} <span class="mc__period">{s.plan.period}</span></span>
+      </span>
+      <span class="mc__next">
+        <span class="mc__next-ic"><Lu name="calendar-clock" size={20} /></span>
+        <span class="mc__next-t">
+          <span class="mc__next-l">{s.plan.nextLabel}</span>
+          <span class="num">{s.plan.next}</span>
+          <span class="mc__next-n">{s.plan.nextNote}</span>
+        </span>
+      </span>
+      <span class="btn btn--outline btn--small mc__plan-cta">{s.plan.cta}</span>
+    </a>
+    <a class="mc__card mc__ai" href={s.ai.href} data-reveal>
+      <span class="mc__body">
+        <span class="h3">{s.ai.title}</span>
+        <span class="mc__text">{s.ai.text}</span>
+      </span>
+      <span class="mc__chat" aria-hidden="true">
+        <span class="mc__bubble mc__bubble--me">{s.ai.ask}</span>
+        <span class="mc__bubble mc__bubble--ai"><Lu name="sparkles" size={14} />{s.ai.answer}</span>
+      </span>
+      <span class="mc__go" aria-label={s.ai.cta}><Lu name="arrow-right" size={18} /></span>
+    </a>
+  </div>
+
+  <h2 class="h3 mc__dirs-title" data-reveal>{s.dirsTitle}</h2>
+  <ul class="mc__dirs" data-reveal-group>
+    {dirs.map((d) => (
+      <li data-reveal>
+        <a class="mc__dir" href={d.href} data-state={d.p.state}>
+          <img class="mc__dir-img" src={d.image} alt="" loading="lazy" style={`object-position:${d.focus}`} />
+          <span class="mc__dir-body">
+            <span class="mc__dir-head">
+              <span class="mc__dir-t">{d.title}</span>
+              <span class="mc__status">{s.status[d.p.state]}</span>
+            </span>
+            {d.p.state === 'active' && (
+              <span class="mc__progress">
+                <span class="mc__bar"><span style={`width:${Math.round((d.p.week! / d.p.total!) * 100)}%`}></span></span>
+                <span class="mc__dir-n">{s.week(d.p.week!, d.p.total!)}</span>
+              </span>
+            )}
+            {d.p.state === 'done' && <span class="mc__dir-n">{s.doneText(d.p.total!)}</span>}
+            {d.p.state === 'none' && <span class="mc__dir-n">{s.noneText}</span>}
+          </span>
+          <span class="mc__dir-cta">{d.p.state === 'none' ? s.start : s.open}<Lu name="arrow-right" size={16} /></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  /* clears the floating header; same side gutter as the sections */
+  /* bottom: the same half section gap as every .sec, so the gap to the next section matches the rest of the page */
+  .mc { padding: 104px var(--gutter) calc(var(--section-gap) / 2); }
+  .mc__title { margin-bottom: 28px; }
+  .mc__top { display: grid; gap: 8px; }
+  .mc__card { position: relative; display: flex; flex-direction: column; gap: 16px; overflow: hidden; border-radius: var(--radius-card-l); padding: 24px; transition: transform .5s var(--ease-out); }
+  .mc__card:hover { transform: translateY(-2px); }
+  .mc__body { display: grid; gap: 6px; }
+  .mc__text { color: var(--text-secondary); font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
+  .mc__label { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
+  .mc__label :global(.lu) { color: var(--palette-burgundy); }
+
+  /* the plan: the tier's own colours from the plan tabs (Стандарт — cream with a burgundy outline) */
+  .mc__plan { background: var(--palette-cream); box-shadow: inset 0 0 0 1.5px var(--palette-burgundy-600); }
+  .mc__plan-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  .mc__price { font-size: var(--font-body-l-size); line-height: var(--font-body-l-line-height); font-weight: 500; }
+  .mc__period { color: var(--text-secondary); font-weight: 400; font-size: var(--font-body-m-size); }
+  .mc__next { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 16px; background: var(--bg-main); }
+  .mc__next-ic { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 8px; background: var(--palette-sky); color: var(--palette-burgundy); }
+  .mc__next-t { display: grid; gap: 2px; }
+  .mc__next-l, .mc__next-n { color: var(--text-secondary); font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
+  .mc__next-n { font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); }
+  .mc__plan-cta { align-self: flex-start; }
+
+  /* the assistant: as before — a short chat and a round arrow */
+  .mc__ai { background: var(--palette-sky-300); padding-bottom: 76px; }
+  .mc__go { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--palette-ink); color: #fff; transition: transform .35s var(--ease-out); }
+  .mc__card:hover .mc__go { transform: translateX(3px); }
+  .mc__chat { display: grid; gap: 6px; margin-top: auto; }
+  .mc__bubble { max-width: 92%; padding: 8px 12px; border-radius: 14px; font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); }
+  .mc__bubble--me { justify-self: end; background: var(--palette-ink); color: #fff; border-bottom-right-radius: 4px; }
+  .mc__bubble--ai { justify-self: start; display: inline-flex; gap: 6px; align-items: flex-start; background: #fff; border-bottom-left-radius: 4px; }
+  .mc__bubble--ai :global(.lu) { margin-top: 2px; color: var(--palette-sky-800); }
+
+  /* directions: one card each — photo, name and status, progress, the action */
+  /* a group inside a section: 48 / 56 / 64 above it, 16 to its cards — the same as the category groups below */
+  .mc__dirs-title { margin: 48px 0 16px; }
+  .mc__dirs { display: grid; gap: 8px; }
+  .mc__dirs > li { display: flex; }
+  .mc__dir { display: grid; width: 100%; grid-template-columns: 64px 1fr; grid-template-areas: 'img body' 'img cta'; column-gap: 14px; row-gap: 8px; align-items: start; padding: 12px; border-radius: 20px; background: var(--palette-tile); transition: background-color .3s ease; }
+  .mc__dir:hover { background: var(--palette-mist); }
+  .mc__dir-img { grid-area: img; width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
+  .mc__dir[data-state='none'] .mc__dir-img { filter: grayscale(.6); opacity: .8; }
+  .mc__dir-body { grid-area: body; display: grid; gap: 8px; min-width: 0; }
+  /* the status always under the name, so every card reads the same however long the name is */
+  .mc__dir-head { display: grid; justify-items: start; gap: 6px; }
+  .mc__dir-t { font-size: var(--font-body-l-size); line-height: var(--font-body-l-line-height); font-weight: 500; }
+  .mc__status { padding: 2px 10px; border-radius: 8px; font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); font-weight: 500; white-space: nowrap; }
+  .mc__dir[data-state='active'] .mc__status { background: var(--palette-sky); color: var(--palette-sky-800); }
+  .mc__dir[data-state='done'] .mc__status { background: #d6e8d8; color: #2e6140; }
+  .mc__dir[data-state='none'] .mc__status { background: var(--bg-main); color: var(--text-secondary); }
+  .mc__progress { display: grid; gap: 6px; }
+  .mc__bar { display: block; height: 6px; border-radius: 3px; background: var(--bg-main); overflow: hidden; }
+  .mc__bar span { display: block; height: 100%; border-radius: inherit; background: var(--palette-sky-800); }
+  .mc__dir-n { color: var(--text-secondary); font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); }
+  .mc__dir-cta { grid-area: cta; align-self: end; justify-self: start; display: inline-flex; align-items: center; gap: 6px; color: var(--palette-burgundy); font-weight: 500; font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
+  .mc__dir-cta :global(.lu) { transition: transform .3s var(--ease-out); }
+  .mc__dir:hover .mc__dir-cta :global(.lu) { transform: translateX(3px); }
+
+  @media (min-width: 768px) {
+    .mc { padding-top: 120px; }
+    .mc__top { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mc__dirs { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mc__dirs-title { margin-top: 56px; }
+  }
+  @media (min-width: 1024px) {
+    .mc { padding-top: 128px; }
+    .mc__dirs-title { margin-top: 80px; } /* = the visible gap between category groups on desktop */
+    .mc__title { margin-bottom: 56px; } /* = title → cards in every section (.sec__head) */
+    .mc__top { grid-template-columns: 1.4fr 1fr; }
+    .mc__card { padding: 32px; }
+    .mc__ai { padding-bottom: 32px; }
+    .mc__chat { margin-right: 64px; }
+    .mc__go { right: 24px; bottom: 24px; }
+    .mc__dirs { grid-template-columns: repeat(3, 1fr); }
+    .mc__dir { padding: 16px; grid-template-columns: 72px 1fr; }
+    .mc__dir-img { width: 72px; height: 72px; }
+  }
+</style>

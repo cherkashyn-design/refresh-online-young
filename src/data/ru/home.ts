@@ -48,9 +48,10 @@ export const peptides = {
   title: 'Короткие белковые сигналы, которые тело уже умеет читать',
   cta: { label: 'Записаться на консультацию', href: '/app/contacts' },
   items: [
-    { n: '01', title: 'Природная молекула', text: 'Пептиды это цепочки аминокислот, которые организм и так использует для восстановления, роста и баланса. Мы даём их в нужном количестве и в нужное время.', },
-    { n: '02', title: 'Используют природные механизмы', text: 'Пептид находит свой рецептор на клетке и включает механизм, заложенный природой: выработку коллагена, сжигание жира или гормональный баланс.', },
-    { n: '03', title: 'Не маскируют симптом, а решают проблему', text: 'Они действуют точечно и на источник: запускают собственный ресурс тела, поэтому результат ощущается глубже и держится дольше.', },
+    // client copy, 2026-12-07
+    { n: '01', title: 'Язык самого организма', text: 'Пептиды — это короткие цепочки аминокислот. Инсулин, окситоцин и гормон роста тоже пептиды. Терапия восполняет то, чего организму не хватает, в точной дозировке и в подходящий момент.', },
+    { n: '02', title: 'Ключ к рецептору', text: 'Каждый пептид подходит к своему рецептору, как ключ к замку. Он соединяется с рецептором и даёт клетке команду: синтезировать коллаген, расщеплять жир или выравнивать гормональный фон.', },
+    { n: '03', title: 'Работают с причиной', text: 'Пептиды не приглушают симптомы, а запускают собственные процессы восстановления. Поэтому эффект нарастает постепенно и сохраняется надолго.', },
   ],
 };
 
@@ -120,4 +121,162 @@ export const footerCta = {
   slot: 'Завтра, 11:30',
   primary: { label: 'Создать аккаунт', href: '/register' },
   secondary: { label: 'Записаться на консультацию', href: '/app/contacts' },
+};
+
+/**
+ * v2 iteration (/v2/ guest, /v2/member/ signed in; client feedback 2026-12-03, references ro.co and forhers.com).
+ * Guest: one action in the hero (the catalogue). Member: the Ro / Hers cover with several actions in cards.
+ * The AI assistant lives in the «100% онлайн» block (and the member cover); the trust cards are about the product.
+ */
+export const v2 = {
+  /** /v2/ simple hero: one action, the catalogue (no plans since 2026-12-06) */
+  hero: { stats: hero.stats.map((x, i) => (i === 0 ? { ...x, label: 'курсов по задачам' } : x)), text: 'Пептиды, курсы по задачам с готовым протоколом и личный кабинет с AI-ассистентом и лекциями.', primary: { label: 'Перейти в каталог', href: '/app/pharmacy' } },
+  memberCover: {
+    /** demo account until the page reads the signed-in user */
+    title: 'С возвращением, Анна',
+    // the member's current course (was «Ваш план» — plans are gone, 2026-12-06)
+    plan: { label: 'Ваш курс', name: 'Снижение веса', price: 'Неделя 5', period: 'из 12', nextLabel: 'Следующая доставка по протоколу', next: '15 декабря', nextNote: 'Пептиды на месяц, доставка курьером', cta: 'Открыть курс', href: '/app' },
+    ai: { title: 'AI-ассистент', text: 'Ответит на вопросы о курсе 24/7', cta: 'Открыть ассистента', href: '/app', ask: 'Когда следующая инъекция?', answer: 'Завтра в 9:00. Напомню за час.' },
+    dirsTitle: 'Ваши курсы',
+    status: { active: 'В процессе', done: 'Завершено', none: 'Не начато' },
+    week: (n: number, t: number) => `Неделя ${n} из ${t}`,
+    doneText: (t: number) => `Курс пройден · ${t} недель`,
+    noneText: 'Подберём протокол под вашу цель',
+    open: 'Открыть',
+    start: 'Начать',
+    /** demo progress per direction: active (week of total), done (course length), none */
+    progress: {
+      'weight-loss': { state: 'active', week: 5, total: 12 },
+      hair: { state: 'active', week: 2, total: 8 },
+      beauty: { state: 'done', total: 12 },
+      women: { state: 'none' },
+      hormones: { state: 'none' },
+      energy: { state: 'none' },
+    } as Record<string, { state: 'active' | 'done' | 'none'; week?: number; total?: number }>,
+  },
+  products: {
+    eyebrow: 'Каталог',
+    title: 'Пептиды Refresh',
+    start: 'Начать',
+    more: 'Подробнее',
+    order: 'Заказать',
+    allLabel: 'Весь каталог',
+    allHref: '/app/pharmacy',
+    prev: 'Назад',
+    next: 'Дальше',
+    types: { pen: 'Ручка-инжектор', vial: 'Флакон', water: 'Растворитель' },
+    from: 'от',   // several doses, one listed price: «от 35 000 ₽» (client, 2026-12-07)
+    /** what each peptide is and the task it serves (by catalogue name) */
+    info: {
+      TIRZ: { what: 'тирзепатид', tag: 'Снижение веса', tone: 'weight' },
+      RETATA: { what: 'ретатрутид', tag: 'Снижение веса', tone: 'weight' },
+      Cagrilintide: { what: 'кагрилинтид', tag: 'Снижение веса', tone: 'weight' },
+      'MOTS-c': { what: 'митохондриальный пептид', tag: 'Энергия и метаболизм', tone: 'energy' },
+      '5-Amino-1MQ': { what: 'ингибитор NNMT', tag: 'Метаболизм', tone: 'energy' },
+      'AOD-9604': { what: 'фрагмент гормона роста', tag: 'Сжигание жира', tone: 'fat' },
+      'IGF-1 LR3': { what: 'фактор роста', tag: 'Восстановление', tone: 'recovery' },
+    } as Record<string, { what: string; tag: string; tone: 'weight' | 'energy' | 'fat' | 'recovery' }>,
+  },
+  /** signed-in member's catalogue (/v2/member/): selections instead of one rail; demo data until the account is read */
+  memberShop: {
+    recent: {
+      id: 'recent', icon: 'history', eyebrow: 'Ваши заказы', title: 'Недавно купленные', bought: 'Куплено', again: 'Повторить',
+      items: [{ slug: 'tirz-pen', date: '18 ноября' }, { slug: 'bacterostatic-water', date: '18 ноября' }, { slug: 'vial-retata', date: '2 октября' }, { slug: 'mots-c-pen', date: '2 октября' }],
+    },
+    popular: {
+      id: 'popular', icon: 'flame', eyebrow: 'Выбор клиентов', title: 'Наиболее популярные',
+      items: [{ slug: 'tirz-pen' }, { slug: 'retata-pen' }, { slug: 'vial-tirz' }, { slug: 'mots-c-pen' }, { slug: 'vial-cagri' }, { slug: '5-amino-1mq-pen' }],
+    },
+    categories: {
+      id: 'categories', icon: 'layout-grid', eyebrow: 'Каталог', title: 'Категории',
+      count: (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'товар' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'товара' : 'товаров'}`,
+      items: [
+        { tone: 'weight', name: 'Снижение веса' },
+        { tone: 'energy', name: 'Энергия и метаболизм' },
+        { tone: 'fat', name: 'Сжигание жира' },
+        { tone: 'recovery', name: 'Восстановление' },
+        { tone: 'extra', name: 'Растворители' },
+      ],
+    },
+  },
+  online: {
+    eyebrow: 'Онлайн-сервис',
+    title: '100% онлайн, 100% удобно',
+    prev: 'Назад',
+    next: 'Дальше',
+    chat: { title: 'Пишите специалисту 24/7', image: '/img/v2/online-chat.webp', from: 'Специалист Refresh', text: 'Анна, получила ваше сообщение. Как самочувствие на новой дозировке?' },
+    ai: { title: 'AI-ассистент в личном кабинете', ask: 'Можно пропустить инъекцию в выходные?', answer: 'Лучше не пропускать: сдвиньте её на утро понедельника. Я напомню.' },
+    track: { title: 'Отслеживайте результат каждый день', label: 'Самочувствие', week: 'нед.' },
+    delivery: { title: 'Доставка пептидов до двери', image: '/img/v2/delivery-box.webp', status: 'Заказ в пути', eta: 'Завтра' },
+  },
+  /** guest page: the personal account block (client, 2026-12-03, Hers «All-new app» → «такой блок нужен про личный
+   *  кабинет»); there is no app yet, so the phone shows the web account */
+  cabinet: {
+    eyebrow: 'Личный кабинет',
+    title: 'Ваша терапия под контролем',   // client copy, 2026-12-07
+    text: 'Протокол, график инъекций и прогресс по неделям в одном кабинете. AI-ассистент на связи в любое время.',
+    cta: 'Создать аккаунт',
+    href: '/register',
+    alt: 'Личный кабинет Refresh на экране телефона',
+  },
+  /** the courses section on v2 (user, 2026-12-06): it lists the courses, so it asks to pick one */
+  directions: { eyebrow: 'С чего начать?', title: 'Выберите свой курс', text: '' },
+  /** the final band above the footer: to the catalogue (client structure, 2026-12-06; was the plan choice) */
+  footerCta: {
+    title: 'Всё, что нужно для результата, — в нашем каталоге', // no «протокол»: not an everyday word (user, 2026-12-06)
+    primary: { label: 'Перейти в каталог', href: '/app/pharmacy' },
+  },
+  /** /v2/ro/ — the guest homepage with Ro-style cards instead of the hero (user, 2026-12-04) */
+  ro: {
+    title: 'Здоровее с Refresh',
+    points: [
+      { icon: 'badge-check', text: 'Под наблюдением специалистов клиники' },
+      { icon: 'flask-conical', text: 'Чистота ≥98%, сертификат на каждую партию' },
+      { icon: 'factory', text: 'Собственное производство: сырьё из США, Дубай' },
+      { icon: 'monitor-smartphone', text: '100% онлайн: от подбора до доставки' },
+    ],
+    // hero entries (client, 2026-12-06): the catalogue, courses, the AI assistant, the franchise. The catalogue needs no
+    // account — the cart is built without a registration wall; its card shows popular products, nothing moving (user)
+    catalog: { title: 'Каталог пептидов', text: 'Соберите корзину без регистрации' },
+    start: 'В каталог',
+    href: '/app/pharmacy',
+    shelf: (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'товар' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'товара' : 'товаров'} в каталоге`,
+    // the courses (one per task) turn on a wheel round the card's bottom-left corner, each with its preview — a face
+    // and the course's key products (src/data/ro-courses.ts); «Все курсы» leads to the courses section (user, 2026-12-06)
+    protocol: { title: 'Курсы по задачам с готовым протоколом', badge: 'новинка', courses: directions.map((d) => ({ slug: d.slug, name: d.title, text: d.subtitle })), cta: 'Все курсы', href: '#directions' },
+    ai: { title: 'AI-ассистент и лекции в кабинете', image: '/img/v2/cabinet-ru-mobile.webp', href: '/app', go: 'Открыть кабинет' },
+    b2b: { title: 'Станьте частью франшизы Refresh', image: '/img/v2/ro/float-vial.webp', href: 'https://franchise.refresh-online.com/?utm_source=retail&utm_medium=refresh-online.com', go: 'Франшиза Refresh' },
+  },
+  trust: {
+    eyebrow: 'Почему нам доверяют',
+    title: 'Мы сами производим наши пептиды', // was «Качество, которое можно проверить» (user, 2026-12-06)
+    text: 'Сырьё из США, производство в Дубае. Каждую партию проверяет независимая лаборатория.',
+    items: [
+      { icon: 'flask-conical', title: 'Чистота ≥98%', text: 'Независимое тестирование чистоты методом HPLC с оформлением Certificate of Analysis (COA).', link: { label: 'Посмотреть сертификаты', href: 'https://refresh-online.com/legal/certificates' } },
+      { icon: 'factory', title: 'Собственное производство', text: 'Сырьё из США, производство в Дубае. Контролируем каждый этап, от сырья до доставки.' },
+      { icon: 'stethoscope', title: 'Экспертная поддержка врачей', text: 'Онлайн-консультации, индивидуальные рекомендации и профессиональное медицинское сопровождение.' },
+    ],
+  },
+  videos: {
+    eyebrow: 'Видеоотзывы',
+    title: 'Истории наших клиентов',
+    text: 'Реальные люди о своём курсе Refresh.',
+    soon: 'Видео скоро',
+    /** quotes changing beside the moving videos, like ro.co (user, 2026-12-06); placeholders until real reviews */
+    quotes: [
+      { text: 'За три месяца минус 9 кг, и вес держится. Всё онлайн, без очередей и походов по врачам.', name: 'Анна', topic: 'Снижение веса' },
+      { text: 'Кожа стала плотнее и сияет — подруги спрашивают, что я делаю.', name: 'Мария', topic: 'Красота и anti-age' },
+      { text: 'Специалист на связи в любое время, а ассистент напоминает об уколах. Очень удобно.', name: 'Ольга', topic: 'Женское здоровье' },
+      { text: 'Энергии хватает на весь день, и сплю лучше, чем за последние годы.', name: 'Ирина', topic: 'Энергия и восстановление' },
+    ],
+    /** placeholders until the client sends the videos; the tag is the product line the person took */
+    items: [
+      { tag: 'GLP', topic: 'Снижение веса' },
+      { tag: 'GLOW', topic: 'Кожа и сияние' },
+      { tag: 'NAD', topic: 'Энергия' },
+      { tag: 'GLP', topic: 'Снижение веса' },
+      { tag: 'NAD', topic: 'Энергия' },
+      { tag: 'GLOW', topic: 'Кожа и сияние' },
+    ],
+  },
 };

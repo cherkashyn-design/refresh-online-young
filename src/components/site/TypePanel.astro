@@ -6,6 +6,7 @@
  * stop overriding the new ones), which is per-site, so a change made on one look shows on the others.
  * «Скопировать» puts the values on the clipboard as CSS so they can become the defaults in theme.css.
  */
+import { isV2 } from '../../data/look';
 const en = Astro.currentLocale === 'en';
 const T = en
   ? { btn: 'Text', title: 'Typography', reset: 'Reset', copy: 'Copy values', copied: 'Copied', titleFont: 'Headings font', bodyFont: 'Text font' }
@@ -14,12 +15,12 @@ const T = en
 const bodyFamilies = ['Geologica', 'Inter Tight', 'Manrope', 'Plus Jakarta Sans'];
 const families = [...bodyFamilies, 'Cormorant Garamond'];
 const sliders = [
-  { v: '--type-title-scale', label: en ? 'Headings size' : 'Размер заголовков', min: 0.7, max: 1.4, step: 0.01, def: 1, unit: '×' },
+  { v: '--type-title-scale', label: en ? 'Headings size' : 'Размер заголовков', min: 0.7, max: 1.4, step: 0.01, def: isV2(Astro.url) ? 0.9 : 1, unit: '×' },
   { v: '--type-body-scale', label: en ? 'Text size' : 'Размер текста', min: 0.85, max: 1.25, step: 0.01, def: 1, unit: '×' },
-  { v: '--font-heading-weight', label: en ? 'Headings weight' : 'Жирность заголовков', min: 300, max: 700, step: 50, def: 700, unit: '' },
+  { v: '--font-heading-weight', label: en ? 'Headings weight' : 'Жирность заголовков', min: 300, max: 700, step: 50, def: isV2(Astro.url) ? 400 : 700, unit: '' }, /* v2: lighter titles (client and user, 2026-12-03) */
   { v: '--font-body-weight', label: en ? 'Text weight' : 'Жирность текста', min: 300, max: 600, step: 50, def: 300, unit: '' },
   { v: '--title-tracking', label: en ? 'Headings tracking, em' : 'Трекинг заголовков, em', min: -0.08, max: 0.04, step: 0.005, def: -0.02, unit: 'em' },
-  { v: '--type-title-lh', label: en ? 'Headings line height' : 'Межстрочный заголовков', min: 0.8, max: 1.4, step: 0.01, def: 1, unit: '×' },
+  { v: '--type-title-lh', label: en ? 'Headings line height' : 'Межстрочный заголовков', min: 0.8, max: 1.4, step: 0.01, def: isV2(Astro.url) ? 0.9 : 1, unit: '×' },
   { v: '--type-body-lh', label: en ? 'Text line height' : 'Межстрочный текста', min: 0.8, max: 1.4, step: 0.01, def: 1, unit: '×' },
 ];
 ---

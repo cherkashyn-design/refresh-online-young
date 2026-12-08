@@ -1,6 +1,7 @@
 /**
  * Small "3D made of lines" illustrations (Как работают пептиды): wireframe shapes projected with perspective,
- * slowly rotating; far lines fade (depth cue). <canvas data-lines3d="helix|ring|sphere">.
+ * slowly rotating; far lines fade (depth cue). <canvas data-lines3d="helix|ring|sphere|mind">. «mind» (a lattice sphere) is the AI
+ * assistant's card (Online.astro, user 2026-12-08).
  * Static frame with prefers-reduced-motion; animates only while visible.
  */
 type V = [number, number, number];
@@ -62,7 +63,33 @@ function sphere(t: number): { lines: Line[]; dots: V[] } {
   return { lines, dots: [] }; // static core omitted: only animated accents are burgundy
 }
 
-const SHAPES = { helix, ring, sphere } as const;
+// «mind» (the AI assistant): a plain lattice sphere — parallels and meridians, no orbit, not low-poly (user,
+// 2026-12-08); burgundy signals run along the meridians, each trailing a short lit arc.
+const MR = 0.62, PAR = 9, MER = 14;
+const onMeridian = (m: number, ph: number): V => {
+  const a = (m / MER) * Math.PI;   // meridians are full great circles, so MER of them cover the sphere twice over
+  return [Math.cos(ph) * Math.cos(a) * MR, Math.sin(ph) * MR, Math.cos(ph) * Math.sin(a) * MR];
+};
+function mind(t: number): { lines: Line[]; dots: V[] } {
+  const lines: Line[] = [];
+  for (let i = 1; i < PAR; i++) {
+    const ph = (i / PAR) * Math.PI - Math.PI / 2, pts: V[] = [];
+    for (let j = 0; j <= 64; j++) { const a = (j / 64) * TAU; pts.push([Math.cos(ph) * Math.cos(a) * MR, Math.sin(ph) * MR, Math.cos(ph) * Math.sin(a) * MR]); }
+    lines.push({ pts });
+  }
+  for (let m = 0; m < MER; m++) { const pts: V[] = []; for (let j = 0; j <= 64; j++) pts.push(onMeridian(m, (j / 64) * TAU)); lines.push({ pts }); }
+  const dots: V[] = [];
+  for (let k = 0; k < 4; k++) {
+    const u = t * 0.12 + k * 0.25, m = (Math.floor(u) * 5 + k * 3) % MER, f = u % 1, ph = f * TAU;
+    dots.push(onMeridian(m, ph));
+    const arc: V[] = [];
+    for (let j = 0; j <= 12; j++) arc.push(onMeridian(m, ph - (j / 12) * 0.7));
+    lines.push({ pts: arc, accent: true, ...({ fade: Math.sin(f * Math.PI) } as object) });
+  }
+  return { lines, dots };
+}
+
+const SHAPES = { helix, ring, sphere, mind } as const;
 
 function draw(cv: HTMLCanvasElement, kind: keyof typeof SHAPES, t: number, tilt: number[] = [0, 0]) {
   const ctx = cv.getContext('2d')!;

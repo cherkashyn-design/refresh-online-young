@@ -8,16 +8,25 @@
 import Icon from '../../site/Icon.astro';
 import Lu from '../../site/Lu.astro';
 import { useContent } from '../../../data/i18n';
-const { directionsSection: s } = useContent(Astro.currentLocale).home;
-const dirIcons: Record<string, string> = { 'weight-loss': 'scale', beauty: 'sparkles', hair: 'feather', women: 'flower-2', hormones: 'activity', energy: 'zap' };
+import { isV2 } from '../../../data/look';
+const home = useContent(Astro.currentLocale).home;
+// v2: «Выберите свой курс» (user, 2026-12-06)
+const v2 = isV2(Astro.url);
+const s = v2 ? { ...home.directionsSection, ...home.v2.directions } : home.directionsSection;
+import { courseIcons as dirIcons } from '../../../data/ro-courses';
 import { renderOn } from '../../../data/renders';
+import { dirPhoto } from '../../../data/v2images';
+// v2 pages: the new reference-style photos (src/data/v2images.ts)
+const items = s.items.map((d) => ({ ...d, ...dirPhoto(Astro.url, d.slug, d.image, d.focus) }));
 const dirImg = (slug: string, image: string) => renderOn(Astro.url, `dir-${slug}`) ?? image;
 ---
-<section class="sec dirs" id={s.id} data-rail>
-  <div class="sec__head">
+<section class:list={['sec dirs', { 'dirs--v2': v2 }]} id={s.id} data-rail>
+  {/* v2 (user, 2026-12-06): eyebrow «С чего начать?», titles centred, no note under the cards, a sky gradient behind */}
+  <div class:list={['sec__head', { 'sec__head--center': v2 }]}>
     <div class="sec__titles">
       <p class="eyebrow" data-reveal><Lu name="layout-grid" size={16} />{s.eyebrow}</p>
-      <h2 class="h2" data-reveal style="--i:1">{s.title}</h2>
+      {/* v2: the final CTA's title at H1 size (user, 2026-12-06); still an <h2> — the page's one <h1> is the catalogue card */}
+      <h2 class:list={[v2 ? 'h1' : 'h2']} data-reveal style="--i:1">{s.title}</h2>
     </div>
     <div class="sec__aside">
       <div class="rail-nav">
@@ -28,10 +37,12 @@ const dirImg = (slug: string, image: string) => renderOn(Astro.url, `dir-${slug}
   </div>
   <div class="rail-wrap">
   <ul class="rail dirs__rail" data-reveal-group>
-    {s.items.map((d) => (
+    {items.map((d) => (
       <li data-reveal>
         <a class="dir" href={d.href} data-water-area data-tint-card>
           <div class="water dir__media" data-water><img src={dirImg(d.slug, d.image)} alt="" loading="lazy" style={`object-position:${dirImg(d.slug, d.image) === d.image ? d.focus : '50% 50%'}`} /></div>
+          {/* v2: the course's products peek in from the card's right edge, the renders of the /v2/ro/ hero (user, 2026-12-08) */}
+          {v2 && <img class="dir__peek" src={`/img/v2/ro/renders/course-${d.slug}.png`} alt="" loading="lazy" width="1500" height="1500" />}
           <span class="dir__ic"><Lu name={dirIcons[d.slug] ?? 'sparkles'} size={22} /></span>
           <span class="dir__veil" aria-hidden="true"></span>
           <span class="dir__body">
@@ -45,10 +56,33 @@ const dirImg = (slug: string, image: string) => renderOn(Astro.url, `dir-${slug}
   </ul>
   <span class="rail-fade rail-fade--l" aria-hidden="true"></span><span class="rail-fade rail-fade--r" aria-hidden="true"></span>
   </div>
-  <p class="dirs__note" data-reveal>{s.text}</p>
+  {s.text && <p class="dirs__note" data-reveal>{s.text}</p>}
 </section>
 
 <script>
+  // v2: the CTA sits under the journal while the journal slides up off it, so its pieces appear only once uncovered —
+  // each when the journal's bottom edge has passed its top (the usual on-screen reveal would fire unseen).
+  document.querySelectorAll<HTMLElement>('.dirs--v2').forEach((sec) => {
+    const cover = sec.previousElementSibling as HTMLElement | null;
+    let pending = [...sec.querySelectorAll<HTMLElement>('[data-reveal]')];
+    const show = (el: HTMLElement) => el.classList.add('is-in', 'is-shown');
+    if (!cover || matchMedia('(prefers-reduced-motion: reduce)').matches) { pending.forEach(show); return; }
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const edge = cover.getBoundingClientRect().bottom;
+      pending = pending.filter((el) => {
+        const top = el.getBoundingClientRect().top;
+        if (top + 10 < innerHeight && edge < top + 10) { show(el); return false; }
+        return true;
+      });
+      if (!pending.length) removeEventListener('scroll', onScroll);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    addEventListener('scroll', onScroll, { passive: true });
+    check();
+  });
+
   // Sample each photo's lower half → a darkened average colour for the contrast gradient.
   document.querySelectorAll<HTMLElement>('[data-tint-card]').forEach((card) => {
     const img = card.querySelector('img');
@@ -82,15 +116,46 @@ const dirImg = (slug: string, image: string) => renderOn(Astro.url, `dir-${slug}
     -webkit-mask-image: linear-gradient(to top, #000 45%, transparent); mask-image: linear-gradient(to top, #000 45%, transparent);
     background: linear-gradient(to top, rgb(var(--tint) / .78) 0%, rgb(var(--tint) / .45) 45%, rgb(var(--tint) / 0) 100%);
     transition: background .6s ease; }
+  /* over the veil (under it, the veil's blur and tint washed them out — user, 2026-12-08: «пересвет»), under the text;
+     raised so the text keeps clear of them; they lift a little on hover */
+  /* pinned to the card's top-right corner (user, 2026-12-08) */
+  .dir__peek { position: absolute; right: 0; top: 0; z-index: 0; width: 120%; height: auto; max-width: none; translate: 30% -30%; pointer-events: none; filter: drop-shadow(0 14px 18px rgb(18 17 18 / .28)); transition: transform .9s var(--ease-out); }
+  .dir:hover .dir__peek, .dir:focus-visible .dir__peek { transform: translate(-4%, -3%); }
   .dir__ic { position: absolute; top: 12px; left: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; /* = card 20 − inset 12 */ background: var(--palette-sky); color: var(--palette-burgundy); /* same as the primary buttons */ pointer-events: none; transition: transform .5s var(--ease-out); }
   .dir:hover .dir__ic { transform: rotate(-8deg) scale(1.06); }
-  .dir__body { position: absolute; inset: auto 0 0 0; display: grid; gap: 6px; padding: 20px; pointer-events: none; }
+  .dir__body { position: absolute; z-index: 1; inset: auto 0 0 0; display: grid; gap: 6px; padding: 20px; pointer-events: none; }
   .dir__title { font-size: var(--font-titles-h3-size); line-height: var(--font-titles-h3-line-height); font-weight: var(--font-heading-weight); letter-spacing: var(--title-tracking); }
   .dir__text { color: var(--text-reverse-secondary); max-width: 30ch; font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
   .dir__more-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease-out); }
   .dir__more { overflow: hidden; display: inline-flex; align-items: center; gap: 6px; opacity: 0; transition: opacity .4s ease; font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
   .dir:hover .dir__more-wrap, .dir:focus-visible .dir__more-wrap { grid-template-rows: 1fr; }
   .dir:hover .dir__more, .dir:focus-visible .dir__more { opacity: 1; padding-top: 8px; }
+  /* v2: the final CTA, revealed from under the journal (user, 2026-12-06): it sits stuck to the bottom of the screen
+     while the journal — a sheet with rounded bottom corners — slides up off it; its sky gradient is deepest at the top,
+     under the journal's edge, and clears to white towards the footer */
+  /* top padding ×3 (user, 2026-12-06): a stretch of plain sky shows first as the journal slides off, before the titles */
+  .dirs--v2 { --jr: 28px; position: sticky; bottom: 0; z-index: 0; isolation: isolate; padding-top: calc(var(--section-gap) * 1.5); }
+  @media (min-width: 1024px) { .dirs--v2 { --jr: 48px; } }
+  /* the gradient runs edge to edge of the viewport, past the page's container */
+  .dirs--v2::after { content: ""; display: block; position: absolute; top: 0; bottom: 0; height: auto; left: 50%; width: 100vw; translate: -50% 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, var(--palette-sky) 0%, var(--palette-sky-300) 55%, var(--bg-main) 100%); }
+  /* the CTA's own reveal waits until the journal has slid off each piece (the script below adds .is-shown) */
+  .dirs--v2 [data-reveal]:not(.is-shown) { opacity: 0; transform: translateY(28px); filter: blur(10px); }
+  :global(.no-js) .dirs--v2 [data-reveal] { opacity: 1; transform: none; filter: none; }
+  :global(.jrnl:has(+ .dirs--v2)) { --jr: 28px; position: relative; z-index: 1; isolation: isolate; }
+  @media (min-width: 1024px) { :global(.jrnl:has(+ .dirs--v2)) { --jr: 48px; } }
+  /* behind the journal's rounded corners: a strip of the CTA's top colour, so the sky fills them (and nothing pokes out
+     above the journal while the CTA is still tucked under it) */
+  :global(.jrnl:has(+ .dirs--v2))::before { content: ""; display: block; position: absolute; top: auto; bottom: 0; left: 50%; width: 100vw; height: var(--jr); translate: -50% 0; z-index: -2; pointer-events: none; background: var(--palette-sky); }
+  :global(.jrnl:has(+ .dirs--v2))::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; translate: -50% 0; z-index: -1; pointer-events: none;
+    background: var(--bg-main); border-radius: 0 0 var(--jr) var(--jr); box-shadow: 0 28px 48px -28px rgb(18 17 18 / .22); }
+  .dirs--v2 .sec__head { position: relative; }
+  /* the white edge fades would smear over the blue: here the rail itself fades out into the gradient instead */
+  .dirs--v2 .rail-fade { display: none; }
+  .dirs--v2 .rail-wrap { --fl: 0px; --fr: clamp(40px, 9vw, 140px); -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fl), #000 calc(100% - var(--fr)), transparent); }
+  .dirs--v2 .rail-wrap:not(.is-start) { --fl: clamp(40px, 9vw, 140px); }
+  .dirs--v2 .rail-wrap.is-end { --fr: 0px; }
+  @media (min-width: 1024px) { .dirs--v2 .sec__aside { position: absolute; right: var(--gutter); bottom: 0; } }
   :global(.flip) { transform: scaleX(-1); }
   /* phones: card titles a step under the section's H2 (user, 2026-12-02) */
     @media (min-width: 768px) { .dirs__rail { grid-auto-columns: calc((100% - 2 * var(--gutter) - 12px) / 2); } }

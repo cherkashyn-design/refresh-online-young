@@ -7,7 +7,13 @@
 import Icon from '../../site/Icon.astro';
 import Lu from '../../site/Lu.astro';
 import { useContent } from '../../../data/i18n';
-const { production: s } = useContent(Astro.currentLocale).home;
+const home = useContent(Astro.currentLocale).home;
+/** trust: the v2 iteration (2026-12-03) — «Почему нам доверяют»: three trust cards (purity with the certificates
+ *  link, own production, doctors) instead of the three facts; same video. */
+interface Props { trust?: boolean }
+const { trust = false } = Astro.props;
+const s = trust ? { ...home.production, ...home.v2.trust } : home.production;
+const cards = trust ? home.v2.trust.items : [];
 ---
 <section class="sec prod" id={s.id}>
   <div class="prod__row">
@@ -25,11 +31,24 @@ const { production: s } = useContent(Astro.currentLocale).home;
       <p class="eyebrow" data-reveal><Lu name="badge-check" size={16} />{s.eyebrow}</p>
       <h2 class="h2" data-reveal style="--i:1">{s.title}</h2>
       <p class="prod__p" data-reveal style="--i:2">{s.text}</p>
-      <dl class="prod__facts" data-reveal-group>
-        {s.facts.map((f) => (
-          <div class="prod__fact" data-reveal><dt>{f.value}</dt><dd>{f.label}</dd></div>
-        ))}
-      </dl>
+      {trust ? (
+        <ul class="prod__trust" data-reveal-group>
+          {cards.map((c) => (
+            <li class="prod__tc" data-reveal>
+              <span class="prod__tc-ic"><Lu name={c.icon} size={20} /></span>
+              <span class="prod__tc-t">{c.title}</span>
+              <span class="prod__tc-p">{c.text}</span>
+              {'link' in c && c.link && <a class="prod__tc-a" href={c.link.href} target="_blank" rel="noopener">{c.link.label} <Icon name="arrow" size={14} /></a>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <dl class="prod__facts" data-reveal-group>
+          {s.facts.map((f) => (
+            <div class="prod__fact" data-reveal><dt>{f.value}</dt><dd>{f.label}</dd></div>
+          ))}
+        </dl>
+      )}
     </div>
   </div>
 </section>
@@ -102,6 +121,14 @@ const { production: s } = useContent(Astro.currentLocale).home;
     :global([data-look='cards']) .prod__fact { display: flex; align-items: baseline; gap: 12px; padding: 12px 16px; }
     :global([data-look='cards']) .prod__fact dd { margin: 0; }
   }
+  /* v2 trust cards: white cards in the grey text card — icon, title, text, and the certificates link on the first */
+  .prod__trust { display: grid; gap: 8px; margin-top: 16px; }
+  .prod__tc { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 4px; padding: 16px; border-radius: 14px; background: var(--bg-main); }
+  .prod__tc-ic { grid-row: span 3; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--palette-sky); color: var(--palette-burgundy); }
+  .prod__tc-t { font-size: var(--font-body-l-size); line-height: var(--font-body-l-line-height); font-weight: 500; }
+  .prod__tc-p { color: var(--text-secondary); font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
+  .prod__tc-a { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--palette-burgundy); font-weight: 500; font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
+  .prod__tc-a:hover { text-decoration: underline; text-underline-offset: 3px; }
   /* desktop: both cards are as tall as the row (the video fills the text card's height instead of staying square) */
   @media (min-width: 1024px) {
     :global([data-look='cards']) .prod__text { padding: 56px; }

@@ -1,0 +1,18 @@
+# Карточки «онлайн» под личным кабинетом: промпты для Midjourney (2026-12-07)
+
+Файлы: `public/img/v2/online-chat.webp`, `online-ai.webp`, `online-track.webp`, `delivery-box.webp` (3:4).
+Тот же язык, что у фото курсов: голубой бренда, свет отражается на кожу, сложный ракурс, размытие движения.
+Сверху на карточке заголовок, снизу интерфейс (сообщение, график, статус заказа) — главное в кадре держим
+в средней трети, верх и низ спокойнее. Хвост стиля общий.
+
+1. online-chat — «Пишите специалисту 24/7» (женщина, 2026-12-08: «мужики обычно не пишут»; в карточке ей отвечают «Анна, …»)
+woman in her late 30s curled up on a sofa in the evening typing a message on her phone, the cool glow of the screen lighting her face from below, shot over her knee with the sofa armrest blurred in the foreground, calm focused face, loose hair tucked behind one ear, cream knit sweater, subject in the middle third of the frame, cinematic editorial health campaign photo, pale powder blue twilight room with soft cast shadows and a gradient falloff into deeper blue at the edges, light bouncing off blue walls and tinting the skin with cool blue reflections, warm lamp rim light from the side, monochrome blue-and-skin palette, soft motion blur, shallow depth of field, 35mm film grain, natural skin texture, low saturation --ar 3:4 --style raw --no text, logo, readable screen, bottle, syringe, orange, flat lighting, saturated colours
+
+2. online-ai — «AI-ассистент в личном кабинете» (абстракция, без людей)
+abstract close-up of flowing translucent silk and light streaks sweeping diagonally through the frame, soft luminous glow in the middle, long exposure motion blur, layers of pale powder blue and white with a few deeper blue folds, airy and calm, a sense of a gentle intelligent presence, cinematic editorial photo, 35mm film grain, low saturation --ar 3:4 --style raw --no text, logo, robot, face, circuit, neon, orange, saturated colours
+
+3. online-track — «Отслеживайте результат каждый день» (женщина 40+ в движении)
+woman in her early 40s mid-stretch after a morning workout, arms reaching overhead, torso twisting, shot from a low side angle, white tank top, hair and arms streaked by motion blur while the face stays sharp, subject in the middle third of the frame, cinematic editorial health campaign photo, pale powder blue backdrop with soft cast shadows and a gradient falloff into darker blue at the edges, light bouncing off the blue backdrop and tinting the skin with cool blue reflections, warm low key light from the side with a glowing rim, monochrome blue-and-skin palette, strong directional motion blur, shallow depth of field, 35mm film grain, natural skin texture, low saturation --ar 3:4 --style raw --no text, logo, bottle, syringe, smartwatch screen, orange, flat lighting, saturated colours
+
+4. delivery-box — «Доставка пептидов до двери» (коробка; продукты потом ставим 3D-рендерами)
+open premium delivery box seen from a high three-quarter angle, matte deep burgundy box with a cream interior, folded cream tissue paper, a small printed card, an empty insert with cutouts for a slim injector pen and a small glass vial, a hand just lifting the tissue in soft motion blur, box in the middle third of the frame, cinematic editorial product photo, pale powder blue surface and backdrop with soft cast shadows from a window, light bouncing off the blue and tinting the cream paper with cool reflections, warm low side light with long soft shadows, monochrome blue-and-burgundy palette, shallow depth of field, 35mm film grain, low saturation --ar 3:4 --style raw --no text, logo, products, pills, syringe, orange, yellow, flat lighting, saturated colours

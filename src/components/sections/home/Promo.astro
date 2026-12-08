@@ -494,6 +494,12 @@ const ill = en
   .cmp__foot { display: grid; justify-items: start; gap: 12px; padding-top: 24px; padding-bottom: 28px; }
   .cmp__more { color: var(--text-secondary); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-main); transition: color .3s ease; font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
   .cmp__more:hover { color: var(--text-main); }
+  /* v2 desktop: the «Выбрать» row sticks to the bottom of the screen while the table scrolls by (user, 2026-12-04),
+     on a frosted white bar like the pinned names bar at the top */
+  @media (min-width: 1024px) {
+    :global(html[data-iter='v2']) .cmp__row--foot { position: sticky; z-index: 3; bottom: 0; background: rgb(255 255 255 / .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 -1px 0 var(--line-main); }
+    :global(html[data-iter='v2']) .cmp__foot { padding-top: 16px; padding-bottom: 20px; }
+  }
   /* row hover: a soft plate behind the whole row (reaching a little past the label's edge); the popular cell darkens */
   .cmp__row--item { position: relative; isolation: isolate; }
   .cmp__row--item::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 -16px; border-radius: 12px; background: var(--palette-tile); opacity: 0; transition: opacity .25s ease; }

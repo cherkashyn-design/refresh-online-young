@@ -1,0 +1,79 @@
+---
+/**
+ * v2 · The personal account (client, 2026-12-03: Hers «All-new app, all you need» → «такой блок нужен про личный
+ * кабинет»). One card: the pitch and one action, and the user's mockups of the account on a phone in hands
+ * (2026-12-04, made from our «Для вас» screen):
+ *  · ≥ 1024px — the full photo fills the card (phone on the right, the empty left side holds the text);
+ *  · < 1024px — text on top, the cut-out hands and phone below, running off the card's right and bottom edges,
+ *    on the photo's own grey-teal.
+ * RU and EN pages each get the mockup with their language on the screen.
+ */
+import Icon from '../../site/Icon.astro';
+import Lu from '../../site/Lu.astro';
+import { useContent } from '../../../data/i18n';
+const { cabinet: s } = useContent(Astro.currentLocale).home.v2;
+const lang = Astro.currentLocale === 'en' ? 'en' : 'ru';
+/* RU: the user's cut-out hands (Group 2, 2026-12-08) on our own light sky gradient; EN keeps its photo (English UI) until there is an EN cut-out */
+const hands = lang === 'ru';
+---
+<section class="sec cab">
+  <div class:list={["cab__card", hands && "cab__card--light"]} data-reveal="fade" data-water-area>
+    <div class="cab__text">
+      <p class="cab__eyebrow"><Lu name="user-round" size={16} />{s.eyebrow}</p>
+      <h2 class="h2 cab__title">{s.title}</h2>
+      <p class="cab__p">{s.text}</p>
+      <a class="btn btn--primary cab__cta" href={s.href}>{s.cta} <Icon name="arrow" size={16} /></a>
+    </div>
+    {hands ? (
+      <span class="water cab__media cab__media--hands" data-water>
+        <img src="/img/v2/ro/ai-hands.webp" alt={s.alt} width="1400" height="1221" loading="lazy" />
+      </span>
+    ) : (
+      <picture class="water cab__media" data-water>
+        <source media="(min-width: 1024px)" srcset={`/img/v2/cabinet-${lang}.webp`} width="2400" height="1362" />
+        <img src={`/img/v2/cabinet-${lang}-mobile.webp`} alt={s.alt} width="1400" height="1169" loading="lazy" />
+      </picture>
+    )}
+  </div>
+</section>
+
+<style>
+  .cab { padding-inline: var(--gutter); }
+  /* the mockup photo's own grey-teal (sampled from its corners), so the cut-out version sits on the same light */
+  .cab__card { position: relative; overflow: hidden; isolation: isolate; display: grid; gap: 24px; padding: 32px 24px 0; border-radius: var(--radius-card-l); color: var(--text-main);
+    background: linear-gradient(180deg, #93a7ac 0%, #a4b6b7 55%, #b8c9ca 100%); }
+  .cab__text { position: relative; z-index: 1; display: grid; justify-items: start; gap: 16px; }
+  .cab__eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--palette-burgundy); font-size: var(--font-body-m-size); line-height: var(--font-body-m-line-height); }
+  .cab__eyebrow :global(.lu) { color: var(--palette-burgundy); }
+  .cab__title { max-width: 14ch; }
+  .cab__p { max-width: 40ch; color: rgb(18 17 18 / .72); font-size: var(--font-body-l-size); line-height: var(--font-body-l-line-height); }
+  .cab__cta { margin-top: 8px; }
+  /* < 1024px: the hands and phone run off the right and bottom edges, as in the cut-out */
+  .cab__media { display: block; margin-right: -24px; }
+  .cab__media img { display: block; width: 100%; height: auto; }
+  @media (min-width: 768px) {
+    .cab__card { padding: 48px 48px 0; }
+    .cab__media { width: 82%; margin-left: auto; margin-right: -48px; }
+  }
+  /* desktop: the full photo is the card's background; the text sits on its empty left side */
+  @media (min-width: 1024px) {
+    .cab__card { min-height: 600px; align-content: start; padding: 64px; } /* text from the top edge (user, 2026-12-04) */
+    .cab__text { max-width: 44%; }
+    .cab__media { position: absolute; inset: 0; z-index: 0; width: auto; margin: 0; }
+    .cab__media img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+  }
+  /* RU: the cut-out hands on our light brand sky; they run off the right and bottom edges at every width */
+  .cab__card--light { background: linear-gradient(160deg, #f4f9fe 0%, var(--palette-sky-300, #e3eefa) 45%, var(--palette-sky, #c7dff5) 100%); }
+  .cab__card--light .cab__p { color: rgb(18 17 18 / .64); }
+  /* a sky button would melt into the sky card: burgundy here */
+  .cab__card--light .cab__cta { background: var(--palette-burgundy); color: #fff; }
+  .cab__media--hands { width: calc(100% + 24px); margin-left: 8%; margin-right: -24px; }
+  @media (min-width: 768px) {
+    .cab__media--hands { width: 78%; margin-left: auto; margin-right: -48px; }
+  }
+  @media (min-width: 1024px) {
+    .cab__card--light { min-height: 640px; }
+    .cab__media--hands { inset: auto -2% -4% auto; width: 58%; }
+    .cab__media--hands img { height: auto; object-fit: initial; }
+  }
+</style>

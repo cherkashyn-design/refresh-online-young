@@ -1,0 +1,80 @@
+---
+/**
+ * v2 · Products as Ro product cards (client, 2026-12-03: «вот так вынести товары, поднять повыше»): the product on
+ * its tile, name, what it is, the price, a tag with the task it serves, and two buttons — «Начать» (the plan choice,
+ * the page's key action) and «Подробнее» (the product page). Current prices; no crossed-out prices or savings yet.
+ * set: 'all' — the whole range (guest); 'recent' / 'popular' — the member's selections (user, 2026-12-03); recent
+ * cards show the purchase date and «Заказать снова». The member's page holds every product (Categories.astro), so
+ * its rails have no «Весь каталог» link. The card itself: ProductCard.astro.
+ */
+import Icon from '../../site/Icon.astro';
+import Lu from '../../site/Lu.astro';
+import products from '../../../data/generated/products.json';
+import { useContent } from '../../../data/i18n';
+import { isPen, localized, productSlug } from '../../../data/products';
+import ProductCard from './ProductCard.astro';
+import { isMember } from '../../../data/look';
+const { catalog, v2 } = useContent(Astro.currentLocale).home;
+const s = v2.products;
+const member = isMember(Astro.url);
+// pens and vials alternate (a pen first), as in the current catalogue; the diluent stays in the full catalogue
+const pens = products.filter((p) => isPen(p));
+const vials = products.filter((p) => !isPen(p) && !p.image.includes('bacterostatic'));
+interface Props { set?: 'all' | 'recent' | 'popular' }
+const { set = 'all' } = Astro.props;
+const pick = set === 'all' ? null : v2.memberShop[set];
+const bySlug = (slug: string) => products.find((p) => productSlug(p) === slug)!;
+const items = (pick
+  ? pick.items.map((x) => ({ ...localized(bySlug(x.slug), Astro.currentLocale), date: 'date' in x ? x.date : undefined }))
+  : [...Array(Math.max(pens.length, vials.length)).keys()].flatMap((i) => [pens[i], vials[i]]).filter(Boolean).map((p) => ({ ...localized(p, Astro.currentLocale), date: undefined as string | undefined })));
+const head = pick ?? { id: catalog.id, icon: 'shopping-bag', eyebrow: s.eyebrow, title: s.title };
+const recent = set === 'recent' ? v2.memberShop.recent : null;
+---
+<section class:list={['sec pc', { 'sec--cta-end': !member }]} id={head.id} data-rail>
+  <div class="sec__head">
+    <div class="sec__titles">
+      <p class="eyebrow" data-reveal><Lu name={head.icon} size={16} />{head.eyebrow}</p>
+      <h2 class="h2" data-reveal style="--i:1">{head.title}</h2>
+    </div>
+    {member ? (
+      /* member: arrows only, straight in the aside, so below 1024px the empty aside hides (base.css) and the cards
+         sit 28px under the title like in every other section */
+      <div class="sec__aside">
+        <div class="rail-nav">
+          <button type="button" data-rail-prev aria-label={s.prev}><Icon name="arrow" size={16} class="flip" /></button>
+          <button type="button" data-rail-next aria-label={s.next}><Icon name="arrow" size={16} /></button>
+        </div>
+      </div>
+    ) : (
+      <div class="sec__aside">
+        <div class="pc__actions">
+          <a class="btn btn--primary btn--small" href={s.allHref}>{s.allLabel} <Icon name="arrow" size={16} /></a>
+          <div class="rail-nav">
+            <button type="button" data-rail-prev aria-label={s.prev}><Icon name="arrow" size={16} class="flip" /></button>
+            <button type="button" data-rail-next aria-label={s.next}><Icon name="arrow" size={16} /></button>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+  <div class="rail-wrap">
+    <ul class="rail pc__rail" data-reveal-group>
+      {items.map((p) => (
+          <li class="pc__item" data-reveal>
+            <ProductCard p={p} bought={recent?.bought} />
+          </li>
+      ))}
+    </ul>
+    <span class="rail-fade rail-fade--l" aria-hidden="true"></span><span class="rail-fade rail-fade--r" aria-hidden="true"></span>
+  </div>
+</section>
+
+<style>
+  .pc__actions { display: flex; align-items: center; gap: 24px; }
+  .pc__rail { grid-auto-columns: 72%; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  .pc__item { display: flex; }
+  @media (min-width: 768px) { .pc__rail { grid-auto-columns: calc((100% - 2 * var(--gutter) - 24px) / 3); } }
+  @media (min-width: 1024px) { .pc__rail { grid-auto-columns: calc((100% - 2 * var(--gutter) - 36px) / 4); } }
+  /* room above the cards for the tile's 105% hover (the rail clips vertically) */
+  .pc__rail { padding-top: 12px; margin-top: -12px; }
+</style>

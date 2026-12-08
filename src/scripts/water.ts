@@ -44,7 +44,10 @@ void main(){
   uv += vec2(n.x, -n.y) * disp * scale; // disp = px / element size
   vec4 tex = texture2D(img, uv);
   float inside = step(0., uv.x) * step(uv.x, 1.) * step(0., uv.y) * step(uv.y, 1.);
-  vec3 col = tex.rgb;
+  // the texture is uploaded premultiplied (see texImage2D): linear filtering then blends edge pixels with transparent
+  // ones correctly; divide back to straight colour here. Without it the transparent (0,0,0,0) neighbours bled black
+  // into anti-aliased edges — a dark rim around the footer wordmark and other cut-outs (user, 2026-12-03).
+  vec3 col = tex.a > 0. ? tex.rgb / tex.a : vec3(0.);
   float light = dot(normalize(vec3(n * 1.6, 1.)), normalize(vec3(-.35, .45, 1.)));
   col *= clamp(1. - length(n) * .25, .88, 1.);
   col += clamp(light - .93, -.06, .08) * shade;
@@ -68,7 +71,7 @@ function program(gl: WebGLRenderingContext, fs: string) {
   return p;
 }
 
-function setup(wrap: HTMLElement, img: HTMLImageElement) {
+function setup(wrap: HTMLElement, img: HTMLImageElement): (() => void) | undefined {
   const canvas = document.createElement('canvas');
   canvas.className = 'water__canvas';
   canvas.setAttribute('aria-hidden', 'true');
@@ -114,6 +117,7 @@ function setup(wrap: HTMLElement, img: HTMLImageElement) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
 
   const U = (p: WebGLProgram, n: string) => gl.getUniformLocation(p, n);
@@ -192,26 +196,65 @@ function setup(wrap: HTMLElement, img: HTMLImageElement) {
   wrap.appendChild(canvas);
   wrap.classList.add('is-water');
   resize();
-  new ResizeObserver(() => { resize(); kick(); }).observe(wrap);
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; kick(); }).observe(wrap);
+  const ro = new ResizeObserver(() => { resize(); kick(); });
+  ro.observe(wrap);
+  const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; kick(); });
+  io.observe(wrap);
   // Listen on the wrapper's interactive ancestor so overlays (text, buttons) don't block the effect.
   const target = (wrap.closest('[data-water-area]') as HTMLElement) ?? wrap;
   target.addEventListener('pointermove', onMove, { passive: true });
   target.addEventListener('pointerleave', onLeave);
+  // Tear down: the canvas goes and the <img> under it shows again; the context is handed back to the browser
+  let gone = false;
+  const dispose = () => {
+    if (gone) return;
+    gone = true;
+    if (raf) cancelAnimationFrame(raf);
+    ro.disconnect(); io.disconnect();
+    target.removeEventListener('pointermove', onMove);
+    target.removeEventListener('pointerleave', onLeave);
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    canvas.remove();
+    wrap.classList.remove('is-water');
+  };
+  // the browser took the context anyway (too many at once): drop the blank canvas so the photo stays
+  canvas.addEventListener('webglcontextlost', dispose);
+  return dispose;
 }
+
+/* Browsers keep only ~16 WebGL contexts and silently kill the oldest beyond that (the photos went blank while
+   scrolling — user, 2026-12-08). So a context lives only while its photo is on screen (plus a margin) and is released
+   when it scrolls away; [data-water-off] wraps (the hero's hidden course photos) get none. */
+type Wrap = HTMLElement & { _water?: { on: boolean; dispose?: () => void } };
+let enabled = false;
+function sync(wrap: Wrap) {
+  const st = wrap._water;
+  if (!st) return;
+  const want = st.on && !wrap.hasAttribute('data-water-off');
+  if (!want) { st.dispose?.(); st.dispose = undefined; return; }
+  if (st.dispose) return;
+  const img = wrap.querySelector('img');
+  if (!img) return;
+  const go = () => { if (!st.dispose && st.on && !wrap.hasAttribute('data-water-off')) { try { st.dispose = setup(wrap, img); } catch { /* keep the plain image */ } } };
+  if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
+}
+
+/** Re-check one wrap after toggling its [data-water-off]. */
+export function waterSync(wrap: HTMLElement) { if (enabled) sync(wrap as Wrap); }
 
 export function initWater(root: ParentNode = document) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
-  root.querySelectorAll<HTMLElement>('[data-water]').forEach((wrap) => {
-    const img = wrap.querySelector('img');
-    if (!img || wrap.classList.contains('is-water')) return;
-    const go = () => { try { setup(wrap, img); } catch { /* keep the plain image */ } };
-    // Wait until the image is near the viewport, then until it has loaded.
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
-    }, { rootMargin: '200px' });
+  enabled = true;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const w = e.target as Wrap;
+      w._water!.on = e.isIntersecting;
+      sync(w);
+    }
+  }, { rootMargin: '200px' });
+  root.querySelectorAll<Wrap>('[data-water]').forEach((wrap) => {
+    if (wrap._water) return;
+    wrap._water = { on: false };
     io.observe(wrap);
   });
 }

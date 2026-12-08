@@ -1,21 +1,21 @@
 ---
 /**
- * Refresh Online logo — the user's versions of 2026-12-01: `long` = drop + «REFRESH ONLINE» in one line (232×22),
- * `short` = a big drop + «REFRESH / ONLINE» stacked (155×42). Single colour, follows currentColor.
- * `link={false}` renders it without the home link (decorative use, e.g. the giant footer wordmark).
+ * Refresh Online logo — the new lockup of 2026-12-06 (the user's files): «refresh» in burgundy, «online» and the dot
+ * in rose, 211×61. One lockup everywhere (the old long / short versions of 2026-12-01 are retired; `variant` is kept
+ * so old calls still work). `tone="light"`: the cream version for dark backgrounds.
+ * `link={false}` renders it without the home link (decorative use).
  */
-import long from '../../assets/icons/logo-long.svg?raw';
-import short from '../../assets/icons/logo-short.svg?raw';
-import { isCards, lookHref } from '../../data/look';
-interface Props { class?: string; height?: number; variant?: 'long' | 'short'; link?: boolean }
-const { class: className, height = 16, variant = 'long', link = true } = Astro.props;
-const [src, w, h] = variant === 'long' ? [long, 232, 22] : [short, 155, 42];
-const svg = src.replace('<svg', `<svg height="${height}" width="${Math.round((height * w) / h)}" role="img" aria-label="Refresh Online"`);
+import logo from '../../assets/icons/logo-2026.svg?raw';
+import { lookHref } from '../../data/look';
+interface Props { class?: string; height?: number; variant?: 'long' | 'short'; tone?: 'dark' | 'light'; link?: boolean }
+const { class: className, height = 28, tone = 'dark', link = true } = Astro.props;
+const svg = logo.replace('<svg', `<svg height="${height}" width="${Math.round((height * 211.14) / 61.45)}" role="img" aria-label="Refresh Online"`);
 ---
 {link
-  ? <a class:list={['logo', className]} href={lookHref(Astro.currentLocale === 'en' ? '/en/' : '/', Astro.url)} aria-label="Refresh Online" set:html={svg} />
-  : <span class:list={['logo', className]} aria-hidden="true" set:html={svg} />}
+  ? <a class:list={['logo', className, { 'logo--light': tone === 'light' }]} href={lookHref(Astro.currentLocale === 'en' ? '/en/' : '/', Astro.url)} aria-label="Refresh Online" set:html={svg} />
+  : <span class:list={['logo', className, { 'logo--light': tone === 'light' }]} aria-hidden="true" set:html={svg} />}
 
 <style>
-  .logo { display: inline-flex; color: inherit; line-height: 0; }
+  .logo { display: inline-flex; line-height: 0; }
+  .logo--light { --logo-main: #fffbf3; }
 </style>

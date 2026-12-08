@@ -6,8 +6,10 @@
  */
 import Lu from './Lu.astro';
 import { useContent } from '../../data/i18n';
-import { isCards, lookHref } from '../../data/look';
-const { bottomNav, contactFab } = useContent(Astro.currentLocale).site;
+import { isCards, isV2, lookHref } from '../../data/look';
+const { bottomNav: nav, contactFab, v2Nav } = useContent(Astro.currentLocale).site;
+// v2: the directions tab is «Курсы» (user, 2026-12-06)
+const bottomNav = isV2(Astro.url) ? nav.map((l) => (l.href.endsWith('#directions') ? { ...l, label: v2Nav.coursesShort } : l)) : nav;
 const cards = isCards(Astro.url);
 const path = Astro.url.pathname;
 const STROKE = 1.75;

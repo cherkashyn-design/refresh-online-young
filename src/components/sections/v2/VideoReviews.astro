@@ -1,0 +1,149 @@
+---
+/**
+ * v2 · Client stories (client, 2026-12-03: Ro «3,000,000+ members and counting»; motion as on ro.co, user,
+ * 2026-12-06). No card round the section (user, 2026-12-06) — only the quotes sit on a card. On the left three columns of portrait video tiles moving endlessly up and down (neighbours in
+ * opposite directions, 20 s a loop, linear — ro.co's own timing); on the right the title and a client's quote that
+ * changes every 5 s, sliding up and fading (ro.co: 30px, .6s). Each tile's tag says the product line: GLP (weight
+ * loss), GLOW (skin), NAD (energy). Placeholders until the client sends the videos; the site is bilingual, so each
+ * video will need subtitles in the other language.
+ * Posters (2026-12-03): stand-in Unsplash photos (free licence), public/img/v2/videos/review-1…6.webp, to be swapped
+ * for frames of the real videos. Sources: unsplash.com/photos/ aoIc4Wf2RSs, jGoke-qwz14, 3RRf2KqGti4, FqGz_SxhsHY,
+ * a6OeRm0L420, Hf0mT_H3svM.
+ */
+import Lu from '../../site/Lu.astro';
+import { useContent } from '../../../data/i18n';
+const { videos: s } = useContent(Astro.currentLocale).home.v2;
+const tiles = s.items.map((v, i) => ({ ...v, i, poster: `/img/v2/videos/review-${i + 1}.webp` }));
+// three columns, each its own order; every column is repeated once so the loop has no seam
+const cols = [[0, 1, 2], [3, 4, 5], [2, 5, 0]].map((c) => c.map((i) => tiles[i]));
+---
+<section class="sec vid">
+  <div class="vid__band">
+    <div class="vid__wall" aria-hidden="true">
+      {cols.map((col, c) => (
+        <div class="vid__col" data-dir={c % 2 ? 'down' : 'up'}>
+          <div class="vid__track">
+            {[...col, ...col].map((v) => (
+              <div class="vid__tile" data-tone={v.tag.toLowerCase()} data-i={v.i}>
+                <img class="vid__poster" src={v.poster} alt="" loading="lazy" width="720" height="1280" />
+                <span class="vid__play glass"><Lu name="play" size={16} /></span>
+                <span class="vid__tag" data-tone={v.tag.toLowerCase()}>{v.tag}</span>
+                <span class="vid__topic glass">{v.topic}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="vid__side">
+      <p class="eyebrow" data-reveal><Lu name="video" size={16} />{s.eyebrow}</p>
+      <h2 class="h2" data-reveal style="--i:1">{s.title}</h2>
+      <p class="sec__text vid__text" data-reveal style="--i:2">{s.text}</p>
+      <div class="vid__qcard" data-reveal style="--i:3">
+      <div class="vid__quotes" data-vid-quotes>
+        {s.quotes.map((q, i) => (
+          <blockquote class:list={['vid__q', { 'is-on': i === 0 }]} aria-hidden={i === 0 ? undefined : 'true'}>
+            <p>«{q.text}»</p>
+            <footer>{q.name} · {q.topic}</footer>
+          </blockquote>
+        ))}
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // The quotes: every 5 s the next one slides up into place as the current one slides up and fades out.
+  document.querySelectorAll<HTMLElement>('[data-vid-quotes]').forEach((box) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const qs = [...box.querySelectorAll<HTMLElement>('.vid__q')];
+    let i = 0, visible = false;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(box);
+    setInterval(() => {
+      if (!visible || document.hidden) return;
+      const prev = qs[i];
+      i = (i + 1) % qs.length;
+      prev.classList.remove('is-on'); prev.classList.add('is-out'); prev.setAttribute('aria-hidden', 'true');
+      setTimeout(() => prev.classList.remove('is-out'), 600);
+      qs[i].classList.add('is-on'); qs[i].removeAttribute('aria-hidden');
+    }, 5000);
+  });
+</script>
+
+<style>
+  /* the moving wall and the words beside it, on the page itself; the quotes on their own card */
+  .vid__band { display: grid; gap: 28px; margin-inline: var(--gutter); }
+  .vid__side { display: grid; align-content: center; gap: 12px; order: -1; }
+  .vid__text { max-width: 36ch; }
+  .vid__qcard { display: grid; gap: 12px; margin-top: 16px; padding: 24px; border-radius: var(--radius-card-l); background: var(--palette-tile); }
+  /* the quotes share one cell; the current one is in place, the next comes from below, the old leaves upwards */
+  .vid__quotes { display: grid; }
+  .vid__q { grid-area: 1 / 1; display: grid; gap: 10px; opacity: 0; translate: 0 30px; transition: opacity .6s cubic-bezier(.4, .2, .2, 1), translate .6s cubic-bezier(.4, .2, .2, 1); }
+  .vid__q.is-on { opacity: 1; translate: 0 0; transition-delay: .2s; }
+  .vid__q.is-out { opacity: 0; translate: 0 -30px; }
+  .vid__q p { font-size: var(--font-titles-h3-size); line-height: var(--font-titles-h3-line-height); font-weight: var(--font-heading-weight); letter-spacing: var(--title-tracking); }
+  .vid__q footer { color: rgb(18 17 18 / .6); font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); }
+
+  /* the wall: three columns in a window, each moving endlessly (ro.co: 20 s, linear; neighbours opposite) */
+  .vid__wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; height: 440px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); }
+  .vid__col { overflow: hidden; }
+  /* a soft pseudo-3D: the wall as if wrapped round a big upright cylinder — the outer columns turn slightly away
+     about their inner edge (user, 2026-12-06: «не слишком сильный» — so only 10°, 7° on phones) */
+  /* the WebGL drum (vid-drum.ts) is off: a flat wall, lighter on the page (user, 2026-12-08) */
+  .vid__wall { position: relative; }
+  .vid__track { display: grid; gap: 6px; animation: vid-up 20s linear infinite; }
+  .vid__col[data-dir='down'] .vid__track { animation-name: vid-down; }
+  .vid__col:nth-child(3) .vid__track { animation-delay: -7s; }
+  .vid__wall:hover .vid__track { animation-play-state: paused; }
+  /* the track holds the column twice: moving by half its height (plus half a gap) lands on the same picture */
+  @keyframes vid-up { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 3px)); } }
+  @keyframes vid-down { from { transform: translateY(calc(-50% - 3px)); } to { transform: translateY(0); } }
+
+  .vid__tile { position: relative; display: grid; place-items: center; aspect-ratio: 9 / 14; overflow: hidden; border-radius: var(--radius-12); }
+  .vid__tile[data-tone='glp'] { background: linear-gradient(160deg, var(--palette-sky-300), var(--palette-sky)); }
+  .vid__tile[data-tone='glow'] { background: linear-gradient(160deg, var(--palette-cream), #f3dccb); }
+  .vid__tile[data-tone='nad'] { background: linear-gradient(160deg, var(--palette-sky-300), var(--palette-sky)); }
+  .vid__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .vid__tile::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(to top, rgb(18 17 18 / .35), rgb(18 17 18 / 0)); pointer-events: none; }
+  .vid__tile > :not(.vid__poster) { position: relative; z-index: 1; }
+  .vid__play { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--palette-burgundy); padding-left: 2px; }
+  /* the play triangle filled, not outlined (user, 2026-12-06) */
+  .vid__play :global(svg), .vid__play :global(svg *) { fill: currentColor; }
+  /* the product line as a coloured tag, top centre: GLP — sky, GLOW — rose, NAD — amber */
+  .vid__tag { position: absolute !important; top: 8px; left: 50%; translate: -50% 0; padding: 3px 8px; border-radius: 6px; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .02em; }
+  .vid__tag[data-tone='glp'] { background: var(--palette-sky); color: var(--palette-sky-800); }
+  .vid__tag[data-tone='glow'] { background: var(--palette-cream); color: var(--palette-burgundy); }
+  .vid__tag[data-tone='nad'] { background: var(--palette-sky); color: var(--palette-sky-800); }   /* sky and beige only (client, 2026-12-07) */
+  .vid__topic { position: absolute !important; bottom: 8px; left: 50%; translate: -50% 0; display: none; padding: 4px 10px; border-radius: 8px; white-space: nowrap; color: var(--text-main); font-size: var(--font-body-s-size); line-height: var(--font-body-s-line-height); font-weight: 400; }   /* regular, not bold (user, 2026-12-08) */
+
+  /* hover (user, 2026-12-08): the wall stops (above), the other tiles step back, the tile under the cursor comes
+     forward — its picture zooms in a little, the play button grows and turns burgundy */
+  .vid__tile { transition: opacity .45s var(--ease-out), filter .45s var(--ease-out); }
+  .vid__poster { transition: transform .8s var(--ease-out); }
+  .vid__play { transition: transform .45s var(--ease-out), background-color .45s var(--ease-out), color .45s var(--ease-out); }
+  @media (hover: hover) {
+    .vid__wall:hover .vid__tile { opacity: .55; filter: saturate(.7); }
+    .vid__wall:hover .vid__tile:hover { opacity: 1; filter: none; }
+    .vid__tile:hover .vid__poster { transform: scale(1.06); }
+    .vid__tile:hover .vid__play { transform: scale(1.18); background: var(--palette-burgundy); color: #fff; }
+  }
+  @media (min-width: 768px) {
+    .vid__qcard { padding: 32px; }
+    .vid__tile { border-radius: var(--radius-card); }
+    .vid__wall { height: 520px; gap: 8px; }
+    .vid__track { gap: 8px; }
+    @keyframes vid-up { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 4px)); } }
+    @keyframes vid-down { from { transform: translateY(calc(-50% - 4px)); } to { transform: translateY(0); } }
+    .vid__topic { display: block; }
+    .vid__play { width: 44px; height: 44px; }
+  }
+  /* desktop: the wall on the left half, edge to edge of the band; the words on the right */
+  @media (min-width: 1024px) {
+    .vid__band { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+    .vid__side { order: 0; }
+    .vid__wall { height: 620px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .vid__track { animation: none; } .vid__q { transition: none; } }
+</style>
