@@ -42,7 +42,7 @@ const dirImg = (slug: string, image: string) => renderOn(Astro.url, `dir-${slug}
         <a class="dir" href={d.href} data-water-area data-tint-card>
           <div class="water dir__media" data-water><img src={dirImg(d.slug, d.image)} alt="" loading="lazy" style={`object-position:${dirImg(d.slug, d.image) === d.image ? d.focus : '50% 50%'}`} /></div>
           {/* v2: the course's products peek in from the card's right edge, the renders of the /v2/ro/ hero (user, 2026-12-08) */}
-          {v2 && <img class="dir__peek" src={`/img/v2/ro/renders/course-${d.slug}.png`} alt="" loading="lazy" width="1500" height="1500" />}
+          {v2 && <span class="dir__peek-clip" aria-hidden="true"><img class="dir__peek" src={`/img/v2/ro/renders/course-${d.slug}.png`} alt="" loading="lazy" width="1500" height="1500" /></span>}
           <span class="dir__ic"><Lu name={dirIcons[d.slug] ?? 'sparkles'} size={22} /></span>
           <span class="dir__veil" aria-hidden="true"></span>
           <span class="dir__body">
@@ -119,8 +119,21 @@ const dirImg = (slug: string, image: string) => renderOn(Astro.url, `dir-${slug}
   /* over the veil (under it, the veil's blur and tint washed them out — user, 2026-12-08: «пересвет»), under the text;
      raised so the text keeps clear of them; they lift a little on hover */
   /* pinned to the card's top-right corner (user, 2026-12-08) */
-  .dir__peek { position: absolute; right: 0; top: 0; z-index: 0; width: 120%; height: auto; max-width: none; translate: 30% -30%; pointer-events: none; filter: drop-shadow(0 14px 18px rgb(18 17 18 / .28)); transition: transform .9s var(--ease-out); }
-  .dir:hover .dir__peek, .dir:focus-visible .dir__peek { transform: translate(-4%, -3%); }
+  /* the products rise over the card's top edge and are cut only by the card's sides (user, 2026-12-08: «обрезаны только
+     карточкой, но сверху вылазят»): the card lets them out at the top, a frame flush with its sides and bottom but open
+     ~half a card upwards clips them, and the rail leaves room above. Placed by the renders' alpha bounds (x .291–.695,
+     y .213–.793 of the square): at 130 % of the card the products are ~.53 card wide, their right edge ~5 % past the
+     card's, their top ~.2 card-widths above it */
+  .dirs--v2 .dirs__rail { padding-top: 96px; margin-top: -40px; }
+  .dirs--v2 .dir { overflow: visible; }
+  .dirs--v2 .dir__media { overflow: hidden; border-radius: inherit; }
+  .dirs--v2 .dir__veil { border-radius: 0 0 20px 20px; }
+  .dirs--v2 .dir:hover .dir__media, .dirs--v2 .dir:focus-visible .dir__media { transform: none; }
+  .dirs--v2 .dir__media > * { transition: transform 1.1s var(--ease-out); }
+  .dirs--v2 .dir:hover .dir__media > *, .dirs--v2 .dir:focus-visible .dir__media > * { transform: scale(1.05); }
+  .dir__peek-clip { position: absolute; left: 0; right: 0; top: -50%; bottom: 0; z-index: 0; overflow: hidden; border-radius: 0 0 20px 20px; pointer-events: none; }
+  .dir__peek { position: absolute; left: 14%; top: 9.5%; width: 130%; height: auto; max-width: none; pointer-events: none; transform: rotate(-8deg); filter: drop-shadow(0 14px 18px rgb(18 17 18 / .28)); transition: transform .9s var(--ease-out); }
+  .dir:hover .dir__peek, .dir:focus-visible .dir__peek { transform: translate(-2%, -3%) rotate(-8deg); }
   .dir__ic { position: absolute; top: 12px; left: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; /* = card 20 − inset 12 */ background: var(--palette-sky); color: var(--palette-burgundy); /* same as the primary buttons */ pointer-events: none; transition: transform .5s var(--ease-out); }
   .dir:hover .dir__ic { transform: rotate(-8deg) scale(1.06); }
   .dir__body { position: absolute; z-index: 1; inset: auto 0 0 0; display: grid; gap: 6px; padding: 20px; pointer-events: none; }

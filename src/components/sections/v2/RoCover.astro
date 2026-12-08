@@ -160,7 +160,7 @@ const courses = [...s.protocol.courses].sort((a, b) => Number(b.slug === FIRST) 
   /* the course's products lean out of the bottom-right corner, cut by the card's edge; they slide in with the course */
   /* 2.5× the first size (user, 2026-12-08): the render (every course at one scale, its group in the middle of the
      square) is pinned by its centre near the card's bottom-right corner, so only the group's upper-left part shows */
-  .ro__course-peek { position: absolute; right: 0; bottom: 0; width: 140%; height: auto; max-width: none; filter: drop-shadow(0 16px 22px rgb(18 17 18 / .3)); transform: translate(34%, 26%); opacity: 0; transition: opacity .6s ease .3s, transform .8s var(--ease-out) .3s; }
+  .ro__course-peek { position: absolute; right: 0; bottom: 0; width: 122%; height: auto; max-width: none; filter: drop-shadow(0 16px 22px rgb(18 17 18 / .3)); transform: translate(34%, 26%); opacity: 0; transition: opacity .6s ease .3s, transform .8s var(--ease-out) .3s; }
   /* hover: the products come a little closer (user, 2026-12-08) */
   .ro__proto:hover .ro__course.is-on .ro__course-peek { transform: translate(28%, 20%) scale(1.05); transition-delay: 0s; }
   .ro__course.is-on .ro__course-peek { transform: translate(28%, 20%); opacity: 1; }   /* 13% higher: the vial's label was cut (user, 2026-12-08) */
@@ -214,8 +214,8 @@ const courses = [...s.protocol.courses].sort((a, b) => Number(b.slug === FIRST) 
   .ro__small:hover .ro__ai-img { transform: translateY(-6px); }
   /* the hand and phone: standing up from the bottom edge in the middle, cut by it, under the title */
   /* turned like the fan beside it (user, 2026-12-08); one transform, so the minifier keeps it (see the peek) */
-  /* nearer the bottom-right corner and turned further (user, 2026-12-08) */
-  .ro__ai-img.ro__ai-img--phone { left: 54%; top: 52%; bottom: auto; width: 62%; transform: translateX(-50%) rotate(28deg); }
+  /* in the bottom-left corner, clear of the go arrow (user, 2026-12-08) */
+  .ro__ai-img.ro__ai-img--phone { left: 34%; top: 50%; bottom: auto; width: 62%; transform: translateX(-50%) rotate(28deg); }
   .ro__small:hover .ro__ai-img.ro__ai-img--phone { transform: translate(-50%, -6px) rotate(28deg); }
   /* the catalogue card's warm beige (user, 2026-12-08) */
   .ro__ai { background: linear-gradient(180deg, #f4f2ee, #e9e4dc); }
@@ -226,7 +226,7 @@ const courses = [...s.protocol.courses].sort((a, b) => Number(b.slug === FIRST) 
     .ro__cat { min-height: 480px; padding: 21px; }
     .ro__proto { min-height: 480px; padding: 21px; }
     .ro__nav { top: 21px; right: 21px; }
-    .ro__course-peek { width: 130%; }
+    .ro__course-peek { width: 100%; }
     .ro__small { min-height: 234px; padding: 21px 21px 76px; }   /* every hero card the same padding, halved (user, 2026-12-08) */
     .ro__go { right: 21px; bottom: 21px; }
     .ro__ai-img { left: 12%; bottom: -10%; width: 64%; }
@@ -248,8 +248,8 @@ const courses = [...s.protocol.courses].sort((a, b) => Number(b.slug === FIRST) 
     .ro__ai-img { left: 60%; bottom: -10%; width: auto; height: 66%; max-width: none; transform: translateX(-50%); }   /* not `translate`: the minifier drops it next to transform */
     .ro__small:hover .ro__ai-img { transform: translate(-50%, -6px); }
     .ro__fan { height: 96%; }
-    .ro__ai-img.ro__ai-img--phone { left: 68%; top: 36%; bottom: auto; width: 50%; height: auto; }
-    .ro__course-peek { width: 160%; }
+    .ro__ai-img.ro__ai-img--phone { left: 32%; top: 38%; bottom: auto; width: 50%; height: auto; }
+    .ro__course-peek { width: 145%; }   /* the pens reach up to the title at 160% (user, 2026-12-08) */
 
   }
 
